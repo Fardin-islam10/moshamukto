@@ -21,7 +21,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Pitch deck draft and user survey | [docs/pitch-deck-draft.md](docs/pitch-deck-draft.md) · [docs/user-survey.md](docs/user-survey.md) |
-| For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) |
+| For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) · On the live prototype, click **See it in 60 seconds** (or add `?tour=1` to the address) for a guided demo of the whole workflow |
 | AI tools and APIs used | [Disclosure](#ai-tools-and-apis-disclosure) |
 
 ![MoshaMukto home page in English](docs/images/home-en.png)
@@ -112,7 +112,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F11 | Authentication and role-based access | 🛠️ Planned | — (reviewer and officer tools are open and labelled as a demo) |
 | F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Built, not yet deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates; light and dark themes. |
 | F13 | SMS / low-bandwidth reporting channel | 🔬 Research | — |
-| F14 | Report status feedback for citizens | 🛠️ Planned | — |
+| F14 | Report status feedback for citizens | 🎯 Built, not yet deployed | *Track your report* page: enter a report ID to see Received → Under review → Verified → Action taken (or Not confirmed). Prototype only: the ID is enough; the planned system uses a private status code. |
 | F15 | Environmental (weather) data layer | 🔬 Research | — |
 | F16 | Historical dengue case data layer | 🔬 Research | — |
 
@@ -186,7 +186,7 @@ npm run i18n:check   # checks that en.json and bn.json have the same keys
 ```
 
 - **No API keys, secrets or environment variables are needed.**
-- Pages: `/` home · `/report` report form · `/map` intelligence map · `/about` · `/admin` dashboard · `/admin/actions` Action Center. The admin console has no sign-in and says so on every page.
+- Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/admin` dashboard · `/admin/actions` Action Center. The admin console has no sign-in and says so on every page.
 - To restore the original sample data, use **Reset sample data** in the admin console.
 - Add `?lang=bn` to any address to open it in Bangla.
 - `node scripts/generate-sample-data.mjs src/data/sampleReports.json` regenerates the synthetic data (fixed seed, so the output is identical).
@@ -258,7 +258,7 @@ A `backend/` folder will be added when the planned FastAPI service is built; it 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | 🚧 In progress (built; deployment and demo video pending) |
-| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, citizen status (F14), all kept bilingual | 🛠️ Planned |
+| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | 🛠️ Planned |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
 | 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |

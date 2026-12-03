@@ -198,7 +198,10 @@ export default function ReportSite() {
               <MapPin className="h-4 w-4" aria-hidden="true" />
               {t('report.success.viewMap')}
             </Link>
-            <button type="button" onClick={reset} className="btn-secondary">
+            <Link to={`/track?id=${submitted.id}`} className="btn-secondary">
+              {t('report.success.track')}
+            </Link>
+            <button type="button" onClick={reset} className="btn-ghost">
               {t('report.success.another')}
             </button>
           </div>
@@ -225,7 +228,7 @@ export default function ReportSite() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
-        <form noValidate onSubmit={onSubmit} className="min-w-0 space-y-5">
+        <form noValidate onSubmit={onSubmit} className="min-w-0 space-y-5" data-tour="report-form">
           {errorCount > 0 && (
             <div role="alert" className="flex items-start gap-2 rounded-xl border border-coral-600/30 bg-coral-600/10 p-4 text-sm font-medium text-coral-600 dark:text-coral-400">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

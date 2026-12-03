@@ -19,7 +19,9 @@
     "howItWorks": "How It Works",
     "reportCta": "Report a Site",
     "adminDemo": "Admin demo",
-    "homeAria": "MoshaMukto home page"
+    "homeAria": "MoshaMukto home page",
+    "forCities": "For Cities",
+    "track": "Track a report"
   },
   "banner": {
     "prototype": "Hackathon prototype with synthetic sample data. There is no live server and no trained AI model, and nothing you enter leaves this browser."
@@ -207,7 +209,8 @@
       "area": "Area",
       "statusNote": "Checking your report's status later is planned for a future version. In this prototype you can follow it on the map and dashboard.",
       "viewMap": "View on the map",
-      "another": "Report another site"
+      "another": "Report another site",
+      "track": "Track this report"
     },
     "eyebrow": "Citizen report",
     "aside": {
@@ -538,5 +541,250 @@
     },
     "progress": "Progress",
     "daysAgo": "{days} days ago"
+  },
+  "tour": {
+    "launch": "See it in 60 seconds",
+    "stepOf": "Guided demo · step {n} of {total}",
+    "exit": "Exit the guided demo",
+    "back": "Back",
+    "next": "Next",
+    "begin": "Start",
+    "finish": "Finish",
+    "demoNote": "The demo creates one sample report in this browser and moves it through the workflow. Nothing is sent anywhere. Use \"Reset sample data\" in the admin console to remove it.",
+    "steps": {
+      "intro": {
+        "title": "One closed loop, from photo to cleared site",
+        "text": "Residents report, reviewers verify, officers act, and residents see the result. Let us walk through it with a demo report."
+      },
+      "report": {
+        "title": "1 · A resident reports a site",
+        "text": "Photo, category, optional description and location, in Bangla or English, in about a minute. No name or phone number is asked for."
+      },
+      "map": {
+        "title": "2 · It appears on the intelligence map",
+        "text": "The new report is now on the map. Public views round the location to about 100 m to protect privacy."
+      },
+      "tracking": {
+        "title": "3 · The resident can track it",
+        "text": "With the report ID, the resident sees \"Received\". Feedback like this is what keeps people reporting."
+      },
+      "review": {
+        "title": "4 · A reviewer checks it",
+        "text": "In the Action Center, a trained reviewer decides: verify, reject or ask for a follow-up visit. Any AI suggestion is only a hint."
+      },
+      "assign": {
+        "title": "5 · Verified, so an officer assigns action",
+        "text": "We verified the demo report for you. Now an officer assigns a clean-up or larvicide treatment to a field team."
+      },
+      "resolve": {
+        "title": "6 · The action is tracked",
+        "text": "The clean-up is assigned and tracked until it is done. Marking it done resolves the report."
+      },
+      "feedback": {
+        "title": "7 · The resident sees \"Action taken\"",
+        "text": "The loop is closed: the same tracking page now shows that action was taken."
+      },
+      "dashboard": {
+        "title": "8 · The city sees what needs attention",
+        "text": "Work-priority indicators show which reports need staff attention first, based on status and waiting time. This is not a dengue-risk score."
+      },
+      "business": {
+        "title": "9 · How it is offered to city corporations",
+        "text": "A pilot first, then an annual licence for each city corporation or group of pourashavas. Free for residents. The plans are proposals to be set with a pilot partner."
+      }
+    }
+  },
+  "track": {
+    "eyebrow": "Report status",
+    "title": "Track your report",
+    "intro": "Enter the report ID you received after submitting, to see what has happened since.",
+    "inputLabel": "Report ID",
+    "placeholder": "e.g. DW-1003",
+    "submit": "Check status",
+    "hint": "Tip: sample report IDs run from DW-1001 to DW-1024.",
+    "notFound": {
+      "title": "No report found with ID {id}",
+      "text": "Check the ID and try again. In this prototype, reports exist only in this browser."
+    },
+    "current": "Current",
+    "privacyNote": "In this prototype anyone with the ID can see the status. The planned system will use a private status code given only to the person who reported.",
+    "reportNew": "Report another site →",
+    "stages": {
+      "received": {
+        "title": "Received",
+        "text": "Your report has been saved."
+      },
+      "under_review": {
+        "title": "Under review",
+        "text": "A trained reviewer is checking the photo and details."
+      },
+      "verified": {
+        "title": "Verified",
+        "text": "The reviewer confirmed a potential breeding site. An action is being arranged."
+      },
+      "action_taken": {
+        "title": "Action taken",
+        "text": "The site was cleaned up or treated. Thank you for reporting."
+      },
+      "not_confirmed": {
+        "title": "Not confirmed",
+        "text": "The reviewer could not confirm a potential breeding site from this report."
+      }
+    }
+  },
+  "cities": {
+    "eyebrow": "For city corporations and pourashavas",
+    "title": "Turn residents’ reports into targeted, tracked prevention work",
+    "intro": "MoshaMukto gives your health and conservancy teams one place to receive verified citizen reports, assign clean-ups and show residents that action was taken.",
+    "problems": {
+      "eyebrow": "The challenge",
+      "title": "Why breeding sites are hard to manage today",
+      "items": {
+        "search": {
+          "title": "Searching is expensive",
+          "text": "Inspection drives visit very large numbers of premises to find a much smaller number of breeding sites."
+        },
+        "scattered": {
+          "title": "Complaints are scattered",
+          "text": "Phone calls, social media posts and word of mouth arrive without a photo, an exact place or a way to follow up."
+        },
+        "visibility": {
+          "title": "Little visibility of response",
+          "text": "It is hard to show how fast sites are cleared, ward by ward, or to tell residents what happened."
+        }
+      }
+    },
+    "features": {
+      "eyebrow": "What your team gets",
+      "title": "Built around the work your teams already do",
+      "intro": "Each item shows its real status. Prototype items can be tried in this demo with sample data.",
+      "items": {
+        "actionCenter": {
+          "title": "Action Center",
+          "text": "Review queue, verification and action tracking in one place."
+        },
+        "map": {
+          "title": "Intelligence map",
+          "text": "See reports by area, status and category."
+        },
+        "dashboard": {
+          "title": "Dashboard",
+          "text": "Trends, area distribution and work-priority indicators."
+        },
+        "citizenApp": {
+          "title": "Bilingual citizen app",
+          "text": "Residents report in Bangla or English from any phone browser."
+        },
+        "tracking": {
+          "title": "Status tracking for residents",
+          "text": "Residents see when their report is verified and acted on."
+        },
+        "ai": {
+          "title": "AI photo triage",
+          "text": "Quality checks, duplicates and site-type suggestions that a reviewer confirms."
+        },
+        "roles": {
+          "title": "Sign-in and roles",
+          "text": "Separate access for reviewers, officers and administrators."
+        },
+        "briefs": {
+          "title": "Ward briefs",
+          "text": "A printable weekly summary for each ward."
+        }
+      }
+    },
+    "compare": {
+      "eyebrow": "How it compares",
+      "title": "What existing approaches leave open",
+      "intro": "MoshaMukto is designed to complement inspection drives and existing tools, not replace them.",
+      "capability": "Capability",
+      "columns": {
+        "drives": "Inspection drives and hotlines",
+        "science": "Citizen-science apps",
+        "dashboards": "City data dashboards",
+        "us": "MoshaMukto"
+      },
+      "rows": {
+        "photoReports": "Residents report with photo and location",
+        "verification": "Each report checked by a person",
+        "assignTrack": "Clean-up assigned and tracked to completion",
+        "feedback": "Resident told the outcome",
+        "bangla": "Bangla interface"
+      },
+      "marks": {
+        "yes": "Yes",
+        "partial": "Partly or varies",
+        "no": "Not typically"
+      },
+      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto features shown run in this prototype on sample data."
+    },
+    "plans": {
+      "eyebrow": "Proposed plans",
+      "title": "Start small, then scale city-wide",
+      "intro": "Free for residents, always. Local governments pay for the operations tools.",
+      "proposed": "Proposed",
+      "note": "These plans are proposals for discussion. Prices will be set with a pilot partner based on real costs; no price list exists yet.",
+      "items": {
+        "pilot": {
+          "title": "Ward pilot",
+          "who": "1–3 wards for one season, funded by the city or a partner",
+          "includes": {
+            "a": "Setup and staff training",
+            "b": "Action Center and map for the pilot wards",
+            "c": "End-of-pilot report on response times"
+          },
+          "pricing": "Pilot fee: to be agreed"
+        },
+        "city": {
+          "title": "City licence",
+          "who": "All wards of one city corporation",
+          "includes": {
+            "a": "Annual licence with updates and support",
+            "b": "Roles for reviewers, officers and administrators",
+            "c": "AI photo triage and ward briefs (as released)"
+          },
+          "pricing": "Annual licence plus one-time setup: to be set"
+        },
+        "network": {
+          "title": "Pourashava network",
+          "who": "A group of pourashavas sharing one installation",
+          "includes": {
+            "a": "Shared hosting to keep costs low",
+            "b": "Separate data and dashboards for each pourashava",
+            "c": "Joint training sessions"
+          },
+          "pricing": "Shared annual licence: to be set"
+        }
+      }
+    },
+    "calc": {
+      "eyebrow": "Cost calculator",
+      "title": "Compare staff time per breeding site found",
+      "intro": "Enter your own numbers. Nothing is pre-filled, and nothing here is data from any city corporation.",
+      "example": "Fill illustrative example",
+      "clear": "Clear",
+      "exampleWarning": "Illustrative numbers only, chosen to show how the calculator works. They are not data from any city corporation. Replace them with your own figures.",
+      "groups": {
+        "current": "Inspection drives",
+        "reports": "Following up verified citizen reports"
+      },
+      "fields": {
+        "n1": "Premises inspected per month",
+        "m1": "Minutes per inspection",
+        "s1": "Breeding sites found per month",
+        "n2": "Verified reports followed up per month",
+        "m2": "Minutes per follow-up visit",
+        "p2": "Follow-ups that find a site (%)",
+        "c": "Staff cost per hour (Tk)"
+      },
+      "results": "Results",
+      "hoursPerSite": "staff hours per site found",
+      "costPerSite": "Tk per site found",
+      "formulaTitle": "How this is calculated",
+      "formulaCurrent": "Inspection drives: (premises × minutes ÷ 60) ÷ sites found.",
+      "formulaReports": "Citizen reports: (reports × minutes ÷ 60) ÷ (reports × share that find a site).",
+      "formulaCost": "Cost per site: hours per site × staff cost per hour.",
+      "disclaimer": "A planning aid only. It ignores travel, the cost of running MoshaMukto, and sites that reports may miss. Real benefits can only be measured in a pilot."
+    }
   }
 }

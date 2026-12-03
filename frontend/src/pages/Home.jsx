@@ -18,6 +18,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import HeroVisual from '../components/HeroVisual.jsx'
+import { TourButton } from '../components/GuidedTour.jsx'
 import { SampleBadge, SectionHeading } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
@@ -69,7 +70,7 @@ export default function Home() {
           aria-hidden="true"
         />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_1fr]">
-          <div>
+          <div data-tour="hero">
             <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-300">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-500" aria-hidden="true" />
               {t('home.badge')}
@@ -87,6 +88,9 @@ export default function Home() {
                 <Map className="h-5 w-5" aria-hidden="true" />
                 {t('home.ctaMap')}
               </Link>
+            </div>
+            <div className="mt-3">
+              <TourButton className="btn-ghost h-11 px-3 text-teal-700 dark:text-teal-400" />
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
               {['humans', 'bilingual', 'privacy'].map((k) => (

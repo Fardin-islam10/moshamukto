@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: '/', key: 'nav.home', end: true },
   { to: '/#how-it-works', key: 'nav.howItWorks', hash: true },
   { to: '/map', key: 'nav.map' },
+  { to: '/for-cities', key: 'nav.forCities' },
   { to: '/about', key: 'nav.about' },
 ]
 
@@ -76,7 +77,7 @@ export default function Layout() {
         : location.pathname.startsWith(item.to)
 
   const linkClass = (item) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 ${
       isActive(item)
         ? 'text-navy-950 dark:text-white bg-slate-100 dark:bg-navy-800'
         : 'text-slate-600 hover:text-navy-950 dark:text-slate-400 dark:hover:text-white'
@@ -93,7 +94,7 @@ export default function Layout() {
             <Logo />
           </Link>
 
-          <nav aria-label={t('nav.label')} className="ml-6 hidden items-center gap-1 lg:flex">
+          <nav aria-label={t('nav.label')} className="ml-3 hidden items-center gap-0.5 lg:flex xl:ml-6 xl:gap-1">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.key} to={item.to} className={() => linkClass(item)} aria-current={isActive(item) ? 'page' : undefined}>
                 {t(item.key)}
@@ -166,7 +167,9 @@ function Footer() {
   const year = 2026
   const links = [
     { to: '/report', key: 'nav.reportCta' },
+    { to: '/track', key: 'nav.track' },
     { to: '/map', key: 'nav.map' },
+    { to: '/for-cities', key: 'nav.forCities' },
     { to: '/admin', key: 'nav.adminDemo' },
     { to: '/about', key: 'nav.about' },
   ]

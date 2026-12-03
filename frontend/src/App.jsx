@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { Loading } from './components/ui.jsx'
+import { TourProvider } from './components/GuidedTour.jsx'
 import Home from './pages/Home.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -13,6 +14,8 @@ const loaders = {
   report: () => import('./pages/ReportSite.jsx'),
   map: () => import('./pages/MapPage.jsx'),
   about: () => import('./pages/About.jsx'),
+  track: () => import('./pages/TrackReport.jsx'),
+  cities: () => import('./pages/ForCities.jsx'),
   admin: () => import('./components/AdminLayout.jsx'),
   dashboard: () => import('./pages/Dashboard.jsx'),
   actions: () => import('./pages/ActionCenter.jsx'),
@@ -20,6 +23,8 @@ const loaders = {
 const ReportSite = lazy(loaders.report)
 const MapPage = lazy(loaders.map)
 const About = lazy(loaders.about)
+const TrackReport = lazy(loaders.track)
+const ForCities = lazy(loaders.cities)
 const AdminLayout = lazy(loaders.admin)
 const Dashboard = lazy(loaders.dashboard)
 const ActionCenter = lazy(loaders.actions)
@@ -33,6 +38,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <TourProvider>
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route element={<Layout />}>
@@ -40,6 +46,8 @@ export default function App() {
             <Route path="report" element={<ReportSite />} />
             <Route path="map" element={<MapPage />} />
             <Route path="about" element={<About />} />
+            <Route path="track" element={<TrackReport />} />
+            <Route path="for-cities" element={<ForCities />} />
             {/* Old address from the Day 2 prototype */}
             <Route path="dashboard" element={<Navigate to="/admin" replace />} />
             <Route path="*" element={<NotFound />} />
@@ -50,6 +58,7 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+      </TourProvider>
     </ErrorBoundary>
   )
 }

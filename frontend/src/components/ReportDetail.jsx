@@ -93,7 +93,7 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
 
         {/* Reviewer decision */}
         {REVIEW_STATUSES.includes(report.status) && (
-          <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700">
+          <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700" data-tour="review">
             <h3 className="font-semibold">{t('review.title')}</h3>
             <p className="muted mt-1">{t('review.help')}</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -117,6 +117,7 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
         {report.status === 'verified' && (
           <form
             className="rounded-xl border border-slate-200 p-4 dark:border-navy-700"
+            data-tour="assign"
             onSubmit={(e) => {
               e.preventDefault()
               onAssign({ actionType, assignedTo })
@@ -152,7 +153,7 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
 
         {/* Action tracking */}
         {report.actions.length > 0 && (
-          <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700">
+          <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700" data-tour="actions">
             <h3 className="font-semibold">{t('actions.title')}</h3>
             <ul className="mt-3 space-y-3">
               {report.actions.map((action) => (

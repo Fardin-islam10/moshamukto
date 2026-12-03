@@ -139,7 +139,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F11 | Authentication and role-based access | JWT with role claims. | 🛠️ Planned |
 | F12 | Bilingual interface (English and Bangla) | English / বাংলা switcher; every user-facing label, message, status, map control and chart label available in both languages. See [§5.1](#51-bilingual-by-design). | 🎯 Prototype target |
 | F13 | SMS / low-bandwidth reporting channel | For users without smartphones or reliable data. | 🔬 Research |
-| F14 | Report status feedback for citizens | Citizen checks status with a report ID and status token. | 🛠️ Planned |
+| F14 | Report status feedback for citizens | Citizen checks status with a report ID. The prototype has a *Track your report* page that uses the ID alone; the planned system adds a private status token. | 🎯 Prototype target (token: 🛠️ Planned) |
 | F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
 | F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
 

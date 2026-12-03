@@ -181,7 +181,7 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </ChartCard>
 
-            <section className="card flex flex-col p-5">
+            <section className="card flex flex-col p-5" data-tour="priority">
               <h2 className="font-semibold">{t('dashboard.priority.title')}</h2>
               <p className="muted text-sm">{t('dashboard.priority.intro')}</p>
               <div className="mt-4 grid gap-3">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import { ArrowRight, CalendarDays, Filter, Info, MapPin, MousePointerClick, X } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge.jsx'
@@ -38,7 +38,9 @@ export default function MapPage() {
   const [statuses, setStatuses] = useState(DEFAULT_STATUSES)
   const [siteType, setSiteType] = useState('all')
   const [area, setArea] = useState('all')
-  const [selectedId, setSelectedId] = useState(null)
+  const [searchParams] = useSearchParams()
+  // /map?report=DW-1025 opens with that report selected (used by the guided tour).
+  const [selectedId, setSelectedId] = useState(searchParams.get('report'))
 
   const visible = useMemo(
     () =>
@@ -189,7 +191,7 @@ export default function MapPage() {
         {/* Map + selected report */}
         <div className="order-1 min-w-0 space-y-4 lg:order-none">
           <div className="relative">
-            <div className="card h-[60vh] min-h-80 overflow-hidden lg:h-[640px]">
+            <div className="card h-[60vh] min-h-80 overflow-hidden lg:h-[640px]" data-tour="map">
               <MapContainer center={MAP_CENTRE} zoom={MAP_ZOOM} zoomControl={false} attributionControl={false} className="h-full w-full">
                 <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
                 <TranslatedZoomControl />

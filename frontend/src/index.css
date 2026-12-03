@@ -121,6 +121,15 @@ html[lang="bn"] .eyebrow {
   color: #e2e8f0;
 }
 
+/* Guided tour spotlight: the highlighted element sits above a dimmed page. */
+.tour-target {
+  position: relative;
+  z-index: 1100 !important;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 4px #14b8a6, 0 0 0 100vmax rgba(11, 18, 32, 0.55);
+  transition: box-shadow 0.2s ease;
+}
+
 /* Visible keyboard focus everywhere. */
 :focus-visible {
   outline: 3px solid #14b8a6;
