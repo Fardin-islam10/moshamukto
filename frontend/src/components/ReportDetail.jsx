@@ -1,0 +1,192 @@
+import { useState } from 'react'
+import { Check, MapPin, Wrench, X } from 'lucide-react'
+import AiSuggestion from './AiSuggestion.jsx'
+import SiteTypeIcon from './SiteTypeIcon.jsx'
+import StatusBadge from './StatusBadge.jsx'
+import { PriorityBadge } from './ui.jsx'
+import { useTranslation } from '../hooks/useTranslation.js'
+import { priorityOf, daysWaiting } from '../utils/priority.js'
+import { ACTION_TYPES, REVIEW_STATUSES, STATUS_COLOURS, STATUS_TRANSITIONS } from '../utils/constants.js'
+
+// Review details, reviewer decisions (F4) and action tracking (F5) for one
+// report. Every button changes the prototype state through the service layer.
+
+const DEMO_OFFICERS = ['officer-1', 'officer-2', 'officer-3']
+const PROGRESS = ['submitted', 'under_review', 'verified', 'action_assigned', 'resolved']
+
+function progressIndex(status) {
+  if (status === 'needs_follow_up') return 1
+  if (status === 'rejected') return -1
+  return PROGRESS.indexOf(status)
+}
+
+export default function ReportDetail({ report, areaName, onStatus, onAssign, onActionStatus, onClose }) {
+  const { t, formatNumber, formatDateTime } = useTranslation()
+  const [actionType, setActionType] = useState(ACTION_TYPES[0])
+  const [assignedTo, setAssignedTo] = useState(DEMO_OFFICERS[0])
+  const reviewChoices = STATUS_TRANSITIONS[report.status].filter((s) => s !== 'action_assigned' && s !== 'resolved')
+  const step = progressIndex(report.status)
+  const officerLabel = (id) => t('actions.demoOfficer', { n: formatNumber(Number(id.split('-')[1])) })
+
+  return (
+    <div className="card overflow-hidden">
+      {/* Header */}
+      <div className="flex items-start gap-3 border-b border-slate-200 p-5 dark:border-navy-700">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-400">
+          <SiteTypeIcon type={report.siteType} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">{report.id}</p>
+          <h2 className="font-semibold">{t(`siteType.${report.siteType}`)}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <StatusBadge status={report.status} />
+            <PriorityBadge priority={priorityOf(report)} />
+          </div>
+        </div>
+        {onClose && (
+          <button type="button" onClick={onClose} className="btn-ghost min-h-8 px-2" aria-label={t('common.close')}>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* Progress */}
+      <div className="border-b border-slate-200 px-5 py-4 dark:border-navy-700">
+        {step === -1 ? (
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{t('dashboard.detail.closed.rejected')}</p>
+        ) : (
+          <ol className="flex items-center gap-1" aria-label={t('actionCenter.progress')}>
+            {PROGRESS.map((s, i) => (
+              <li key={s} className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className={`h-1.5 rounded-full ${i <= step ? 'bg-teal-500' : 'bg-slate-200 dark:bg-navy-700'}`} />
+                <span className={`truncate text-[11px] ${i === step ? 'font-semibold' : 'text-slate-500 dark:text-slate-400'}`}>{t(`status.${s}`)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+
+      <div className="space-y-5 p-5 text-sm">
+        {/* Review details */}
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+          <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.area')}</dt>
+          <dd className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            {areaName}
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.location')}</dt>
+          <dd className="font-mono text-xs">
+            {report.lat.toFixed(5)}, {report.lng.toFixed(5)}
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.reported')}</dt>
+          <dd>
+            {formatDateTime(report.createdAt)}{' '}
+            <span className="text-slate-500 dark:text-slate-400">({t('actionCenter.daysAgo', { days: formatNumber(daysWaiting(report)) })})</span>
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.photo')}</dt>
+          <dd>{report.hasPhoto ? t('dashboard.detail.photoNotStored') : t('common.none')}</dd>
+          <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.note')}</dt>
+          <dd className="break-words">{report.description || t('common.none')}</dd>
+        </dl>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t('dashboard.detail.exactLocationNote')}</p>
+        <AiSuggestion suggestion={report.aiSuggestion} />
+
+        {/* Reviewer decision */}
+        {REVIEW_STATUSES.includes(report.status) && (
+          <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700">
+            <h3 className="font-semibold">{t('review.title')}</h3>
+            <p className="muted mt-1">{t('review.help')}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {reviewChoices.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => onStatus(status)}
+                  className="btn min-h-9 px-3 text-white hover:opacity-90"
+                  style={{ backgroundColor: STATUS_COLOURS[status] }}
+                >
+                  {status === 'verified' && <Check className="h-4 w-4" aria-hidden="true" />}
+                  {t(`review.actions.${status}`)}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Assign action */}
+        {report.status === 'verified' && (
+          <form
+            className="rounded-xl border border-slate-200 p-4 dark:border-navy-700"
+            onSubmit={(e) => {
+              e.preventDefault()
+              onAssign({ actionType, assignedTo })
+            }}
+          >
+            <h3 className="flex items-center gap-2 font-semibold">
+              <Wrench className="h-4 w-4" aria-hidden="true" />
+              {t('actions.assignTitle')}
+            </h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="label">{t('actions.type')}</span>
+                <select value={actionType} onChange={(e) => setActionType(e.target.value)} className="field mt-1">
+                  {ACTION_TYPES.map((type) => (
+                    <option key={type} value={type}>{t(`actionType.${type}`)}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="label">{t('actions.assignee')}</span>
+                <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="field mt-1">
+                  {DEMO_OFFICERS.map((officer) => (
+                    <option key={officer} value={officer}>{officerLabel(officer)}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <button type="submit" className="btn-primary mt-3">
+              {t('actions.assign')}
+            </button>
+          </form>
+        )}
+
+        {/* Action tracking */}
+        {report.actions.length > 0 && (
+          <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700">
+            <h3 className="font-semibold">{t('actions.title')}</h3>
+            <ul className="mt-3 space-y-3">
+              {report.actions.map((action) => (
+                <li key={action.id} className="rounded-lg bg-canvas p-3 dark:bg-navy-950">
+                  <p className="font-medium">
+                    {t(`actionType.${action.actionType}`)} · {officerLabel(action.assignedTo)}
+                  </p>
+                  <p className="muted mt-0.5 text-xs">
+                    {t('actions.statusLabel')}: <span className="font-semibold">{t(`actionStatus.${action.status}`)}</span>
+                    {action.completedAt && <> · {formatDateTime(action.completedAt)}</>}
+                  </p>
+                  {action.status !== 'done' && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {action.status === 'assigned' && (
+                        <button type="button" onClick={() => onActionStatus(action.id, 'in_progress')} className="btn-secondary min-h-9 px-3">
+                          {t('actions.start')}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => onActionStatus(action.id, 'done')} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        {t('actions.markDone')}
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {report.status === 'resolved' && (
+          <p className="rounded-xl bg-green-600/10 p-3 font-medium text-green-800 dark:text-green-300">{t('dashboard.detail.closed.resolved')}</p>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,438 +1,280 @@
 import { useMemo, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts'
-import { AlertTriangle, CheckCircle2, ClipboardList, Inbox, RotateCcw, Search, Wrench } from 'lucide-react'
-import PageHeader from '../components/PageHeader.jsx'
+import { Link } from 'react-router-dom'
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { ArrowRight, CheckCircle2, ClipboardList, Hourglass, Inbox, ShieldCheck } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge.jsx'
-import AiSuggestion from '../components/AiSuggestion.jsx'
+import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
+import { EmptyState, PageTitle, PriorityBadge, SampleBadge, StatCard } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
-import { useToast } from '../context/ToastContext.jsx'
-import {
-  ACTION_TYPES,
-  REPORT_STATUSES,
-  REVIEW_STATUSES,
-  SITE_TYPES,
-  STATUS_COLOURS,
-  STATUS_TRANSITIONS,
-} from '../utils/constants.js'
+import { PRIORITIES, priorityOf } from '../utils/priority.js'
+import { REPORT_STATUSES, REVIEW_STATUSES, SITE_TYPES, STATUS_COLOURS } from '../utils/constants.js'
 
-// F3 dashboard, F4 verification workflow and F5 action tracking.
-// No sign-in exists in the prototype, so reviewer and officer tools are
-// shown together and labelled as a demo (architecture §3).
+// F3 — Analytics dashboard over the synthetic sample data. Every figure is a
+// plain count of citizen observations; nothing here is a forecast or a
+// dengue-risk score. Charts have animation turned off on purpose.
 
-const DEMO_OFFICERS = ['officer-1', 'officer-2', 'officer-3']
+const VERIFIED_EVER = ['verified', 'action_assigned', 'resolved']
 
-function SummaryCard({ Icon, label, value, tone }) {
+// Our own legend: Recharts' default adds an English "legend icon" label for
+// screen readers, which would leave English text in the Bangla interface.
+function ChartLegend({ payload = [] }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className={`flex items-center gap-2 text-sm font-medium ${tone}`}>
-        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="min-w-0">{label}</span>
-      </div>
-      <p className="mt-2 text-3xl font-bold text-slate-900">{value}</p>
-    </div>
+    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-2 text-xs text-slate-600 dark:text-slate-400">
+      {payload.map((entry) => (
+        <li key={entry.value} className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: entry.color }} aria-hidden="true" />
+          {entry.value}
+        </li>
+      ))}
+    </ul>
   )
 }
 
-function ChartCard({ title, description, children }) {
+function ChartCard({ title, description, children, className = '', height = 'h-72' }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4">
+    <section className={`card p-5 ${className}`}>
       <h2 className="font-semibold">{title}</h2>
-      <p className="text-sm text-slate-600">{description}</p>
-      <div className="mt-3 h-64">{children}</div>
+      <p className="muted text-sm">{description}</p>
+      <div className={`mt-4 ${height}`}>{children}</div>
     </section>
   )
 }
 
 export default function Dashboard() {
-  const { t, formatNumber, formatDate, formatDateTime, pick } = useTranslation()
-  const { reports, areas, areaById, updateReportStatus, assignAction, updateActionStatus, resetDemoData } = useReports()
-  const notify = useToast()
-  const [statusFilter, setStatusFilter] = useState('needs_review')
-  const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState(null)
+  const { t, formatNumber, formatDate, pick } = useTranslation()
+  const { reports, areas, areaById } = useReports()
+  const [areaFilter, setAreaFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState('all')
 
-  const counts = useMemo(() => {
-    const byStatus = Object.fromEntries(REPORT_STATUSES.map((s) => [s, 0]))
-    reports.forEach((r) => (byStatus[r.status] += 1))
-    return byStatus
-  }, [reports])
+  const data = useMemo(
+    () => reports.filter((r) => (areaFilter === 'all' || r.area === areaFilter) && (typeFilter === 'all' || r.siteType === typeFilter)),
+    [reports, areaFilter, typeFilter],
+  )
+  const count = (statuses) => data.filter((r) => statuses.includes(r.status)).length
+  const areaName = (r) => (r.area && areaById[r.area] ? pick(areaById[r.area].name) : t('common.unknownArea'))
 
-  const awaitingReview = REVIEW_STATUSES.reduce((sum, s) => sum + counts[s], 0)
-  const openSites = counts.verified + counts.action_assigned
-
-  const statusData = REPORT_STATUSES.map((s) => ({ key: s, name: t(`status.${s}`), value: counts[s] }))
-  const siteTypeData = SITE_TYPES.map((type) => ({
-    key: type,
-    name: t(`siteType.${type}`),
-    value: reports.filter((r) => r.siteType === type).length,
-  }))
-  const timeData = useMemo(() => {
+  // Reports per day, with empty days shown as zero.
+  const trend = useMemo(() => {
     const byDay = {}
-    reports.forEach((r) => {
+    const resolvedByDay = {}
+    data.forEach((r) => {
       const day = r.createdAt.slice(0, 10)
       byDay[day] = (byDay[day] ?? 0) + 1
     })
-    // Include days with no reports as zero, so the line does not imply values
-    // on days that had none.
-    const days = Object.keys(byDay).sort()
+    data.forEach((r) =>
+      r.actions.forEach((a) => {
+        if (a.completedAt) {
+          const day = a.completedAt.slice(0, 10)
+          resolvedByDay[day] = (resolvedByDay[day] ?? 0) + 1
+        }
+      }),
+    )
+    const days = [...Object.keys(byDay), ...Object.keys(resolvedByDay)].sort()
     if (days.length === 0) return []
-    const result = []
+    const out = []
     for (let d = new Date(days[0]); d <= new Date(days[days.length - 1]); d.setUTCDate(d.getUTCDate() + 1)) {
       const day = d.toISOString().slice(0, 10)
-      result.push({ day, value: byDay[day] ?? 0 })
+      out.push({ day, submitted: byDay[day] ?? 0, resolved: resolvedByDay[day] ?? 0 })
     }
-    return result
-  }, [reports])
+    return out
+  }, [data])
 
-  // Raw counts per sample area. Deliberately not combined into a score:
-  // the Area Attention Indicator (F10) is a research item (architecture §9).
-  const areaRows = areas.map((area) => {
-    const inArea = reports.filter((r) => r.area === area.id)
-    const count = (statuses) => inArea.filter((r) => statuses.includes(r.status)).length
-    return {
-      id: area.id,
-      name: pick(area.name),
-      awaiting: count(REVIEW_STATUSES),
-      open: count(['verified', 'action_assigned']),
-      resolved: count(['resolved']),
-      total: inArea.length,
-    }
-  })
-
-  const filtered = reports
-    .filter((r) => {
-      // Keep the open report visible while it moves through review and action.
-      if (statusFilter === 'all' || r.id === selectedId) return true
-      if (statusFilter === 'needs_review') return REVIEW_STATUSES.includes(r.status)
-      return r.status === statusFilter
+  const geo = areas
+    .filter((a) => areaFilter === 'all' || a.id === areaFilter)
+    .map((a) => {
+      const inArea = data.filter((r) => r.area === a.id)
+      const c = (s) => inArea.filter((r) => s.includes(r.status)).length
+      return { name: pick(a.name), awaiting: c(REVIEW_STATUSES), open: c(['verified', 'action_assigned']), resolved: c(['resolved']) }
     })
-    .filter((r) => r.id.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
-  const selected = reports.find((r) => r.id === selectedId) ?? null
-  const areaName = (report) =>
-    report.area && areaById[report.area] ? pick(areaById[report.area].name) : t('common.unknownArea')
+  const statusData = REPORT_STATUSES.map((s) => ({ key: s, name: t(`status.${s}`), value: count([s]) }))
+  const priorityCounts = Object.fromEntries(PRIORITIES.map((p) => [p, data.filter((r) => priorityOf(r) === p).length]))
+  const recent = [...data].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6)
 
-  const run = async (fn, messageKey, params) => {
-    try {
-      await fn()
-      notify(messageKey, params)
-    } catch {
-      notify('notify.error', null, 'info')
-    }
-  }
-
-  const tooltipFormatter = (value) => [formatNumber(value), t('dashboard.charts.reports')]
-  const axisNumber = (value) => formatNumber(value)
+  const num = (v) => formatNumber(v)
+  const tooltip = (value, name) => [formatNumber(value), name]
+  const filtersActive = areaFilter !== 'all' || typeFilter !== 'all'
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t('dashboard.title')} intro={t('dashboard.intro')}>
-        <button
-          type="button"
-          onClick={() => window.confirm(t('dashboard.resetConfirm')) && run(resetDemoData, 'notify.dataReset')}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-100"
-        >
-          <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {t('dashboard.reset')}
-        </button>
-      </PageHeader>
+    <div className="mx-auto max-w-[1400px] space-y-6">
+      <PageTitle title={t('dashboard.title')} intro={t('dashboard.intro')}>
+        <SampleBadge />
+      </PageTitle>
 
-      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{t('dashboard.demoNotice')}</p>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryCard Icon={ClipboardList} label={t('dashboard.cards.total')} value={formatNumber(reports.length)} tone="text-slate-700" />
-        <SummaryCard Icon={Inbox} label={t('dashboard.cards.awaiting')} value={formatNumber(awaitingReview)} tone="text-blue-800" />
-        <SummaryCard Icon={AlertTriangle} label={t('dashboard.cards.open')} value={formatNumber(openSites)} tone="text-amber-800" />
-        <SummaryCard Icon={CheckCircle2} label={t('dashboard.cards.resolved')} value={formatNumber(counts.resolved)} tone="text-green-800" />
-      </div>
-      <p className="text-sm text-slate-600">{t('dashboard.observationsNote')}</p>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title={t('dashboard.charts.byStatus')} description={t('dashboard.charts.byStatusText')}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={statusData} layout="vertical" margin={{ left: 8, right: 16 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tickFormatter={axisNumber} />
-              <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={tooltipFormatter} />
-              <Bar dataKey="value" isAnimationActive={false}>
-                {statusData.map((entry) => (
-                  <Cell key={entry.key} fill={STATUS_COLOURS[entry.key]} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard title={t('dashboard.charts.bySiteType')} description={t('dashboard.charts.bySiteTypeText')}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={siteTypeData} margin={{ left: -16, right: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} angle={-25} textAnchor="end" height={60} />
-              <YAxis allowDecimals={false} tickFormatter={axisNumber} />
-              <Tooltip formatter={tooltipFormatter} />
-              <Bar dataKey="value" fill="#0f766e" isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <div className="lg:col-span-2">
-          <ChartCard title={t('dashboard.charts.overTime')} description={t('dashboard.charts.overTimeText')}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={timeData} margin={{ left: -16, right: 16 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" tickFormatter={(day) => formatDate(day, { day: 'numeric', month: 'short' })} tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tickFormatter={axisNumber} />
-                <Tooltip formatter={tooltipFormatter} labelFormatter={(day) => formatDate(day)} />
-                <Line type="linear" isAnimationActive={false} dataKey="value" stroke="#0f766e" strokeWidth={2} dot={{ r: 3 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartCard>
-        </div>
-      </div>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-4" aria-labelledby="areas-title">
-        <h2 id="areas-title" className="font-semibold">{t('dashboard.areas.title')}</h2>
-        <p className="text-sm text-slate-600">{t('dashboard.areas.intro')}</p>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[28rem] text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
-              <tr>
-                <th scope="col" className="py-2 pr-3 font-medium">{t('dashboard.areas.area')}</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">{t('dashboard.cards.awaiting')}</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">{t('dashboard.cards.open')}</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">{t('dashboard.cards.resolved')}</th>
-                <th scope="col" className="py-2 pl-3 text-right font-medium">{t('dashboard.areas.total')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {areaRows.map((row) => (
-                <tr key={row.id}>
-                  <th scope="row" className="py-2 pr-3 font-medium">{row.name}</th>
-                  <td className="px-3 py-2 text-right">{formatNumber(row.awaiting)}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-amber-800">{formatNumber(row.open)}</td>
-                  <td className="px-3 py-2 text-right">{formatNumber(row.resolved)}</td>
-                  <td className="py-2 pl-3 text-right">{formatNumber(row.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-xs text-slate-600">{t('dashboard.areas.note')}</p>
-      </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white" aria-labelledby="reports-title">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 id="reports-title" className="font-semibold">{t('dashboard.table.title')}</h2>
-            <p className="text-sm text-slate-600">{t('dashboard.table.intro')}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <label className="sr-only" htmlFor="status-filter">{t('dashboard.table.filter')}</label>
-            <select
-              id="status-filter"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white p-2 text-sm"
-            >
-              <option value="needs_review">{t('dashboard.table.needsReview')}</option>
-              <option value="all">{t('dashboard.table.all')}</option>
-              {REPORT_STATUSES.map((s) => (
-                <option key={s} value={s}>{t(`status.${s}`)}</option>
-              ))}
-            </select>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-              <label className="sr-only" htmlFor="report-search">{t('dashboard.table.search')}</label>
-              <input
-                id="report-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('dashboard.table.search')}
-                className="w-40 rounded-lg border border-slate-300 py-2 pl-8 pr-2 text-sm"
-              />
-            </div>
-          </div>
-        </div>
-
-        {filtered.length === 0 ? (
-          <p className="p-6 text-center text-sm text-slate-600">{t('dashboard.table.empty')}</p>
-        ) : (
-          <ul className="divide-y divide-slate-200">
-            {filtered.map((report) => (
-              <li key={report.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(report.id === selectedId ? null : report.id)}
-                  aria-expanded={report.id === selectedId}
-                  className={`flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-slate-50 ${
-                    report.id === selectedId ? 'bg-teal-50' : ''
-                  }`}
-                >
-                  <span className="font-mono text-sm font-semibold">{report.id}</span>
-                  <span className="min-w-0 flex-1 text-sm">
-                    {t(`siteType.${report.siteType}`)} · {areaName(report)}
-                  </span>
-                  <span className="text-sm text-slate-600">{formatDate(report.createdAt)}</span>
-                  <StatusBadge status={report.status} />
-                </button>
-                {report.id === selectedId && selected && (
-                  <ReportDetail
-                    report={selected}
-                    areaName={areaName(selected)}
-                    onStatus={(status) =>
-                      run(() => updateReportStatus(selected.id, status), 'notify.statusUpdated', {
-                        id: selected.id,
-                        status: t(`status.${status}`),
-                      })
-                    }
-                    onAssign={(action) =>
-                      run(() => assignAction(selected.id, action), 'notify.actionAssigned', { id: selected.id })
-                    }
-                    onActionStatus={(actionId, status) =>
-                      run(
-                        () => updateActionStatus(selected.id, actionId, status),
-                        status === 'done' ? 'notify.resolved' : 'notify.actionUpdated',
-                        { id: selected.id },
-                      )
-                    }
-                    formatDateTime={formatDateTime}
-                  />
-                )}
-              </li>
+      {/* Filters */}
+      <div className="card flex flex-wrap items-end gap-3 p-4">
+        <label className="flex flex-col gap-1">
+          <span className="label">{t('map.areaFilter')}</span>
+          <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} className="field w-auto min-w-44">
+            <option value="all">{t('map.allAreas')}</option>
+            {areas.map((a) => (
+              <option key={a.id} value={a.id}>{pick(a.name)}</option>
             ))}
-          </ul>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="label">{t('map.siteTypeFilter')}</span>
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="field w-auto min-w-44">
+            <option value="all">{t('map.allSiteTypes')}</option>
+            {SITE_TYPES.map((type) => (
+              <option key={type} value={type}>{t(`siteType.${type}`)}</option>
+            ))}
+          </select>
+        </label>
+        {filtersActive && (
+          <button type="button" onClick={() => { setAreaFilter('all'); setTypeFilter('all') }} className="btn-ghost">
+            {t('map.resetFilters')}
+          </button>
         )}
-      </section>
-    </div>
-  )
-}
-
-function ReportDetail({ report, areaName, onStatus, onAssign, onActionStatus, formatDateTime }) {
-  const { t, formatNumber } = useTranslation()
-  const [actionType, setActionType] = useState(ACTION_TYPES[0])
-  const [assignedTo, setAssignedTo] = useState(DEMO_OFFICERS[0])
-  const next = STATUS_TRANSITIONS[report.status]
-  const reviewChoices = next.filter((s) => s !== 'action_assigned' && s !== 'resolved')
-
-  return (
-    <div className="grid gap-4 border-t border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
-      <div className="space-y-3 text-sm">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-          <dt className="text-slate-500">{t('dashboard.detail.siteType')}</dt>
-          <dd>{t(`siteType.${report.siteType}`)}</dd>
-          <dt className="text-slate-500">{t('dashboard.detail.area')}</dt>
-          <dd>{areaName}</dd>
-          <dt className="text-slate-500">{t('dashboard.detail.location')}</dt>
-          <dd className="font-mono text-xs">
-            {report.lat.toFixed(5)}, {report.lng.toFixed(5)}
-          </dd>
-          <dt className="text-slate-500">{t('dashboard.detail.reported')}</dt>
-          <dd>{formatDateTime(report.createdAt)}</dd>
-          <dt className="text-slate-500">{t('dashboard.detail.photo')}</dt>
-          <dd>{report.hasPhoto ? t('dashboard.detail.photoNotStored') : t('common.none')}</dd>
-          <dt className="text-slate-500">{t('dashboard.detail.note')}</dt>
-          <dd className="break-words">{report.description || t('common.none')}</dd>
-        </dl>
-        <p className="text-xs text-slate-500">{t('dashboard.detail.exactLocationNote')}</p>
-        <AiSuggestion suggestion={report.aiSuggestion} />
+        <p className="w-full text-sm text-slate-500 sm:ml-auto sm:w-auto dark:text-slate-400">
+          {t('dashboard.filteredCount', { shown: formatNumber(data.length), total: formatNumber(reports.length) })}
+        </p>
       </div>
 
-      <div className="space-y-4 text-sm">
-        {REVIEW_STATUSES.includes(report.status) && (
-          <div className="rounded-lg border border-slate-200 bg-white p-3">
-            <h3 className="font-semibold">{t('review.title')}</h3>
-            <p className="mt-1 text-slate-600">{t('review.help')}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {reviewChoices.map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => onStatus(status)}
-                  className="rounded-lg px-3 py-2 font-semibold text-white hover:opacity-90"
-                  style={{ backgroundColor: STATUS_COLOURS[status] }}
-                >
-                  {t(`review.actions.${status}`)}
-                </button>
-              ))}
-            </div>
+      {data.length === 0 ? (
+        <div className="card">
+          <EmptyState title={t('dashboard.table.empty')} text={t('actionCenter.emptyText')} />
+        </div>
+      ) : (
+        <>
+          {/* KPIs */}
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <StatCard Icon={ClipboardList} label={t('dashboard.cards.total')} value={formatNumber(data.length)} tone="teal" />
+            <StatCard Icon={Inbox} label={t('dashboard.cards.awaiting')} value={formatNumber(count(REVIEW_STATUSES))} tone="blue" />
+            <StatCard Icon={ShieldCheck} label={t('dashboard.cards.verifiedObs')} value={formatNumber(count(VERIFIED_EVER))} hint={t('dashboard.cards.verifiedObsHint')} tone="amber" />
+            <StatCard Icon={CheckCircle2} label={t('dashboard.cards.resolved')} value={formatNumber(count(['resolved']))} tone="green" />
           </div>
-        )}
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('dashboard.observationsNote')}</p>
 
-        {report.status === 'verified' && (
-          <form
-            className="rounded-lg border border-slate-200 bg-white p-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              onAssign({ actionType, assignedTo })
-            }}
-          >
-            <h3 className="flex items-center gap-2 font-semibold">
-              <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('actions.assignTitle')}
-            </h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-slate-600">{t('actions.type')}</span>
-                <select value={actionType} onChange={(e) => setActionType(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2">
-                  {ACTION_TYPES.map((type) => (
-                    <option key={type} value={type}>{t(`actionType.${type}`)}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-slate-600">{t('actions.assignee')}</span>
-                <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2">
-                  {DEMO_OFFICERS.map((officer, index) => (
-                    <option key={officer} value={officer}>{t('actions.demoOfficer', { n: formatNumber(index + 1) })}</option>
-                  ))}
-                </select>
-              </label>
+          {/* Trend + priority */}
+          <div className="grid gap-5 xl:grid-cols-3">
+            <ChartCard className="xl:col-span-2" title={t('dashboard.charts.overTime')} description={t('dashboard.charts.overTimeText')}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trend} margin={{ left: -20, right: 8, top: 8 }}>
+                  <defs>
+                    <linearGradient id="fillSubmitted" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#14b8a6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="day" tickFormatter={(d) => formatDate(d, { day: 'numeric', month: 'short' })} tick={{ fontSize: 12 }} minTickGap={16} />
+                  <YAxis allowDecimals={false} tickFormatter={num} tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={tooltip} labelFormatter={(d) => formatDate(d)} />
+                  <Legend content={<ChartLegend />} />
+                  <Area type="linear" dataKey="submitted" name={t('dashboard.charts.submittedSeries')} stroke="#0d9488" strokeWidth={2} fill="url(#fillSubmitted)" isAnimationActive={false} />
+                  <Area type="linear" dataKey="resolved" name={t('dashboard.charts.resolvedSeries')} stroke="#15803d" strokeWidth={2} fill="none" isAnimationActive={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            <section className="card flex flex-col p-5">
+              <h2 className="font-semibold">{t('dashboard.priority.title')}</h2>
+              <p className="muted text-sm">{t('dashboard.priority.intro')}</p>
+              <div className="mt-4 grid gap-3">
+                {PRIORITIES.map((p) => (
+                  <Link
+                    key={p}
+                    to={`/admin/actions?priority=${p}`}
+                    className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 transition-colors hover:bg-slate-50 dark:border-navy-700 dark:hover:bg-navy-800"
+                  >
+                    <span className="flex items-center gap-3">
+                      <PriorityBadge priority={p} />
+                      <span className="text-sm text-slate-600 dark:text-slate-400">{t(`priority.rule.${p}`)}</span>
+                    </span>
+                    <span className="shrink-0 pl-3 text-xl font-bold">{formatNumber(priorityCounts[p])}</span>
+                  </Link>
+                ))}
+              </div>
+              <p className="mt-auto pt-4 text-xs text-slate-500 dark:text-slate-400">{t('priority.explainer')}</p>
+            </section>
+          </div>
+
+          {/* Geography + status */}
+          <div className="grid gap-5 xl:grid-cols-2">
+            <ChartCard title={t('dashboard.charts.byArea')} description={t('dashboard.charts.byAreaText')} height="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={geo} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} tickFormatter={num} tick={{ fontSize: 12 }} />
+                  <YAxis type="category" dataKey="name" width={96} tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={tooltip} />
+                  <Legend content={<ChartLegend />} />
+                  <Bar dataKey="awaiting" stackId="a" name={t('dashboard.cards.awaiting')} fill={STATUS_COLOURS.under_review} isAnimationActive={false} />
+                  <Bar dataKey="open" stackId="a" name={t('dashboard.cards.open')} fill={STATUS_COLOURS.verified} isAnimationActive={false} />
+                  <Bar dataKey="resolved" stackId="a" name={t('dashboard.cards.resolved')} fill={STATUS_COLOURS.resolved} radius={[0, 4, 4, 0]} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            <ChartCard title={t('dashboard.charts.byStatus')} description={t('dashboard.charts.byStatusText')} height="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={statusData} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} tickFormatter={num} tick={{ fontSize: 12 }} />
+                  <YAxis type="category" dataKey="name" width={124} tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={(v) => [formatNumber(v), t('dashboard.charts.reports')]} />
+                  <Bar dataKey="value" radius={[0, 4, 4, 0]} isAnimationActive={false}>
+                    {statusData.map((entry) => (
+                      <Cell key={entry.key} fill={STATUS_COLOURS[entry.key]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('dashboard.areas.note')}</p>
+
+          {/* Recent reports */}
+          <section className="card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-navy-700">
+              <div>
+                <h2 className="font-semibold">{t('dashboard.recent.title')}</h2>
+                <p className="muted text-sm">{t('dashboard.recent.intro')}</p>
+              </div>
+              <Link to="/admin/actions" className="btn-secondary shrink-0">
+                {t('dashboard.recent.all')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-            <button type="submit" className="mt-3 rounded-lg bg-teal-700 px-3 py-2 font-semibold text-white hover:bg-teal-800">
-              {t('actions.assign')}
-            </button>
-          </form>
-        )}
-
-        {report.actions.length > 0 && (
-          <div className="rounded-lg border border-slate-200 bg-white p-3">
-            <h3 className="font-semibold">{t('actions.title')}</h3>
-            <ul className="mt-2 space-y-3">
-              {report.actions.map((action) => (
-                <li key={action.id} className="rounded-md bg-slate-50 p-2">
-                  <p className="font-medium">
-                    {t(`actionType.${action.actionType}`)} ·{' '}
-                    {t('actions.demoOfficer', { n: formatNumber(Number(action.assignedTo.split('-')[1])) })}
-                  </p>
-                  <p className="text-slate-600">
-                    {t('actions.statusLabel')}: {t(`actionStatus.${action.status}`)}
-                  </p>
-                  {action.status !== 'done' && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {action.status === 'assigned' && (
-                        <button type="button" onClick={() => onActionStatus(action.id, 'in_progress')} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium hover:bg-slate-100">
-                          {t('actions.start')}
-                        </button>
-                      )}
-                      <button type="button" onClick={() => onActionStatus(action.id, 'done')} className="rounded-lg bg-green-700 px-3 py-1.5 font-semibold text-white hover:bg-green-800">
-                        {t('actions.markDone')}
-                      </button>
-                    </div>
-                  )}
+            <ul className="divide-y divide-slate-100 dark:divide-navy-800">
+              {recent.map((r) => (
+                <li key={r.id}>
+                  <Link to={`/admin/actions?report=${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-slate-50 dark:hover:bg-navy-800/60">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300">
+                      <SiteTypeIcon type={r.siteType} className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{t(`siteType.${r.siteType}`)} · {areaName(r)}</span>
+                      <span className="block font-mono text-xs text-slate-500 dark:text-slate-400">{r.id} · {formatDate(r.createdAt)}</span>
+                    </span>
+                    <PriorityBadge priority={priorityOf(r)} />
+                    <StatusBadge status={r.status} />
+                  </Link>
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          </section>
 
-        {(report.status === 'rejected' || report.status === 'resolved') && (
-          <p className="rounded-lg bg-white p-3 text-slate-600">{t(`dashboard.detail.closed.${report.status}`)}</p>
-        )}
-      </div>
+          <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <Hourglass className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('dashboard.demoNotice')}
+          </p>
+        </>
+      )}
     </div>
   )
 }

@@ -1,34 +1,135 @@
 @import "tailwindcss";
 
+/* Dark mode is controlled by a `dark` class on <html> (ThemeContext), so the
+   user's choice wins over the operating-system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens ─────────────────────────────────────────────────────────
+   Brand teal is Tailwind's teal-500 (#14B8A6). It is used for backgrounds
+   with navy text (≈7.5:1 contrast); text-on-white uses teal-700 instead,
+   because #14B8A6 on white is only ≈2.5:1. Coral follows the same rule. */
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
-  --font-bangla: "Noto Sans Bengali", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Bengali", sans-serif;
+  --font-bangla: "Noto Sans Bengali", "Inter", system-ui, sans-serif;
+
+  --color-navy-950: #0b1220;
+  --color-navy-900: #151f30;
+  --color-navy-800: #1e2a3f;
+  --color-navy-700: #2b3a54;
+  --color-canvas: #f5f8fa;
+  --color-coral-400: #f06464;
+  --color-coral-600: #c53030;
 }
 
-/* Bangla mode: Noto Sans Bengali first, and a little more line height so
-   vowel signs above and below the line stay readable (architecture §3.1). */
+/* Bangla: Noto Sans Bengali first, and more line height so vowel signs above
+   and below the line stay readable (architecture §3.1). */
 html[lang="bn"] body {
   font-family: var(--font-bangla);
   line-height: 1.7;
 }
-
-/* Tight heading line height clips Bangla vowel signs; relax it in Bangla. */
-html[lang="bn"] .leading-tight {
+html[lang="bn"] .leading-tight,
+html[lang="bn"] .leading-snug {
   line-height: 1.4;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-canvas text-navy-950 antialiased dark:bg-navy-950 dark:text-slate-100;
 }
 
-/* Leaflet sets its own font; use the page font so Bangla renders correctly. */
+/* ── Shared component classes (one place for the look of cards, buttons and
+   form fields, so pages stay consistent). ──────────────────────────────── */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04),0_4px_16px_rgba(11,18,32,0.04)] dark:border-navy-700 dark:bg-navy-900 dark:shadow-none;
+  }
+  .btn,
+  .btn-primary,
+  .btn-dark,
+  .btn-secondary,
+  .btn-ghost {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-teal-500 text-navy-950 hover:bg-teal-400;
+  }
+  .btn-dark {
+    @apply bg-navy-950 text-white hover:bg-navy-800 dark:bg-white dark:text-navy-950 dark:hover:bg-slate-200;
+  }
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-navy-950 hover:bg-slate-50 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-100 dark:hover:bg-navy-800;
+  }
+  .btn-ghost {
+    @apply text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-800;
+  }
+  .field {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-navy-950 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 dark:border-navy-700 dark:bg-navy-950 dark:text-slate-100;
+  }
+  .label {
+    @apply text-sm font-medium text-slate-700 dark:text-slate-300;
+  }
+  .muted {
+    @apply text-slate-600 dark:text-slate-400;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400;
+  }
+}
+
+/* Bangla has no letter case; uppercase + wide tracking only hurts it. */
+html[lang="bn"] .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8rem;
+}
+
+/* ── Leaflet ─────────────────────────────────────────────────────────────── */
 .leaflet-container {
   font: inherit;
   z-index: 0;
+  background: #e5e7eb;
+}
+.dark .leaflet-container {
+  background: #151f30;
+}
+.dark .leaflet-tile-pane {
+  filter: brightness(0.82) contrast(1.05) saturate(0.85);
+}
+.dark .leaflet-bar a {
+  background: #151f30;
+  color: #e2e8f0;
+  border-color: #2b3a54;
+}
+.dark .leaflet-control-attribution {
+  background: rgba(21, 31, 48, 0.85);
+  color: #cbd5e1;
+}
+.dark .leaflet-control-attribution a {
+  color: #5eead4;
+}
+
+/* ── Recharts in dark mode ──────────────────────────────────────────────── */
+.dark .recharts-cartesian-axis-tick-value,
+.dark .recharts-label {
+  fill: #cbd5e1;
+}
+.dark .recharts-cartesian-grid line {
+  stroke: #2b3a54;
+}
+.dark .recharts-default-tooltip {
+  background: #151f30 !important;
+  border-color: #2b3a54 !important;
+  color: #e2e8f0;
 }
 
 /* Visible keyboard focus everywhere. */
 :focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 3px solid #14b8a6;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

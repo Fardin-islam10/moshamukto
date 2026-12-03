@@ -6,7 +6,7 @@ export default function StatusBadge({ status }) {
   const { t } = useTranslation()
   return (
     <span
-      className="inline-flex max-w-full items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
+      className="inline-flex max-w-full items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
       style={{ backgroundColor: STATUS_COLOURS[status] }}
     >
       {t(`status.${status}`)}

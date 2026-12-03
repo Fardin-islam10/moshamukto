@@ -4,9 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="DengueWatch BD — community reporting of possible mosquito breeding sites (hackathon prototype, sample data)." />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="description" content="DengueWatch BD — community reporting of possible mosquito breeding sites in Bangladesh (hackathon prototype, synthetic sample data)." />
+    <meta name="theme-color" content="#0B1220" />
     <title>DengueWatch BD</title>
+    <script>
+      // Apply the saved theme and language before the app loads (no flash).
+      try {
+        if (localStorage.getItem('dw.theme') === 'dark') document.documentElement.classList.add('dark')
+        var lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('dw.language')
+        if (lang === 'bn' || lang === 'en') document.documentElement.lang = lang
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

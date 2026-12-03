@@ -11,61 +11,158 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "report": "Report a site",
-    "map": "Map",
-    "dashboard": "Dashboard",
+    "map": "Intelligence Map",
     "about": "About",
     "skipToContent": "Skip to main content",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "howItWorks": "How It Works",
+    "reportCta": "Report a Site",
+    "adminDemo": "Admin demo",
+    "homeAria": "DengueWatch BD home page"
   },
   "banner": {
     "prototype": "Hackathon prototype with synthetic sample data. There is no live server and no trained AI model, and nothing you enter leaves this browser."
   },
   "footer": {
-    "team": "Built by Team VECTORX · Open source under the MIT License",
+    "team": "Built by Team VECTORX.",
     "mapData": "Map data",
-    "osm": "© OpenStreetMap contributors"
+    "osm": "© OpenStreetMap contributors",
+    "about": "Community reporting for dengue prevention in Bangladesh: citizens report, reviewers verify, officers act.",
+    "dataNotice": "Prototype with synthetic sample data. It is not a source of real dengue surveillance information.",
+    "explore": "Explore",
+    "teamTitle": "Team",
+    "hackathon": "Hackathon project · Bangladesh · Open source",
+    "copyright": "© {year} Team VECTORX · MIT License"
   },
   "common": {
     "close": "Close",
     "loading": "Loading…",
     "optional": "optional",
     "none": "None",
-    "unknownArea": "Outside the sample areas"
+    "unknownArea": "Outside the sample areas",
+    "sampleData": "Synthetic sample data",
+    "planned": "Planned",
+    "prototype": "In prototype",
+    "research": "Research"
   },
   "home": {
-    "eyebrow": "Community reporting for dengue prevention in Bangladesh",
-    "intro": "Spotted standing water where mosquitoes could breed? Report it with a photo and location. Trained reviewers check each report, and officers plan and track clean-up on a shared map and dashboard.",
-    "ctaReport": "Report a site",
-    "ctaMap": "View the map",
-    "howTitle": "How it works",
-    "steps": {
-      "report": {
-        "title": "Report",
-        "text": "Take a photo of a possible breeding site, such as a container, tyre or blocked drain, and mark its location."
-      },
-      "verify": {
-        "title": "Verify",
-        "text": "A trained reviewer checks the report and decides whether it shows a potential breeding site."
-      },
-      "act": {
-        "title": "Act",
-        "text": "An officer assigns an action, such as a clean-up or larvicide treatment, and tracks it until it is done."
-      },
-      "see": {
-        "title": "See",
-        "text": "The map and dashboard show where verified sites cluster, so limited field effort goes where it is needed."
+    "ctaReport": "Report a Potential Site",
+    "ctaMap": "Explore Intelligence Map",
+    "badge": "Hackathon prototype · Bangladesh",
+    "headline": "Turning Community Intelligence into Dengue Prevention.",
+    "subhead": "Identify potential breeding environments, visualize geographic patterns and support preventive action through community-powered intelligence.",
+    "trust": {
+      "humans": "Humans make every decision",
+      "bilingual": "English and বাংলা",
+      "privacy": "Privacy-first design"
+    },
+    "visual": {
+      "alt": "Illustration of the intelligence map with report points coloured by status",
+      "title": "Intelligence map",
+      "label": "Illustration",
+      "cardEyebrow": "Potential site",
+      "cardStatus": "Verified by a reviewer"
+    },
+    "impact": {
+      "title": "Demonstration figures",
+      "reports": "Reports in the sample data",
+      "verified": "Verified potential sites",
+      "resolved": "Sites resolved",
+      "areas": "Sample areas",
+      "note": "Calculated live from the synthetic sample data in your browser. These are not real reports and do not describe dengue in Bangladesh."
+    },
+    "how": {
+      "eyebrow": "The closed loop",
+      "title": "How it works",
+      "intro": "From a resident's photo to a resolved site, with a human decision at every step.",
+      "steps": {
+        "report": {
+          "title": "Report",
+          "text": "A resident photographs standing water and marks its location."
+        },
+        "analyze": {
+          "title": "Analyze",
+          "text": "AI will check image quality and suggest a site type, or make no suggestion when unsure. Not active in this prototype."
+        },
+        "verify": {
+          "title": "Verify",
+          "text": "A trained reviewer confirms whether the photo shows a potential breeding site."
+        },
+        "act": {
+          "title": "Act",
+          "text": "An officer assigns a clean-up or treatment and tracks it until it is resolved."
+        }
       }
     },
-    "principleTitle": "AI assists; humans decide",
-    "principleText": "AI image checks are planned but not built. When they arrive they will only suggest; a trained person always makes the decision.",
-    "sampleTitle": "About the data you see",
-    "sampleText": "This prototype starts with {total} synthetic sample reports ({resolved} already resolved). They are invented for demonstration and are not real reports or dengue cases."
+    "features": {
+      "eyebrow": "Platform",
+      "title": "Built for residents, reviewers and officers",
+      "intro": "Each feature is marked with its real status. Nothing labelled Planned or Research exists in this prototype.",
+      "items": {
+        "reporting": {
+          "title": "Citizen reporting",
+          "text": "Photo, category and location in about a minute, on any phone."
+        },
+        "map": {
+          "title": "Intelligence map",
+          "text": "Filter reports by area, status and category on an OpenStreetMap base."
+        },
+        "verification": {
+          "title": "Human verification",
+          "text": "Trained reviewers verify, reject or flag every report for follow-up."
+        },
+        "actions": {
+          "title": "Action Center",
+          "text": "Assign clean-ups and larvicide treatment, and track them to resolution."
+        },
+        "bilingual": {
+          "title": "English and বাংলা",
+          "text": "The whole interface in both languages, remembered on each device."
+        },
+        "privacy": {
+          "title": "Privacy by design",
+          "text": "Approximate public locations, and no names or phone numbers collected."
+        },
+        "ai": {
+          "title": "AI-assisted triage",
+          "text": "Image quality checks and site-type suggestions that a reviewer confirms or rejects."
+        },
+        "indicator": {
+          "title": "Area Attention Indicator",
+          "text": "An explainable area indicator, to be built only after validation with public-health experts."
+        }
+      }
+    },
+    "sdg": {
+      "badge": "SDG 3 · Good Health and Well-being",
+      "title": "Aligned with Sustainable Development Goal 3",
+      "intro": "DengueWatch BD is designed to support health targets adopted by all UN member states, including Bangladesh, under the 2030 Agenda.",
+      "items": {
+        "t33": {
+          "title": "Target 3.3 · Communicable diseases",
+          "text": "Target 3.3 includes ending the epidemics of neglected tropical diseases, a group in which WHO includes dengue. Finding and removing breeding sites is a core part of dengue prevention."
+        },
+        "t3d": {
+          "title": "Target 3.d · Early warning",
+          "text": "Target 3.d calls for stronger capacity for early warning and management of health risks. Structured community reports could add an early, local signal for prevention teams."
+        },
+        "local": {
+          "title": "Local participation",
+          "text": "A bilingual, mobile-first design so that residents across Bangladesh can take part."
+        }
+      },
+      "note": "This describes how the project is designed to align with SDG 3. It has not been evaluated, and we make no claim of measured impact."
+    },
+    "cta": {
+      "title": "Seen standing water in your neighbourhood?",
+      "text": "Reporting takes about a minute. In this prototype, your report stays in your browser.",
+      "admin": "Open the admin demo"
+    }
   },
   "report": {
-    "title": "Report a possible breeding site",
-    "intro": "It takes about a minute. Fields marked * are required.",
+    "title": "Report a potential breeding site",
+    "intro": "Four quick steps. Fields marked * are required.",
     "photo": {
       "label": "Photo",
       "help": "Photograph the standing water or container. Please avoid including people's faces or vehicle number plates.",
@@ -73,7 +170,11 @@
       "change": "Change photo",
       "remove": "Remove photo",
       "previewAlt": "Preview of the photo you selected",
-      "privacy": "In this prototype the photo stays on your device and is only shown as a preview."
+      "ready": "Photo ready",
+      "sizeMb": "{size} MB",
+      "sizeKb": "{size} KB",
+      "formats": "Image files up to {max} MB",
+      "analysisNote": "A photo can only show a potential water-holding environment; it cannot confirm that mosquitoes are breeding. No image analysis runs in this prototype. A trained reviewer looks at every report."
     },
     "location": {
       "label": "Location",
@@ -91,7 +192,7 @@
       "label": "What did you see?"
     },
     "note": {
-      "label": "Note",
+      "label": "Description",
       "placeholder": "For example: water has been standing here for a week.",
       "count": "{count} / {max} characters"
     },
@@ -107,6 +208,23 @@
       "statusNote": "Checking your report's status later is planned for a future version. In this prototype you can follow it on the map and dashboard.",
       "viewMap": "View on the map",
       "another": "Report another site"
+    },
+    "eyebrow": "Citizen report",
+    "aside": {
+      "nextTitle": "What happens next",
+      "next": {
+        "review": "A trained reviewer checks your report.",
+        "action": "If it is verified, an officer assigns a clean-up or treatment.",
+        "map": "Progress appears on the map and dashboard."
+      },
+      "privacyTitle": "Your privacy",
+      "privacy": {
+        "local": "In this prototype, your report and photo stay in this browser.",
+        "noContact": "We do not ask for your name, phone number or email.",
+        "rounded": "Public views show the location only approximately (about 100 m)."
+      },
+      "notCasesTitle": "Observations, not cases",
+      "notCasesText": "A report describes a possible breeding site. It is not a dengue case and does not mean that anyone is ill."
     }
   },
   "validation": {
@@ -169,10 +287,9 @@
     "demoLabel": "Demo — not a real model output"
   },
   "map": {
-    "title": "Map of reported sites",
-    "intro": "Each dot is a citizen report of a possible breeding site. Click a dot for details.",
+    "title": "Intelligence map",
+    "intro": "Each dot is a citizen report of a possible breeding site. Select a dot to see its details.",
     "filters": "Filters",
-    "statusFilter": "Status",
     "showAll": "Show all",
     "clearAll": "Clear all",
     "siteTypeFilter": "Site type",
@@ -184,18 +301,36 @@
     },
     "disclaimer": "These are observations reported by citizens, not dengue cases. Locations are shown approximately (to about 100 m) to protect privacy. All data here is synthetic sample data.",
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "eyebrow": "Geospatial view",
+    "resetFilters": "Reset filters",
+    "areaFilter": "Area",
+    "allAreas": "All areas",
+    "legend": "Status",
+    "panel": {
+      "reportedOn": "Reported {date}",
+      "privacy": "Location rounded to about 100 m. Photos and notes are not shown publicly.",
+      "open": "Open in Action Center",
+      "emptyTitle": "Select a report",
+      "emptyText": "Click a dot on the map to see its details here."
+    },
+    "empty": {
+      "title": "No reports match these filters",
+      "text": "Try another area, category or status."
+    }
   },
   "dashboard": {
     "title": "Dashboard",
-    "intro": "Review reports, assign preventive action and follow progress.",
+    "intro": "Overview of citizen reports, verification and preventive action.",
     "reset": "Reset sample data",
-    "demoNotice": "Demo: there is no sign-in in this prototype, so reviewer and officer tools are shown together. In the planned system each role sees only its own tools.",
+    "demoNotice": "Demo: there is no sign-in in this prototype, so reviewer and officer tools are open to anyone.",
     "cards": {
       "total": "Total reports",
       "awaiting": "Awaiting review",
       "open": "Verified, not yet resolved",
-      "resolved": "Resolved"
+      "resolved": "Resolved",
+      "verifiedObs": "Verified observations",
+      "verifiedObsHint": "Verified, in action or resolved"
     },
     "observationsNote": "Counts are citizen observations of possible breeding sites, not dengue cases.",
     "charts": {
@@ -205,14 +340,13 @@
       "bySiteType": "Reports by site type",
       "bySiteTypeText": "What citizens reported, as chosen in the form.",
       "overTime": "Reports over time",
-      "overTimeText": "Number of reports submitted each day."
+      "overTimeText": "Reports submitted and actions completed each day.",
+      "submittedSeries": "Submitted",
+      "resolvedSeries": "Resolved",
+      "byArea": "Geographic distribution",
+      "byAreaText": "Raw report counts per sample area, by stage."
     },
     "table": {
-      "title": "Reports",
-      "intro": "Select a report to review it or manage its action.",
-      "filter": "Filter by status",
-      "needsReview": "Needs review",
-      "all": "All reports",
       "search": "Search by ID",
       "empty": "No reports match these filters."
     },
@@ -232,11 +366,17 @@
     },
     "resetConfirm": "Restore the original sample data? Reports you added and status changes you made in this browser will be removed.",
     "areas": {
-      "title": "Reports by area (raw counts)",
-      "intro": "Plain counts per sample area, to help decide where to look first.",
-      "area": "Area",
-      "total": "All reports",
       "note": "These are raw counts of citizen observations, not a risk score or a forecast. More reports can simply mean more active reporters. A validated Area Attention Indicator is a research item and is not part of this prototype."
+    },
+    "filteredCount": "Showing {shown} of {total} reports",
+    "priority": {
+      "title": "Priority indicators",
+      "intro": "Reports needing staff attention, by work priority."
+    },
+    "recent": {
+      "title": "Recent reports",
+      "intro": "The latest submissions. Select one to review it.",
+      "all": "Open Action Center"
     }
   },
   "review": {
@@ -324,7 +464,10 @@
       }
     },
     "languageTitle": "English and Bangla",
-    "languageText": "The whole interface is available in English and Bangla. Use the language switch at the top of any page; your choice is remembered in this browser. Notes written by citizens are shown as written and are not translated."
+    "languageText": "The whole interface is available in English and Bangla. Use the language switch at the top of any page; your choice is remembered in this browser. Notes written by citizens are shown as written and are not translated.",
+    "eyebrow": "About the project",
+    "teamTitle": "Team VECTORX",
+    "teamText": "DengueWatch BD is built by Team VECTORX for a hackathon in Bangladesh. Team member names and roles will be added by the team."
   },
   "notFound": {
     "title": "Page not found",
@@ -335,5 +478,65 @@
     "title": "Something went wrong",
     "text": "This page could not be shown. Please reload and try again. If you are offline, reconnect first.",
     "reload": "Reload the page"
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "admin": {
+    "consoleLabel": "Admin console",
+    "navLabel": "Admin navigation",
+    "nav": {
+      "dashboard": "Dashboard",
+      "actions": "Action Center",
+      "map": "Intelligence Map"
+    },
+    "noSignIn": "Demo only: there is no sign-in. In the planned system each role sees only its own tools.",
+    "backToSite": "Back to public site",
+    "demoChip": "Demo · no sign-in"
+  },
+  "priority": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "rule": {
+      "high": "Verified with no action, or waiting over 7 days",
+      "medium": "Waiting 4–7 days, or needs a follow-up visit",
+      "low": "Recent, or action already under way"
+    },
+    "explainer": "Priority shows how urgently a report needs staff attention, based only on its status and how long it has waited. It is not a dengue-risk score."
+  },
+  "actionCenter": {
+    "title": "Action Center",
+    "intro": "Review reports, assign preventive action and track it until it is resolved.",
+    "tabsLabel": "Filter by stage",
+    "tabs": {
+      "all": "All",
+      "needs_review": "Needs review",
+      "verified": "Verified",
+      "action_assigned": "Action assigned",
+      "resolved": "Resolved",
+      "rejected": "Rejected"
+    },
+    "priorityFilter": "Priority",
+    "allPriorities": "All priorities",
+    "sort": "Sort by",
+    "sortPriority": "Priority",
+    "sortNewest": "Newest first",
+    "emptyText": "Try another tab, priority or search.",
+    "cols": {
+      "id": "Report ID",
+      "category": "Category",
+      "location": "Location",
+      "date": "Submitted",
+      "status": "Status",
+      "priority": "Priority"
+    },
+    "noSelection": {
+      "title": "Select a report",
+      "text": "Choose a report from the list to see its details, review it and manage its action."
+    },
+    "progress": "Progress",
+    "daysAgo": "{days} days ago"
   }
 }

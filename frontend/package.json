@@ -11,6 +11,7 @@
     "i18n:check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.0",
     "@fontsource/noto-sans-bengali": "^5.3.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.86.0",

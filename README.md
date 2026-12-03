@@ -94,34 +94,40 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 
 | # | Feature | Status | What exists today |
 |---|---|---|---|
-| F1 | Citizen report form | 🎯 Built, not yet deployed | Photo picker with preview (photo stays on the device), location from device or by tapping the map, six site types, optional note, translated validation, confirmation with report ID. |
-| F2 | Interactive map of reports | 🎯 Built, not yet deployed | Leaflet + OpenStreetMap; markers coloured by status; status and site-type filters; pop-ups; locations rounded to about 100 m. |
-| F3 | Dashboard with summary charts | 🎯 Built, not yet deployed | Summary cards; charts by status, site type and day; a table of **raw report counts per area** (not a risk score). |
-| F4 | Report verification workflow | 🎯 Built, not yet deployed | Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
-| F5 | Action assignment and tracking | 🎯 Built, not yet deployed | Assign an action type to a demo officer → In progress → Done, which resolves the report. |
+| F1 | Citizen report form | 🎯 Built, not yet deployed | Four-step form: photo with preview and upload feedback (photo stays on the device), category, optional description, location from the device or by tapping the map; translated validation; confirmation with report ID. No contact details are collected. |
+| F2 | Intelligence map | 🎯 Built, not yet deployed | Leaflet + OpenStreetMap; markers coloured by status; area, category and status filters with legend; zoom to the selected area; a details panel for the selected report; locations rounded to about 100 m. |
+| F3 | Admin dashboard | 🎯 Built, not yet deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
+| F4 | Report verification workflow | 🎯 Built, not yet deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
+| F5 | Action assignment and tracking | 🎯 Built, not yet deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
 | F6 | Backend API and persistent database | 🛠️ Planned | — (browser `localStorage` only) |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
 | F11 | Authentication and role-based access | 🛠️ Planned | — (reviewer and officer tools are open and labelled as a demo) |
-| F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Built, not yet deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates. |
+| F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Built, not yet deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates; light and dark themes. |
 | F13 | SMS / low-bandwidth reporting channel | 🔬 Research | — |
 | F14 | Report status feedback for citizens | 🛠️ Planned | — |
 | F15 | Environmental (weather) data layer | 🔬 Research | — |
 | F16 | Historical dengue case data layer | 🔬 Research | — |
 
+**Work priority (not a risk score).** The dashboard and Action Center show *High / Medium / Low* priority. It is a simple, visible rule based only on a report's status and how long it has waited (for example, *verified but no action yet* is High). It tells staff what to look at first; it says nothing about dengue risk.
+
 ## Screenshots
 
 All screenshots show the synthetic sample data.
 
-| Map (English, desktop) | Dashboard (Bangla, desktop) |
+| Intelligence map (English) | Admin dashboard (Bangla, dark theme) |
 |---|---|
-| ![Map of reported sites with status filters](docs/images/map-en.png) | ![Dashboard in Bangla with charts and area counts](docs/images/dashboard-bn.png) |
+| ![Intelligence map with filters, legend and report markers](docs/images/map-en.png) | ![Admin dashboard in Bangla with KPI cards, trend and priority indicators](docs/images/dashboard-bn.png) |
 
-| Report form (Bangla, mobile) | Map (Bangla, mobile) | Dashboard (English) |
-|---|---|---|
-| ![Citizen report form in Bangla on a phone](docs/images/report-bn-mobile.png) | ![Map in Bangla on a phone](docs/images/map-bn-mobile.png) | ![Dashboard in English](docs/images/dashboard-en.png) |
+| Action Center (English) | Dashboard (English) |
+|---|---|
+| ![Action Center with report table and review panel](docs/images/actions-en.png) | ![Admin dashboard in English](docs/images/dashboard-en.png) |
+
+| Report form (Bangla, mobile) | Map (Bangla, mobile) |
+|---|---|
+| ![Citizen report form in Bangla on a phone](docs/images/report-bn-mobile.png) | ![Intelligence map in Bangla on a phone](docs/images/map-bn-mobile.png) |
 
 ## Bilingual by design (English and Bangla)
 
@@ -136,7 +142,7 @@ All screenshots show the synthetic sample data.
 **How it works**
 
 - An **English / বাংলা** switch on every page changes the whole interface immediately. English is the default; the choice is remembered in the browser. A link ending in `?lang=bn` opens the app in Bangla.
-- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (239 keys each). `npm run build` fails if the two files ever have different keys.
+- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (370 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
 - Bangla uses the **Noto Sans Bengali** typeface (bundled with the app, no external font request), with Bangla digits and dates.
 - Allowed exceptions: proper names (DengueWatch BD, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
 - The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
@@ -150,7 +156,8 @@ Full table with rationale: [architecture §5](docs/architecture.md#5-technology-
 | Layer | Prototype (this repository) | Target (planned) |
 |---|---|---|
 | Frontend | React 19 (Vite), Tailwind CSS 4, React Router, Lucide React icons | Same, plus PWA with offline report queue |
-| Language | React Context API + JSON translation files; Noto Sans Bengali | Same, plus bilingual server messages |
+| Design | Inter (English) and Noto Sans Bengali (Bangla), both self-hosted; light theme by default, optional dark theme | Same |
+| Language | React Context API + JSON translation files | Same, plus bilingual server messages |
 | Maps | Leaflet + react-leaflet with OpenStreetMap tiles | Same, plus PostGIS spatial queries |
 | Charts | Recharts | Same |
 | Data | Synthetic sample JSON + browser `localStorage`, behind a service layer | FastAPI + PostgreSQL/PostGIS |
@@ -174,7 +181,9 @@ npm run i18n:check   # checks that en.json and bn.json have the same keys
 ```
 
 - **No API keys, secrets or environment variables are needed.**
-- To restore the original sample data, use **Reset sample data** on the dashboard.
+- Pages: `/` home · `/report` report form · `/map` intelligence map · `/about` · `/admin` dashboard · `/admin/actions` Action Center. The admin console has no sign-in and says so on every page.
+- To restore the original sample data, use **Reset sample data** in the admin console.
+- Add `?lang=bn` to any address to open it in Bangla.
 - `node scripts/generate-sample-data.mjs src/data/sampleReports.json` regenerates the synthetic data (fixed seed, so the output is identical).
 
 ## Deployment
@@ -202,14 +211,15 @@ DengueWatch-BD/
 │   │   ├── check-i18n.mjs            # en/bn key-parity check (runs before every build)
 │   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
 │   ├── src/
-│   │   ├── components/        # Layout, LanguageSwitcher, StatusBadge, AiSuggestion, MapControls, ErrorBoundary, PageHeader
-│   │   ├── context/           # LanguageContext (language + t()), ReportsContext, ToastContext
+│   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual,
+│   │   │                      # LanguageSwitcher, ThemeToggle, StatusBadge, AiSuggestion, MapControls, SiteTypeIcon, ErrorBoundary
+│   │   ├── context/           # LanguageContext (language + t()), ThemeContext, ReportsContext, ToastContext
 │   │   ├── translations/      # en.json, bn.json — all user-facing text
-│   │   ├── pages/             # Home, ReportSite, MapPage, Dashboard, About, NotFound
+│   │   ├── pages/             # Home, ReportSite, MapPage, About, Dashboard, ActionCenter, NotFound
 │   │   ├── services/          # reportService.js — the only place that reads/writes data
 │   │   ├── data/              # sampleReports.json — synthetic, not real reports
 │   │   ├── hooks/             # useTranslation
-│   │   ├── utils/             # constants (statuses, site types, colours)
+│   │   ├── utils/             # constants (statuses, site types, colours), priority rule
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
@@ -229,7 +239,8 @@ A `backend/` folder will be added when the planned FastAPI service is built; it 
 - **Photos are not stored.** The photo is previewed and then discarded; the dashboard only records that one was attached. No blurring is applied because no image leaves the device.
 - **No AI model.** AI suggestions on sample reports are fixed mock values; new reports never get one.
 - **No sign-in or roles.** Reviewer and officer tools are open to anyone and labelled as a demo.
-- **No risk scoring.** The dashboard shows raw counts per area only; these can reflect how many people report, not how many breeding sites exist.
+- **No risk scoring.** The dashboard shows raw counts per area and a work-priority rule only; area counts can reflect how many people report, not how many breeding sites exist.
+- **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
 - **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
 - **Map tiles** come from OpenStreetMap's public servers and need an internet connection; place names on the tiles come from OpenStreetMap data and are not translated by the app.
 - **Bangla wording** has not yet been reviewed by a native speaker or tested with citizens.

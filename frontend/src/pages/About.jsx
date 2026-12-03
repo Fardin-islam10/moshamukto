@@ -1,5 +1,4 @@
-import { CheckCircle2, Clock, FlaskConical } from 'lucide-react'
-import PageHeader from '../components/PageHeader.jsx'
+import { CheckCircle2, Clock, FlaskConical, Globe, HeartPulse, Users } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
 
 // What the prototype does and does not do. Mirrors the feature table in the
@@ -13,15 +12,16 @@ const PRINCIPLES = ['human', 'observations', 'privacy', 'sample']
 function FeatureList({ title, items, Icon, tone }) {
   const { t } = useTranslation()
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
+    <section className="card p-6">
       <h2 className={`flex items-center gap-2 font-semibold ${tone}`}>
         <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
         {title}
       </h2>
-      <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+      <ul className="mt-4 space-y-2.5 text-sm">
         {items.map((id) => (
-          <li key={id}>
-            <span className="font-mono text-xs text-slate-500">{id.toUpperCase()}</span> {t(`about.features.${id}`)}
+          <li key={id} className="flex gap-3">
+            <span className="w-8 shrink-0 font-mono text-xs leading-5 text-slate-400">{id.toUpperCase()}</span>
+            <span>{t(`about.features.${id}`)}</span>
           </li>
         ))}
       </ul>
@@ -32,31 +32,50 @@ function FeatureList({ title, items, Icon, tone }) {
 export default function About() {
   const { t } = useTranslation()
   return (
-    <div className="space-y-6">
-      <PageHeader title={t('about.title')} intro={t('about.intro')} />
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <FeatureList title={t('about.inPrototype')} items={BUILT} Icon={CheckCircle2} tone="text-green-800" />
-        <FeatureList title={t('about.planned')} items={PLANNED} Icon={Clock} tone="text-blue-800" />
-        <FeatureList title={t('about.research')} items={RESEARCH} Icon={FlaskConical} tone="text-violet-800" />
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 sm:py-14">
+      <div className="max-w-3xl">
+        <p className="eyebrow">{t('about.eyebrow')}</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{t('about.title')}</h1>
+        <p className="muted mt-3 text-lg">{t('about.intro')}</p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold">{t('about.principlesTitle')}</h2>
-        <ul className="mt-3 grid gap-3 text-sm text-slate-700 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FeatureList title={t('about.inPrototype')} items={BUILT} Icon={CheckCircle2} tone="text-teal-700 dark:text-teal-400" />
+        <FeatureList title={t('about.planned')} items={PLANNED} Icon={Clock} tone="text-blue-700 dark:text-blue-400" />
+        <FeatureList title={t('about.research')} items={RESEARCH} Icon={FlaskConical} tone="text-violet-700 dark:text-violet-400" />
+      </div>
+
+      <section className="card p-6 sm:p-8">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <HeartPulse className="h-5 w-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          {t('about.principlesTitle')}
+        </h2>
+        <ul className="mt-5 grid gap-5 md:grid-cols-2">
           {PRINCIPLES.map((key) => (
             <li key={key}>
-              <p className="font-medium text-slate-900">{t(`about.principles.${key}.title`)}</p>
-              <p>{t(`about.principles.${key}.text`)}</p>
+              <p className="font-semibold">{t(`about.principles.${key}.title`)}</p>
+              <p className="muted mt-1 text-sm">{t(`about.principles.${key}.text`)}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
-        <h2 className="font-semibold text-slate-900">{t('about.languageTitle')}</h2>
-        <p className="mt-2">{t('about.languageText')}</p>
-      </section>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="card p-6">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Globe className="h-5 w-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            {t('about.languageTitle')}
+          </h2>
+          <p className="muted mt-2 text-sm">{t('about.languageText')}</p>
+        </section>
+        <section className="card p-6">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            {t('about.teamTitle')}
+          </h2>
+          <p className="muted mt-2 text-sm">{t('about.teamText')}</p>
+        </section>
+      </div>
     </div>
   )
 }

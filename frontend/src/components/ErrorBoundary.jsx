@@ -9,11 +9,11 @@ function Fallback() {
   return (
     <div role="alert" className="mx-auto max-w-md px-4 py-16 text-center">
       <h1 className="text-2xl font-bold">{t('errorPage.title')}</h1>
-      <p className="mt-2 text-slate-600">{t('errorPage.text')}</p>
+      <p className="muted mt-2">{t('errorPage.text')}</p>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="mt-6 rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800"
+        className="btn-primary mt-6"
       >
         {t('errorPage.reload')}
       </button>

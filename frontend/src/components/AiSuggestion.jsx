@@ -16,13 +16,17 @@ export default function AiSuggestion({ suggestion }) {
     })
 
   return (
-    <div className="rounded-lg border border-dashed border-violet-300 bg-violet-50 p-3 text-sm">
-      <p className="flex items-center gap-1.5 font-semibold text-violet-900">
-        <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {t('ai.title')}
-      </p>
-      <p className="mt-1 text-slate-800">{body}</p>
-      <p className="mt-1 text-xs font-medium text-violet-800">{t('ai.demoLabel')}</p>
+    <div className="rounded-xl border border-dashed border-violet-300 bg-violet-50 p-4 dark:border-violet-400/30 dark:bg-violet-400/10">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-1.5 font-semibold text-violet-900 dark:text-violet-200">
+          <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t('ai.title')}
+        </p>
+        <span className="rounded-full bg-violet-200/60 px-2 py-0.5 text-[11px] font-semibold text-violet-900 dark:bg-violet-400/20 dark:text-violet-200">
+          {t('ai.demoLabel')}
+        </span>
+      </div>
+      <p className="mt-1.5 text-slate-800 dark:text-slate-200">{body}</p>
     </div>
   )
 }

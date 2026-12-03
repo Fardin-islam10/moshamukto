@@ -33,7 +33,7 @@ function ToastList({ toasts, onDismiss }) {
   const { t } = useTranslation()
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[1000] flex flex-col items-center gap-2 px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-[1200] flex flex-col items-center gap-2 px-4"
       aria-live="polite"
     >
       {toasts.map((toast) => {
@@ -42,9 +42,9 @@ function ToastList({ toasts, onDismiss }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg"
+            className="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl bg-navy-950 px-4 py-3 text-sm text-white shadow-xl ring-1 ring-white/10"
           >
-            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-teal-400" aria-hidden="true" />
             <p className="min-w-0 flex-1">{t(toast.key, toast.params)}</p>
             <button
               type="button"
