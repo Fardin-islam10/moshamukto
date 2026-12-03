@@ -29,7 +29,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('DengueWatch BD screen error:', error, info.componentStack)
+    console.error('MoshaMukto screen error:', error, info.componentStack)
   }
 
   render() {

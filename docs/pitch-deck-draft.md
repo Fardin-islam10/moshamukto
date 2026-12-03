@@ -1,4 +1,4 @@
-# DengueWatch BD — Pitch Deck Draft (Round 1, Aethermind 2026)
+# MoshaMukto — Pitch Deck Draft (Round 1, Aethermind 2026)
 
 **Team:** VECTORX · **Category:** 2.2 Medical and Healthcare · **Status:** Draft for the team to edit (3 December 2026)
 
@@ -24,14 +24,13 @@ The rulebook says the deck must show **the problem, how users will use the produ
 
 ---
 
-## Decision needed first: the name
+## Name: MoshaMukto (মশামুক্ত, "mosquito-free")
 
-Dhaka North City Corporation and UNDP launched a dashboard called **"Dengue Watch"** in September 2025 🔎. Judges may confuse the two. Choose one:
+Decided on 3 December 2026. The project was previously called *DengueWatch BD*. It was renamed because Dhaka North City Corporation and UNDP launched a dashboard called **"Dengue Watch"** in September 2025 🔎, and judges could have confused the two.
 
-- **A. Keep the name and position against it.** For example: *"DNCC's Dengue Watch shows the data. DengueWatch BD is the citizen-reporting and action layer that could feed it."*
-- **B. Rename before submission.** Renaming the app, the README and the repository is about half a day of work.
-
-`[TEAM: decide A or B]`
+- **On slides:** **MoshaMukto** · *Turning Community Intelligence into Dengue Prevention*. In Bangla: **মশামুক্ত** · সমাজের সচেতনতাকে ডেঙ্গু প্রতিরোধে রূপান্তর.
+- **Positioning against DNCC's dashboard:** *"DNCC's Dengue Watch shows the data. MoshaMukto is the citizen-reporting and action layer that could feed it."*
+- **Registration:** use the new product name in the hackathon registration.
 
 ---
 
@@ -190,7 +189,7 @@ State clearly that these are **intended outcomes to be measured in a pilot**, no
 
 | Time | Section | Content |
 |---|---|---|
-| 0:00–0:30 | Introduction | Team VECTORX, DengueWatch BD, the problem (slide 1 in one sentence) |
+| 0:00–0:30 | Introduction | Team VECTORX, MoshaMukto, the problem (slide 1 in one sentence) |
 | 0:30–2:25 | How it works and the tech | Live walk-through of the prototype: **report in Bangla** → map → Action Center (verify → assign → resolved) → dashboard. Then the architecture diagram and the AI plan (slide 6). Say once that it runs on **synthetic sample data**. |
 | 2:25–2:45 | UN SDG target | Targets 3.3 and 3.d, with the measurable indicators |
 | 2:45–3:00 | Future plan | Pilot → city corporation → pourashavas; the revenue model in one sentence |

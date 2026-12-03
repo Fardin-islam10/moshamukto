@@ -1,4 +1,4 @@
-# DengueWatch BD — System Architecture
+# MoshaMukto — System Architecture
 
 **Team:** VECTORX
 **Document status:** Draft v0.3 (bilingual English / Bangla decision added)
@@ -60,7 +60,7 @@ flowchart LR
     Officer([City Officer / Coordinator])
     Admin([Administrator])
 
-    subgraph DW[DengueWatch BD]
+    subgraph DW[MoshaMukto]
         App[Web Application]
     end
 
@@ -122,7 +122,7 @@ flowchart TB
 
 ### 3.1 Bilingual interface (English and Bangla)
 
-🎯 *Prototype target (Day 2), F12. Decision: DengueWatch BD provides a bilingual user experience in English and Bangla from its initial frontend prototype. The reasons are set out in [project-idea §5.1](project-idea.md#51-bilingual-by-design).*
+🎯 *Prototype target (Day 2), F12. Decision: MoshaMukto provides a bilingual user experience in English and Bangla from its initial frontend prototype. The reasons are set out in [project-idea §5.1](project-idea.md#51-bilingual-by-design).*
 
 **Building blocks**
 

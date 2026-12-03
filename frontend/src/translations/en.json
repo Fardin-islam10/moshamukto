@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "DengueWatch BD",
+    "name": "MoshaMukto",
     "tagline": "Turning Community Intelligence into Dengue Prevention"
   },
   "language": {
@@ -19,7 +19,7 @@
     "howItWorks": "How It Works",
     "reportCta": "Report a Site",
     "adminDemo": "Admin demo",
-    "homeAria": "DengueWatch BD home page"
+    "homeAria": "MoshaMukto home page"
   },
   "banner": {
     "prototype": "Hackathon prototype with synthetic sample data. There is no live server and no trained AI model, and nothing you enter leaves this browser."
@@ -137,7 +137,7 @@
     "sdg": {
       "badge": "SDG 3 · Good Health and Well-being",
       "title": "Aligned with Sustainable Development Goal 3",
-      "intro": "DengueWatch BD is designed to support health targets adopted by all UN member states, including Bangladesh, under the 2030 Agenda.",
+      "intro": "MoshaMukto is designed to support health targets adopted by all UN member states, including Bangladesh, under the 2030 Agenda.",
       "items": {
         "t33": {
           "title": "Target 3.3 · Communicable diseases",
@@ -422,7 +422,7 @@
   },
   "about": {
     "title": "About this prototype",
-    "intro": "DengueWatch BD is a hackathon project by Team VECTORX. This page lists what this prototype does and what is still planned.",
+    "intro": "MoshaMukto is a hackathon project by Team VECTORX. This page lists what this prototype does and what is still planned.",
     "inPrototype": "In this prototype",
     "planned": "Planned",
     "research": "Needs research first",
@@ -467,7 +467,7 @@
     "languageText": "The whole interface is available in English and Bangla. Use the language switch at the top of any page; your choice is remembered in this browser. Notes written by citizens are shown as written and are not translated.",
     "eyebrow": "About the project",
     "teamTitle": "Team VECTORX",
-    "teamText": "DengueWatch BD is built by Team VECTORX for a hackathon in Bangladesh. Team member names and roles will be added by the team."
+    "teamText": "MoshaMukto is built by Team VECTORX for a hackathon in Bangladesh. Team member names and roles will be added by the team."
   },
   "notFound": {
     "title": "Page not found",

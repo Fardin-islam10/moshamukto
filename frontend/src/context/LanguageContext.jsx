@@ -3,7 +3,7 @@ import en from '../translations/en.json'
 import bn from '../translations/bn.json'
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../utils/constants.js'
 
-// Central internationalisation for DengueWatch BD (architecture §3.1).
+// Central internationalisation for MoshaMukto (architecture §3.1).
 // Components never contain user-facing sentences; they call t('key').
 
 const DICTIONARIES = { en, bn }

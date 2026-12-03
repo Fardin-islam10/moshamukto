@@ -1,10 +1,12 @@
-# DengueWatch BD
+# MoshaMukto
 
 > **Turning Community Intelligence into Dengue Prevention.**
 
-DengueWatch BD is a community reporting and response tool for dengue prevention in Bangladesh. Citizens report possible mosquito breeding sites with a photo and location, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard. The whole interface works in **English and বাংলা (Bangla)**.
+MoshaMukto is a community reporting and response tool for dengue prevention in Bangladesh. Citizens report possible mosquito breeding sites with a photo and location, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard. The whole interface works in **English and বাংলা (Bangla)**.
 
 **Team:** VECTORX · **Country:** Bangladesh · **Licence:** MIT
+
+*MoshaMukto* (মশামুক্ত) means "mosquito-free". The project was called *DengueWatch BD* until 3 December 2026 and was renamed to avoid confusion with Dhaka North City Corporation's "Dengue Watch" dashboard. The repository URL still uses the old name.
 
 ---
 
@@ -22,7 +24,7 @@ DengueWatch BD is a community reporting and response tool for dengue prevention 
 | For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) |
 | AI tools and APIs used | [Disclosure](#ai-tools-and-apis-disclosure) |
 
-![DengueWatch BD home page in English](docs/images/home-en.png)
+![MoshaMukto home page in English](docs/images/home-en.png)
 
 ---
 
@@ -60,7 +62,7 @@ Dengue is a serious and recurring public-health problem in Bangladesh, and 2023 
 
 ## Our solution
 
-DengueWatch BD closes the loop between **community observation** and **official action**:
+MoshaMukto closes the loop between **community observation** and **official action**:
 
 1. **Report.** A citizen photographs a possible breeding site and marks its location.
 2. **Verify.** A trained reviewer checks the report. **AI only suggests; humans decide.**
@@ -134,7 +136,7 @@ All screenshots show the synthetic sample data.
 
 ## Bilingual by design (English and Bangla)
 
-**Decision:** DengueWatch BD provides a bilingual user experience in English and Bangla from its first prototype. This is a core requirement (F12), not an add-on.
+**Decision:** MoshaMukto provides a bilingual user experience in English and Bangla from its first prototype. This is a core requirement (F12), not an add-on.
 
 **Why it matters in Bangladesh**
 
@@ -147,7 +149,7 @@ All screenshots show the synthetic sample data.
 - An **English / বাংলা** switch on every page changes the whole interface immediately. English is the default; the choice is remembered in the browser. A link ending in `?lang=bn` opens the app in Bangla.
 - All interface text lives in `frontend/src/translations/en.json` and `bn.json` (370 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
 - Bangla uses the **Noto Sans Bengali** typeface (bundled with the app, no external font request), with Bangla digits and dates.
-- Allowed exceptions: proper names (DengueWatch BD, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
+- Allowed exceptions: proper names (MoshaMukto, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
 - The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
 
 Design details: [architecture §3.1](docs/architecture.md#31-bilingual-interface-english-and-bangla).

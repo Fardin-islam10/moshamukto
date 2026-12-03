@@ -1,4 +1,4 @@
-# DengueWatch BD — Project Idea Document
+# MoshaMukto — Project Idea Document
 
 **Team:** VECTORX
 **Tagline:** *Turning Community Intelligence into Dengue Prevention.*
@@ -45,7 +45,7 @@
 
 Dengue is a recurring public-health threat in Bangladesh. The *Aedes* mosquitoes that spread it breed in small pockets of standing water, such as discarded containers, tyres, construction sites, rooftops and blocked drains. These sites are scattered across thousands of neighbourhoods and are hard for authorities to find in time.
 
-**DengueWatch BD** is a web platform that lets citizens report possible mosquito breeding sites with a photo and location. Trained reviewers verify each report, and officers plan and track preventive action on a shared map and dashboard. The platform is **designed to later incorporate** AI-assisted image triage, weather data and historical dengue statistics; none of these is built yet.
+**MoshaMukto** is a web platform that lets citizens report possible mosquito breeding sites with a photo and location. Trained reviewers verify each report, and officers plan and track preventive action on a shared map and dashboard. The platform is **designed to later incorporate** AI-assisted image triage, weather data and historical dengue statistics; none of these is built yet.
 
 The platform's principle is simple: **AI assists; humans decide.** Any AI output is a suggestion that a trained person checks before any action is taken.
 
@@ -79,7 +79,7 @@ For this hackathon we are building a **frontend prototype** (🎯 Day 2 target) 
 
 ## 3. Proposed Solution
 
-DengueWatch BD connects seven building blocks into one workflow. Dashed lines are planned or research items.
+MoshaMukto connects seven building blocks into one workflow. Dashed lines are planned or research items.
 
 ```mermaid
 flowchart LR
@@ -108,7 +108,7 @@ flowchart LR
 
 ## 4. Target Users and Stakeholders
 
-| User | Needs | How DengueWatch BD helps | System role |
+| User | Needs | How MoshaMukto helps | System role |
 |---|---|---|---|
 | **Citizens and community volunteers** | A quick, simple way to report; confirmation that the report mattered. | Low-effort reporting form; planned status check for their report (F14). | `citizen` (no account needed; anonymous status check via a per-report status token) |
 | **Field health workers / inspectors** | A prioritised list of locations to check. | Review queue and map; planned AI suggestion to help ordering. | `reviewer` |
@@ -145,7 +145,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 
 ### 5.1 Bilingual by design
 
-**Decision.** DengueWatch BD provides a bilingual user experience supporting English and Bangla from its initial frontend prototype. Bilingual support is a core product requirement, not an optional future feature.
+**Decision.** MoshaMukto provides a bilingual user experience supporting English and Bangla from its initial frontend prototype. Bilingual support is a core product requirement, not an optional future feature.
 
 **Why it matters for accessibility and adoption in Bangladesh**
 
@@ -170,7 +170,7 @@ Implementation details are in [architecture §3.1](architecture.md#31-bilingual-
 
 ### 6.1 Citizen
 
-1. Opens DengueWatch BD on a phone browser and, if needed, switches the language to **বাংলা** (the choice is remembered).
+1. Opens MoshaMukto on a phone browser and, if needed, switches the language to **বাংলা** (the choice is remembered).
 2. Taps **Report a Site** and takes or uploads a photo.
 3. Location is captured from the device (with permission) or chosen on the map.
 4. Selects a site type (*water container*, *tyre*, *construction site*, *drain*, *rooftop* or *other*) and optionally adds a note.

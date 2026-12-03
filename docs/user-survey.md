@@ -1,4 +1,4 @@
-# DengueWatch BD — Quick User Survey (for the Round 1 deck)
+# MoshaMukto — Quick User Survey (for the Round 1 deck)
 
 **Purpose:** collect real evidence of residents' pain points for the "Market Research & Target Audience" criterion (25% of the Round 1 score).
 **Format:** a Google Form in Bangla and English, anonymous, about 3 minutes to complete.
@@ -12,9 +12,9 @@
 
 ## Form introduction
 
-**EN:** We are a student team building DengueWatch BD, a tool for reporting possible mosquito breeding sites for a university innovation challenge. This anonymous survey takes about 3 minutes. Participation is voluntary, and we do not collect your name or contact details.
+**EN:** We are a student team building MoshaMukto, a tool for reporting possible mosquito breeding sites for a university innovation challenge. This anonymous survey takes about 3 minutes. Participation is voluntary, and we do not collect your name or contact details.
 
-**BN:** আমরা একটি শিক্ষার্থী দল। একটি বিশ্ববিদ্যালয় উদ্ভাবন প্রতিযোগিতার জন্য আমরা DengueWatch BD তৈরি করছি, যা মশার সম্ভাব্য প্রজননস্থল রিপোর্ট করার একটি টুল। এই বেনামি জরিপে প্রায় ৩ মিনিট লাগবে। অংশগ্রহণ স্বেচ্ছামূলক, এবং আমরা আপনার নাম বা যোগাযোগের তথ্য সংগ্রহ করি না।
+**BN:** আমরা একটি শিক্ষার্থী দল। একটি বিশ্ববিদ্যালয় উদ্ভাবন প্রতিযোগিতার জন্য আমরা MoshaMukto তৈরি করছি, যা মশার সম্ভাব্য প্রজননস্থল রিপোর্ট করার একটি টুল। এই বেনামি জরিপে প্রায় ৩ মিনিট লাগবে। অংশগ্রহণ স্বেচ্ছামূলক, এবং আমরা আপনার নাম বা যোগাযোগের তথ্য সংগ্রহ করি না।
 
 ---
 
