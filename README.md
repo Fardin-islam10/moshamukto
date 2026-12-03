@@ -18,6 +18,7 @@ DengueWatch BD is a community reporting and response tool for dengue prevention 
 | Demo video (YouTube, ~3 min) | _To be added_ |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
+| Pitch deck draft and user survey | [docs/pitch-deck-draft.md](docs/pitch-deck-draft.md) · [docs/user-survey.md](docs/user-survey.md) |
 | For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) |
 | AI tools and APIs used | [Disclosure](#ai-tools-and-apis-disclosure) |
 
@@ -206,6 +207,8 @@ DengueWatch-BD/
 ├── docs/
 │   ├── project-idea.md        # Project Idea Document
 │   ├── architecture.md        # Architecture and design decisions
+│   ├── pitch-deck-draft.md    # Round 1 deck content (draft)
+│   ├── user-survey.md         # Quick user survey for market evidence
 │   └── images/                # README screenshots
 ├── frontend/
 │   ├── public/                # favicon, Netlify _redirects
@@ -287,6 +290,29 @@ The Bangla text is an AI-assisted draft and has not yet been reviewed by a nativ
 | OpenStreetMap tile servers | Map background tiles | Public tiles, no API key, attribution shown on every map. |
 
 No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter, Noto Sans Bengali) are bundled with the app from npm packages, so no font request leaves the site.
+
+**Images**
+
+- The map illustration on the landing page is an SVG drawn in code that was written with AI assistance. It is labelled *"AI-assisted illustration"* on the page.
+- The screenshots in `docs/images/` are real screenshots of the running prototype (captured with headless Google Chrome), not AI-generated images.
+
+**Open-source tools used**
+
+| Tool | Version | Licence | Used for |
+|---|---|---|---|
+| [React](https://react.dev) and React DOM | 19.3 | MIT | User interface |
+| [Vite](https://vite.dev) and @vitejs/plugin-react | 8.4 / 6.3 | MIT | Development server and production build |
+| [Tailwind CSS](https://tailwindcss.com) and @tailwindcss/vite | 4.3 | MIT | Styling |
+| [React Router](https://reactrouter.com) | 7.18 | MIT | Page routing |
+| [Leaflet](https://leafletjs.com) | 1.9 | BSD-2-Clause | Interactive maps |
+| [React Leaflet](https://react-leaflet.js.org) | 5.0 | Hippocratic License 2.1 | React components for Leaflet (an ethics-based licence, not OSI-approved; it does not change this project's MIT licence) |
+| [Recharts](https://recharts.org) | 3.11 | MIT | Dashboard charts |
+| [Lucide React](https://lucide.dev) | 1.86 | ISC | Icons |
+| [Fontsource: Inter](https://fontsource.org/fonts/inter) | 5.3 | SIL Open Font License 1.1 | English typeface |
+| [Fontsource: Noto Sans Bengali](https://fontsource.org/fonts/noto-sans-bengali) | 5.3 | SIL Open Font License 1.1 | Bangla typeface |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) data and tiles | — | ODbL (data) | Map background |
+
+Exact versions are pinned in `frontend/package-lock.json`.
 
 ## Team
 
