@@ -13,6 +13,10 @@ const LOCALES = { en: 'en-GB', bn: 'bn-BD' }
 export const LanguageContext = createContext(null)
 
 function readStoredLanguage() {
+  // A link such as /map?lang=bn opens the app in Bangla (handy for sharing
+  // and for the demo); the choice is then remembered like a manual switch.
+  const fromUrl = new URLSearchParams(window.location.search).get('lang')
+  if (LANGUAGES.includes(fromUrl)) return fromUrl
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     return LANGUAGES.includes(stored) ? stored : DEFAULT_LANGUAGE

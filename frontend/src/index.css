@@ -12,6 +12,11 @@ html[lang="bn"] body {
   line-height: 1.7;
 }
 
+/* Tight heading line height clips Bangla vowel signs; relax it in Bangla. */
+html[lang="bn"] .leading-tight {
+  line-height: 1.4;
+}
+
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }

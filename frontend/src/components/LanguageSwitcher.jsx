@@ -11,9 +11,9 @@ export default function LanguageSwitcher({ className = '' }) {
     <div
       role="group"
       aria-label={t('language.switcherLabel')}
-      className={`inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-1 ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-lg border border-slate-300 bg-white p-0.5 sm:gap-1 sm:p-1 ${className}`}
     >
-      <Languages className="ml-1 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+      <Languages className="ml-1 hidden h-4 w-4 shrink-0 text-slate-500 sm:block" aria-hidden="true" />
       {LANGUAGES.map((code) => {
         const active = code === language
         return (
@@ -23,7 +23,7 @@ export default function LanguageSwitcher({ className = '' }) {
             lang={code}
             onClick={() => setLanguage(code)}
             aria-pressed={active}
-            className={`rounded-md px-2.5 py-1 text-sm font-medium transition-colors ${
+            className={`min-h-9 rounded-md px-2 text-sm sm:px-2.5 font-medium transition-colors ${
               active ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >

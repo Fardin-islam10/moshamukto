@@ -35,7 +35,7 @@ export default function MapPage() {
       <PageHeader title={t('map.title')} intro={t('map.intro')} />
 
       <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
-        <aside className="space-y-4 rounded-xl border border-slate-200 bg-white p-4" aria-label={t('map.filters')}>
+        <aside className="order-2 space-y-4 rounded-xl lg:order-none border border-slate-200 bg-white p-4" aria-label={t('map.filters')}>
           <h2 className="flex items-center gap-2 font-semibold">
             <Filter className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t('map.filters')}
@@ -95,7 +95,7 @@ export default function MapPage() {
           </p>
         </aside>
 
-        <div className="space-y-3">
+        <div className="order-1 space-y-3 lg:order-none">
           <div className="h-[60vh] min-h-80 overflow-hidden rounded-xl border border-slate-200">
             <MapContainer center={MAP_CENTRE} zoom={MAP_ZOOM} zoomControl={false} attributionControl={false} className="h-full w-full">
               <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />

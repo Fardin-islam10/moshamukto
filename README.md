@@ -2,27 +2,25 @@
 
 > **Turning Community Intelligence into Dengue Prevention.**
 
-An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citizens report possible mosquito breeding sites, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard. The interface is **bilingual — English and বাংলা (Bangla) — from the first prototype.**
+DengueWatch BD is a community reporting and response tool for dengue prevention in Bangladesh. Citizens report possible mosquito breeding sites with a photo and location, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard. The whole interface works in **English and বাংলা (Bangla)**.
 
-**Team:** VECTORX
+**Team:** VECTORX · **Country:** Bangladesh · **Licence:** MIT
 
 ---
 
 > [!IMPORTANT]
-> **Project status: hackathon prototype (in progress).**
-> This repository will contain a **frontend prototype that runs on synthetic sample data**. There is no live backend, no trained AI model and no official partnership. Anything marked 🛠️ *Planned* or 🔬 *Research* is not built. Any AI output shown in the prototype is **mock data**, labelled *"Demo — not a real model output"* in the UI.
+> **Project status: hackathon prototype.**
+> This repository contains a **frontend prototype that runs entirely in the browser on synthetic sample data**. There is **no backend, no database, no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
-| Link | Status |
+| Link | |
 |---|---|
-| Live prototype | _Placeholder — added on Day 2 (Vercel/Netlify URL)_ |
-| Demo video (YouTube, ~3 min) | _Placeholder — added on Day 3_ |
-| Project Idea Document | [docs/project-idea.md](docs/project-idea.md) (a Google Docs copy will follow) |
+| Live prototype | _Not deployed yet — URL to be added after deployment (see [Deployment](#deployment))_ |
+| Demo video (YouTube, ~3 min) | _To be added_ |
+| Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) |
 
-<!-- Screenshot placeholder: add docs/images/prototype.png on Day 2 and uncomment.
-![DengueWatch BD prototype screenshot](docs/images/prototype.png)
--->
+![DengueWatch BD home page in English](docs/images/home-en.png)
 
 ---
 
@@ -30,17 +28,20 @@ An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citi
 
 1. [The problem](#the-problem)
 2. [Our solution](#our-solution)
-3. [Bilingual by design (English and Bangla)](#bilingual-by-design-english-and-bangla)
-4. [Features: implemented vs. planned](#features-implemented-vs-planned)
-5. [How it works](#how-it-works)
+3. [Features: implemented vs. planned](#features-implemented-vs-planned)
+4. [Screenshots](#screenshots)
+5. [Bilingual by design (English and Bangla)](#bilingual-by-design-english-and-bangla)
 6. [Tech stack](#tech-stack)
-7. [Repository structure](#repository-structure)
-8. [Getting started](#getting-started)
-9. [Roadmap](#roadmap)
-10. [Responsible AI and privacy](#responsible-ai-and-privacy)
-11. [Contributing](#contributing)
-12. [License](#license)
-13. [Acknowledgements](#acknowledgements)
+7. [Getting started](#getting-started)
+8. [Deployment](#deployment)
+9. [Repository structure](#repository-structure)
+10. [Known limitations](#known-limitations)
+11. [Roadmap](#roadmap)
+12. [Responsible AI and privacy](#responsible-ai-and-privacy)
+13. [Team](#team)
+14. [Contributing](#contributing)
+15. [License](#license)
+16. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -58,64 +59,12 @@ Dengue is a serious and recurring public-health problem in Bangladesh, and 2023 
 
 DengueWatch BD closes the loop between **community observation** and **official action**:
 
-1. **Report.** A citizen photographs a possible breeding site; location and time are captured.
-2. **Assist.** *(Planned)* AI checks image quality, flags duplicates, blurs faces and number plates, and suggests a site type with a confidence score. The AI can only flag **potential water-holding environments** in a photo; it cannot confirm that mosquitoes are breeding there. When it is not confident, it makes no suggestion.
-3. **Verify.** A trained reviewer checks the report. **AI only suggests; humans decide.**
-4. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up).
-5. **See.** A map and dashboard show where verified sites cluster, so limited field effort goes where it is needed.
+1. **Report.** A citizen photographs a possible breeding site and marks its location.
+2. **Verify.** A trained reviewer checks the report. **AI only suggests; humans decide.**
+3. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up visit).
+4. **See.** A map and dashboard show where verified sites are, so limited field effort goes where it is needed.
 
-## Bilingual by design (English and Bangla)
-
-**Decision:** DengueWatch BD provides a bilingual user experience in English and Bangla from its initial frontend prototype. This is a core requirement (F12), not a later add-on.
-
-**Why it matters in Bangladesh**
-
-- **Accessibility.** Bangla is the national language and the language most residents read most comfortably. A citizen-reporting tool that only works in English would exclude many of the people best placed to spot breeding sites.
-- **Adoption and trust.** People are more likely to use, and to trust, a public-health tool that speaks their language. Clear Bangla instructions also reduce incorrect or incomplete reports.
-- **Professional users.** Reviewers and officers often work with English technical and administrative terms, so they can switch to English at any time.
-
-**How it works in the prototype (Day 2 target)**
-
-- An **English / বাংলা** switcher is available on every page. English is the initial default; the choice is remembered in `localStorage` and applies to the whole interface immediately.
-- All interface text (navigation, buttons, form labels and validation, notifications, report statuses, map controls, chart labels and dashboard descriptions) comes from translation files (`en.json`, `bn.json`), not from components.
-- Bangla text uses the **Noto Sans Bengali** typeface.
-- Citizen-written notes are shown exactly as entered and are not machine-translated.
-- Bangla translations are drafts until reviewed by a native Bangla speaker before submission.
-
-Design details: [architecture §3.1](docs/architecture.md#31-bilingual-interface-english-and-bangla).
-
-## Features: implemented vs. planned
-
-Legend:
-🎯 **Prototype target (Day 2)** — being built for the hackathon frontend with sample data; changes to ✅ only once deployed ·
-✅ **Prototype** — built and deployed ·
-🛠️ **Planned** — designed, not built ·
-🔬 **Research** — needs validation before being built
-
-This is the **canonical feature list**; the same IDs are used in all project documents.
-
-| # | Feature | Status |
-|---|---|---|
-| F1 | Citizen report form (photo, location, site type, note) | 🎯 Prototype target |
-| F2 | Interactive map of reports (Leaflet + OpenStreetMap) | 🎯 Prototype target |
-| F3 | Admin dashboard with summary charts | 🎯 Prototype target |
-| F4 | Report verification workflow UI | 🎯 Prototype target |
-| F5 | Action assignment and status tracking | 🎯 Prototype target |
-| F6 | Backend API and persistent database | 🛠️ Planned |
-| F7 | AI image classification (suggestion only) | 🛠️ Planned |
-| F8 | Image quality and duplicate detection | 🛠️ Planned |
-| F9 | Automatic face and number-plate blurring | 🛠️ Planned |
-| F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research |
-| F11 | Authentication and role-based access | 🛠️ Planned |
-| F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Prototype target |
-| F13 | SMS / low-bandwidth reporting channel | 🔬 Research |
-| F14 | Report status feedback for citizens | 🛠️ Planned |
-| F15 | Environmental (weather) data layer | 🔬 Research |
-| F16 | Historical dengue case data layer | 🔬 Research |
-
-In the prototype, all state lives in the browser (sample JSON plus `localStorage`). Nothing is sent to a server.
-
-## How it works
+*(Planned, not built:)* an AI assist step that checks image quality, flags duplicates, blurs faces and number plates, and suggests a site type with a confidence score — or makes no suggestion when unsure. It can only flag **potential water-holding environments**; it cannot confirm mosquito breeding.
 
 ```mermaid
 flowchart LR
@@ -131,100 +80,200 @@ flowchart LR
     A --> M
 ```
 
-Dashed lines are planned. Full details are in **[docs/architecture.md](docs/architecture.md)**: system context, prototype vs. target architecture, data model, report lifecycle, AI pipeline and evaluation plan, API, security, privacy and deployment.
+Dashed lines are planned. Full design: **[docs/architecture.md](docs/architecture.md)**.
+
+## Features: implemented vs. planned
+
+Legend:
+🎯 **Prototype target** — built and tested locally on sample data; changes to ✅ once publicly deployed ·
+✅ **Prototype** — built and deployed ·
+🛠️ **Planned** — designed, not built ·
+🔬 **Research** — needs validation before being built
+
+This is the **canonical feature list**; the same IDs are used in all project documents.
+
+| # | Feature | Status | What exists today |
+|---|---|---|---|
+| F1 | Citizen report form | 🎯 Built, not yet deployed | Photo picker with preview (photo stays on the device), location from device or by tapping the map, six site types, optional note, translated validation, confirmation with report ID. |
+| F2 | Interactive map of reports | 🎯 Built, not yet deployed | Leaflet + OpenStreetMap; markers coloured by status; status and site-type filters; pop-ups; locations rounded to about 100 m. |
+| F3 | Dashboard with summary charts | 🎯 Built, not yet deployed | Summary cards; charts by status, site type and day; a table of **raw report counts per area** (not a risk score). |
+| F4 | Report verification workflow | 🎯 Built, not yet deployed | Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
+| F5 | Action assignment and tracking | 🎯 Built, not yet deployed | Assign an action type to a demo officer → In progress → Done, which resolves the report. |
+| F6 | Backend API and persistent database | 🛠️ Planned | — (browser `localStorage` only) |
+| F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
+| F8 | Image quality and duplicate detection | 🛠️ Planned | — |
+| F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
+| F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
+| F11 | Authentication and role-based access | 🛠️ Planned | — (reviewer and officer tools are open and labelled as a demo) |
+| F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Built, not yet deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates. |
+| F13 | SMS / low-bandwidth reporting channel | 🔬 Research | — |
+| F14 | Report status feedback for citizens | 🛠️ Planned | — |
+| F15 | Environmental (weather) data layer | 🔬 Research | — |
+| F16 | Historical dengue case data layer | 🔬 Research | — |
+
+## Screenshots
+
+All screenshots show the synthetic sample data.
+
+| Map (English, desktop) | Dashboard (Bangla, desktop) |
+|---|---|
+| ![Map of reported sites with status filters](docs/images/map-en.png) | ![Dashboard in Bangla with charts and area counts](docs/images/dashboard-bn.png) |
+
+| Report form (Bangla, mobile) | Map (Bangla, mobile) | Dashboard (English) |
+|---|---|---|
+| ![Citizen report form in Bangla on a phone](docs/images/report-bn-mobile.png) | ![Map in Bangla on a phone](docs/images/map-bn-mobile.png) | ![Dashboard in English](docs/images/dashboard-en.png) |
+
+## Bilingual by design (English and Bangla)
+
+**Decision:** DengueWatch BD provides a bilingual user experience in English and Bangla from its first prototype. This is a core requirement (F12), not an add-on.
+
+**Why it matters in Bangladesh**
+
+- **Accessibility.** Bangla is the national language and the language most residents read most comfortably. An English-only reporting tool would exclude many of the people best placed to spot breeding sites.
+- **Adoption and trust.** People are more likely to use, and to trust, a public-health tool in their own language. Clear Bangla instructions also reduce incomplete reports.
+- **Professional users.** Reviewers and officers often use English technical terms, so they can switch at any time.
+
+**How it works**
+
+- An **English / বাংলা** switch on every page changes the whole interface immediately. English is the default; the choice is remembered in the browser. A link ending in `?lang=bn` opens the app in Bangla.
+- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (239 keys each). `npm run build` fails if the two files ever have different keys.
+- Bangla uses the **Noto Sans Bengali** typeface (bundled with the app, no external font request), with Bangla digits and dates.
+- Allowed exceptions: proper names (DengueWatch BD, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
+- The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
+
+Design details: [architecture §3.1](docs/architecture.md#31-bilingual-interface-english-and-bangla).
 
 ## Tech stack
 
-Summary only; the full table with rationale is in [architecture §5](docs/architecture.md#5-technology-stack).
+Full table with rationale: [architecture §5](docs/architecture.md#5-technology-stack).
 
-| Layer | Prototype (Day 2 target) | Target (planned) |
+| Layer | Prototype (this repository) | Target (planned) |
 |---|---|---|
-| Frontend | React (Vite), Tailwind CSS, React Router, Lucide React icons | Same, plus PWA with offline report queue |
-| Language | English + Bangla via React Context API and JSON translation files; Noto Sans Bengali | Same, plus bilingual server messages and notifications |
-| Maps | Leaflet + OpenStreetMap tiles | Same, plus PostGIS spatial queries |
+| Frontend | React 19 (Vite), Tailwind CSS 4, React Router, Lucide React icons | Same, plus PWA with offline report queue |
+| Language | React Context API + JSON translation files; Noto Sans Bengali | Same, plus bilingual server messages |
+| Maps | Leaflet + react-leaflet with OpenStreetMap tiles | Same, plus PostGIS spatial queries |
 | Charts | Recharts | Same |
-| Data | Synthetic sample JSON + `localStorage` | FastAPI + PostgreSQL/PostGIS |
-| AI | Mock output, clearly labelled | PyTorch + OpenCV (transfer learning, e.g. MobileNet/ResNet) |
-| Images | Previewed in the browser only | S3-compatible object storage |
-| Auth | None (demo admin view, labelled) | JWT with role-based access |
-| Ops | Vercel or Netlify static deploy | Docker, GitHub Actions CI |
+| Data | Synthetic sample JSON + browser `localStorage`, behind a service layer | FastAPI + PostgreSQL/PostGIS |
+| AI | Mock values only, labelled as a demo | PyTorch + OpenCV (transfer learning) |
+| Images | Previewed in the browser only; not uploaded or stored | S3-compatible object storage |
+| Auth | None (demo views labelled) | JWT with role-based access |
+| Hosting | Static site (Vercel or Netlify config included) | Docker, GitHub Actions CI |
+
+## Getting started
+
+**Prerequisites:** Node.js 20.19+ (or 22.12+) and npm, as required by Vite.
+
+```bash
+git clone https://github.com/Fardin-islam10/DengueWatch-BD.git
+cd DengueWatch-BD/frontend
+npm install
+npm run dev          # local dev server at http://localhost:5173
+npm run build        # checks translations, then builds to dist/
+npm run preview      # serves the production build at http://localhost:4173
+npm run i18n:check   # checks that en.json and bn.json have the same keys
+```
+
+- **No API keys, secrets or environment variables are needed.**
+- To restore the original sample data, use **Reset sample data** on the dashboard.
+- `node scripts/generate-sample-data.mjs src/data/sampleReports.json` regenerates the synthetic data (fixed seed, so the output is identical).
+
+## Deployment
+
+The app is a static single-page application. Configuration for both hosts is already in the repository:
+
+| Host | Settings |
+|---|---|
+| **Vercel** | Import the repository → Root directory `frontend` → Framework preset *Vite* → Build command `npm run build` → Output directory `dist`. `frontend/vercel.json` makes page links work after a reload. |
+| **Netlify** | Base directory `frontend` → Build command `npm run build` → Publish directory `frontend/dist`. `frontend/public/_redirects` makes page links work after a reload. |
+
+The live URL will be added at the top of this README once the deployment is confirmed.
 
 ## Repository structure
-
-The `frontend/` prototype was added on Day 2 and follows this layout (same as [architecture §13](docs/architecture.md#13-frontend-folder-structure)). `backend/` does not exist yet.
 
 ```
 DengueWatch-BD/
 ├── docs/
-│   ├── project-idea.md       # Project Idea Document (source for the Google Docs version)
-│   └── architecture.md       # System architecture and design decisions
-├── frontend/                 # Day 2: React + Vite prototype
-│   ├── public/
+│   ├── project-idea.md        # Project Idea Document
+│   ├── architecture.md        # Architecture and design decisions
+│   └── images/                # README screenshots
+├── frontend/
+│   ├── public/                # favicon, Netlify _redirects
+│   ├── scripts/
+│   │   ├── check-i18n.mjs            # en/bn key-parity check (runs before every build)
+│   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
 │   ├── src/
-│   │   ├── components/       # Navbar, LanguageSwitcher, ReportCard, StatusBadge, MapView, ...
-│   │   ├── context/          # LanguageContext.jsx (current language + t())
-│   │   ├── translations/     # en.json, bn.json — all user-facing text
-│   │   ├── pages/            # Home, ReportSite, MapPage, Dashboard, About
-│   │   ├── services/         # Data access layer (sample data now, API later)
-│   │   ├── data/             # Synthetic sample JSON — not real reports
-│   │   ├── hooks/            # useTranslation, ...
-│   │   ├── utils/
+│   │   ├── components/        # Layout, LanguageSwitcher, StatusBadge, AiSuggestion, MapControls, ErrorBoundary, PageHeader
+│   │   ├── context/           # LanguageContext (language + t()), ReportsContext, ToastContext
+│   │   ├── translations/      # en.json, bn.json — all user-facing text
+│   │   ├── pages/             # Home, ReportSite, MapPage, Dashboard, About, NotFound
+│   │   ├── services/          # reportService.js — the only place that reads/writes data
+│   │   ├── data/              # sampleReports.json — synthetic, not real reports
+│   │   ├── hooks/             # useTranslation
+│   │   ├── utils/             # constants (statuses, site types, colours)
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
 │   ├── package.json
+│   ├── vercel.json
 │   └── vite.config.js
-├── backend/                  # Planned: FastAPI service (not built during the hackathon)
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## Getting started
+A `backend/` folder will be added when the planned FastAPI service is built; it does not exist yet.
 
-> These commands were tested locally on Day 2. The prototype is not deployed yet; the live URL will be added above.
+## Known limitations
 
-**Prerequisites:** Node.js 20.19+ (or 22.12+) and npm, as required by Vite.
-
-```bash
-git clone <repository-url>
-cd DengueWatch-BD/frontend
-npm install
-npm run dev        # start local dev server
-npm run build      # checks translations, then builds to dist/
-npm run i18n:check # checks that en.json and bn.json have the same keys
-```
-
-No API keys or secrets are needed for the prototype. If any are added later, they will go in a git-ignored `.env` file, with placeholders only in a committed `.env.example`.
+- **No backend.** Reports and status changes are stored only in the current browser (`localStorage`). Other people cannot see your reports, and clearing browser data removes them.
+- **Photos are not stored.** The photo is previewed and then discarded; the dashboard only records that one was attached. No blurring is applied because no image leaves the device.
+- **No AI model.** AI suggestions on sample reports are fixed mock values; new reports never get one.
+- **No sign-in or roles.** Reviewer and officer tools are open to anyone and labelled as a demo.
+- **No risk scoring.** The dashboard shows raw counts per area only; these can reflect how many people report, not how many breeding sites exist.
+- **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
+- **Map tiles** come from OpenStreetMap's public servers and need an internet connection; place names on the tiles come from OpenStreetMap data and are not translated by the app.
+- **Bangla wording** has not yet been reviewed by a native speaker or tested with citizens.
+- **Testing** so far is manual and scripted in-browser checks; there is no automated test suite yet.
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12): bilingual citizen reporting, bilingual dashboard and map controls; demo | 🚧 In progress |
-| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, citizen status (F14), all kept bilingual (including server validation messages) | 🛠️ Planned |
+| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | 🚧 In progress (built; deployment and demo video pending) |
+| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, citizen status (F14), all kept bilingual | 🛠️ Planned |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
-| 4 | Scale and research items: Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation improvements (e.g. screen-reader testing, user-tested Bangla wording) | 🔬 Research |
+| 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |
 
-The full roadmap, risks and sustainability plan are in [docs/project-idea.md](docs/project-idea.md#12-roadmap).
+Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project-idea.md#12-roadmap).
 
 ## Responsible AI and privacy
 
-- **Human-in-the-loop.** AI output is advisory. No report is verified, rejected or acted on without a human decision.
+- **Human-in-the-loop.** AI output will be advisory only. No report is verified, rejected or acted on without a human decision.
 - **No overclaiming.** No model has been trained and we make no accuracy claims. Before any model is used, we will publish a model card with its data sources, evaluation results and known limitations.
-- **Location privacy.** Public views will show ward-level counts or locations rounded to about 100 m. Exact coordinates are visible only to authorised reviewers.
-- **Image privacy.** Reviewers will see blurred images by default. Raw images will be admin-only, accessed through a logged action, and deleted after a retention period.
-- **Observations are not cases.** Reports describe *possible breeding environments* seen by citizens. They are not confirmed dengue cases or a measure of dengue incidence, and the map and dashboard label them that way.
-- **Explainability.** The Area Attention Indicator is rule-based, shows *why* an area is highlighted, and is a prioritisation aid, not an outbreak forecast.
-- **Sample data only.** The prototype contains synthetic records only. It contains no real personal data and no real case data.
+- **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only in the reviewer view.
+- **Image privacy (planned).** Reviewers will see blurred images by default; raw images will be admin-only, logged, and deleted after a retention period.
+- **Observations are not cases.** Reports describe *possible breeding environments*. They are not dengue cases or a measure of incidence, and the map and dashboard say so.
+- **Sample data only.** The prototype contains synthetic records only — no real personal data and no real case data.
+
+## Team
+
+**Team VECTORX**
+
+| Name | Role |
+|---|---|
+| _[Team member 1]_ | _[Role]_ |
+| _[Team member 2]_ | _[Role]_ |
+| _[Team member 3]_ | _[Role]_ |
+
+_(Names and roles to be added by the team.)_
 
 ## Contributing
 
-Contributions are welcome after the hackathon period. To contribute:
+Contributions are welcome after the hackathon period:
 
 1. Fork the repository and create a feature branch.
-2. Keep changes focused, and say whether each is a prototype or a production-ready change.
+2. Keep changes focused, and add every new piece of interface text to **both** `en.json` and `bn.json`.
 3. Do not commit secrets, real personal data or real patient data.
 4. Open a pull request that describes what changed and how you tested it.
 
@@ -234,6 +283,6 @@ Released under the **MIT License**. See [LICENSE](LICENSE).
 
 ## Acknowledgements
 
-- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Maps rendered with [Leaflet](https://leafletjs.com).
+- Bangla typeface: [Noto Sans Bengali](https://fonts.google.com/noto/specimen/Noto+Sans+Bengali) (SIL Open Font License).
 - Public-health context draws on publications from the Directorate General of Health Services (DGHS), Bangladesh, and the World Health Organization. See the references in [docs/project-idea.md](docs/project-idea.md#17-references).
-- Built by **Team VECTORX** for a hackathon. _(Team member names to be added.)_

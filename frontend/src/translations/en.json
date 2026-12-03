@@ -110,13 +110,14 @@
     }
   },
   "validation": {
-    "summary": "Please fix {count} problem(s) below before submitting.",
+    "summary": "Please fix {count} problems below before submitting.",
     "photoRequired": "Please add a photo of the site.",
     "photoType": "This file is not an image. Please choose a photo.",
     "photoTooLarge": "This photo is larger than {max} MB. Please choose a smaller one.",
     "locationRequired": "Please set the location: use your current location or tap the map.",
     "siteTypeRequired": "Please choose what you saw.",
-    "noteTooLong": "The note can be at most {max} characters."
+    "noteTooLong": "The note can be at most {max} characters.",
+    "summaryOne": "Please fix 1 problem below before submitting."
   },
   "siteType": {
     "container": "Water container",
@@ -228,6 +229,14 @@
         "rejected": "This report was not confirmed and is closed.",
         "resolved": "Action is complete and this report is resolved."
       }
+    },
+    "resetConfirm": "Restore the original sample data? Reports you added and status changes you made in this browser will be removed.",
+    "areas": {
+      "title": "Reports by area (raw counts)",
+      "intro": "Plain counts per sample area, to help decide where to look first.",
+      "area": "Area",
+      "total": "All reports",
+      "note": "These are raw counts of citizen observations, not a risk score or a forecast. More reports can simply mean more active reporters. A validated Area Attention Indicator is a research item and is not part of this prototype."
     }
   },
   "review": {
@@ -321,5 +330,10 @@
     "title": "Page not found",
     "text": "The page you are looking for does not exist.",
     "home": "Go to the home page"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "This page could not be shown. Please reload and try again. If you are offline, reconnect first.",
+    "reload": "Reload the page"
   }
 }

@@ -42,10 +42,10 @@ export default function Layout() {
       </div>
 
       <header className="sticky top-0 z-[900] border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <Link to="/" className="flex min-w-0 items-center gap-2 font-bold text-teal-800">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <Link to="/" className="flex min-w-0 items-center gap-1.5 font-bold text-teal-800 sm:gap-2">
             <Droplets className="h-6 w-6 shrink-0" aria-hidden="true" />
-            <span className="truncate">{t('app.name')}</span>
+            <span className="truncate text-[15px] sm:text-base">{t('app.name')}</span>
           </Link>
 
           <nav aria-label={t('nav.label')} className="ml-4 hidden items-center gap-1 lg:flex">
@@ -56,11 +56,11 @@ export default function Layout() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <LanguageSwitcher />
             <button
               type="button"
-              className="rounded-md p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 lg:hidden"
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"

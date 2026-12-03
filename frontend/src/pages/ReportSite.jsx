@@ -175,7 +175,7 @@ export default function ReportSite() {
       <form noValidate onSubmit={onSubmit} className="space-y-6">
         {errorCount > 0 && (
           <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            {t('validation.summary', { count: formatNumber(errorCount) })}
+            {t(errorCount === 1 ? 'validation.summaryOne' : 'validation.summary', { count: formatNumber(errorCount) })}
           </div>
         )}
 

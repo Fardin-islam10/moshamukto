@@ -46,7 +46,7 @@ function ChartCard({ title, description, children }) {
 
 export default function Dashboard() {
   const { t, formatNumber, formatDate, formatDateTime, pick } = useTranslation()
-  const { reports, areaById, updateReportStatus, assignAction, updateActionStatus, resetDemoData } = useReports()
+  const { reports, areas, areaById, updateReportStatus, assignAction, updateActionStatus, resetDemoData } = useReports()
   const notify = useToast()
   const [statusFilter, setStatusFilter] = useState('needs_review')
   const [query, setQuery] = useState('')
@@ -85,6 +85,21 @@ export default function Dashboard() {
     return result
   }, [reports])
 
+  // Raw counts per sample area. Deliberately not combined into a score:
+  // the Area Attention Indicator (F10) is a research item (architecture §9).
+  const areaRows = areas.map((area) => {
+    const inArea = reports.filter((r) => r.area === area.id)
+    const count = (statuses) => inArea.filter((r) => statuses.includes(r.status)).length
+    return {
+      id: area.id,
+      name: pick(area.name),
+      awaiting: count(REVIEW_STATUSES),
+      open: count(['verified', 'action_assigned']),
+      resolved: count(['resolved']),
+      total: inArea.length,
+    }
+  })
+
   const filtered = reports
     .filter((r) => {
       // Keep the open report visible while it moves through review and action.
@@ -116,7 +131,7 @@ export default function Dashboard() {
       <PageHeader title={t('dashboard.title')} intro={t('dashboard.intro')}>
         <button
           type="button"
-          onClick={() => run(resetDemoData, 'notify.dataReset')}
+          onClick={() => window.confirm(t('dashboard.resetConfirm')) && run(resetDemoData, 'notify.dataReset')}
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-100"
         >
           <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -142,7 +157,7 @@ export default function Dashboard() {
               <XAxis type="number" allowDecimals={false} tickFormatter={axisNumber} />
               <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
               <Tooltip formatter={tooltipFormatter} />
-              <Bar dataKey="value">
+              <Bar dataKey="value" isAnimationActive={false}>
                 {statusData.map((entry) => (
                   <Cell key={entry.key} fill={STATUS_COLOURS[entry.key]} />
                 ))}
@@ -158,7 +173,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} angle={-25} textAnchor="end" height={60} />
               <YAxis allowDecimals={false} tickFormatter={axisNumber} />
               <Tooltip formatter={tooltipFormatter} />
-              <Bar dataKey="value" fill="#0f766e" />
+              <Bar dataKey="value" fill="#0f766e" isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -171,12 +186,42 @@ export default function Dashboard() {
                 <XAxis dataKey="day" tickFormatter={(day) => formatDate(day, { day: 'numeric', month: 'short' })} tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tickFormatter={axisNumber} />
                 <Tooltip formatter={tooltipFormatter} labelFormatter={(day) => formatDate(day)} />
-                <Line type="linear" dataKey="value" stroke="#0f766e" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="linear" isAnimationActive={false} dataKey="value" stroke="#0f766e" strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
         </div>
       </div>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-4" aria-labelledby="areas-title">
+        <h2 id="areas-title" className="font-semibold">{t('dashboard.areas.title')}</h2>
+        <p className="text-sm text-slate-600">{t('dashboard.areas.intro')}</p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[28rem] text-left text-sm">
+            <thead className="border-b border-slate-200 text-slate-600">
+              <tr>
+                <th scope="col" className="py-2 pr-3 font-medium">{t('dashboard.areas.area')}</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">{t('dashboard.cards.awaiting')}</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">{t('dashboard.cards.open')}</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">{t('dashboard.cards.resolved')}</th>
+                <th scope="col" className="py-2 pl-3 text-right font-medium">{t('dashboard.areas.total')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {areaRows.map((row) => (
+                <tr key={row.id}>
+                  <th scope="row" className="py-2 pr-3 font-medium">{row.name}</th>
+                  <td className="px-3 py-2 text-right">{formatNumber(row.awaiting)}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-amber-800">{formatNumber(row.open)}</td>
+                  <td className="px-3 py-2 text-right">{formatNumber(row.resolved)}</td>
+                  <td className="py-2 pl-3 text-right">{formatNumber(row.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-slate-600">{t('dashboard.areas.note')}</p>
+      </section>
 
       <section className="rounded-xl border border-slate-200 bg-white" aria-labelledby="reports-title">
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-end sm:justify-between">

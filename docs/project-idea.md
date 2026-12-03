@@ -446,10 +446,11 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 
 | Item | Status |
 |---|---|
-| Live prototype URL | *To be added* |
+| Live prototype URL | *To be added once the deployment is confirmed* |
 | Demo video URL | *To be added* |
-| Features delivered (F1–F5, F12) | *To be confirmed on Day 3* |
-| Known limitations | *To be listed on Day 3* |
+| Features delivered (F1–F5, F12) | Built and tested locally on the production build (3 December 2026); not yet publicly deployed, so still 🎯. See the [README feature table](../README.md#features-implemented-vs-planned). |
+| Added during testing | Dashboard table of raw report counts per area (explicitly not a risk score; F10 remains 🔬 research). |
+| Known limitations | Listed in the [README](../README.md#known-limitations): browser-only storage, photos not stored, mock AI values, no sign-in, no risk scoring, Bangla wording not yet reviewed by a native speaker. |
 
 ---
 
