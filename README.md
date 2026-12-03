@@ -6,7 +6,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 **Team:** VECTORX · **Country:** Bangladesh · **Licence:** MIT
 
-*MoshaMukto* (মশামুক্ত) means "mosquito-free". The project was called *DengueWatch BD* until 3 December 2026 and was renamed to avoid confusion with Dhaka North City Corporation's "Dengue Watch" dashboard. The repository URL still uses the old name.
+*MoshaMukto* (মশামুক্ত) means "mosquito-free". The project was called *DengueWatch BD* until 3 December 2026 and was renamed to avoid confusion with Dhaka North City Corporation's "Dengue Watch" dashboard.
 
 ---
 
@@ -176,8 +176,8 @@ Full table with rationale: [architecture §5](docs/architecture.md#5-technology-
 **Prerequisites:** Node.js 20.19+ (or 22.12+) and npm, as required by Vite.
 
 ```bash
-git clone https://github.com/Fardin-islam10/DengueWatch-BD.git
-cd DengueWatch-BD/frontend
+git clone https://github.com/Fardin-islam10/moshamukto.git
+cd moshamukto/frontend
 npm install
 npm run dev          # local dev server at http://localhost:5173
 npm run build        # checks translations, then builds to dist/
@@ -205,7 +205,7 @@ The live URL will be added at the top of this README once the deployment is conf
 ## Repository structure
 
 ```
-DengueWatch-BD/
+moshamukto/
 ├── docs/
 │   ├── project-idea.md        # Project Idea Document
 │   ├── architecture.md        # Architecture and design decisions

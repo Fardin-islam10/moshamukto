@@ -574,7 +574,7 @@ flowchart LR
 Proposed structure for the Day 2 prototype (to be created after approval):
 
 ```
-DengueWatch-BD/
+moshamukto/
 ├── docs/
 │   ├── project-idea.md
 │   └── architecture.md
