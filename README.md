@@ -2,7 +2,7 @@
 
 > **Turning Community Intelligence into Dengue Prevention.**
 
-An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citizens report possible mosquito breeding sites, health officers verify and act on them, and the community can see where risk is concentrated.
+An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citizens report possible mosquito breeding sites, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard.
 
 **Team:** VECTORX
 
@@ -10,14 +10,19 @@ An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citi
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype (in progress).**
-> This repository contains a **frontend prototype that runs on sample data**. There is no live backend, no trained AI model, and no official partnership. Anything labelled 🛠️ *Planned* or 🔬 *Research* is not built yet. Any AI output shown in the prototype is **mock data** and is labelled as such in the UI.
+> This repository will contain a **frontend prototype that runs on synthetic sample data**. There is no live backend, no trained AI model and no official partnership. Anything marked 🛠️ *Planned* or 🔬 *Research* is not built. Any AI output shown in the prototype is **mock data**, labelled *"Demo — not a real model output"* in the UI.
 
 | Link | Status |
 |---|---|
-| Live prototype | _Coming Day 2 (Vercel/Netlify URL placeholder)_ |
-| Demo video (YouTube, ~3 min) | _Coming Day 3 (placeholder)_ |
+| Live prototype | _Placeholder — added on Day 2 (Vercel/Netlify URL)_ |
+| Demo video (YouTube, ~3 min) | _Placeholder — added on Day 3_ |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) (a Google Docs copy will follow) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
+| For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) |
+
+<!-- Screenshot placeholder: add docs/images/prototype.png on Day 2 and uncomment.
+![DengueWatch BD prototype screenshot](docs/images/prototype.png)
+-->
 
 ---
 
@@ -40,98 +45,112 @@ An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citi
 
 ## The problem
 
-Dengue is a recurring public-health emergency in Bangladesh, and recent seasons have reached record levels of hospitalisation and death (see [docs/project-idea.md](docs/project-idea.md#2-problem-statement) for figures and sources, which are being verified against official DGHS data).
+Dengue is a serious and recurring public-health problem in Bangladesh, and 2023 saw record hospitalisations and deaths according to the Directorate General of Health Services (DGHS). Exact figures and sources are in [docs/project-idea.md](docs/project-idea.md#2-problem-statement) and are still being verified against official DGHS publications.
 
-*Aedes* mosquitoes breed in small pockets of standing water such as discarded containers, rooftops, construction sites and blocked drains. These sites are:
+*Aedes* mosquitoes breed in small pockets of standing water such as discarded containers, tyres, rooftops, construction sites and blocked drains. These sites are:
 
-- **Hyper-local and short-lived**, so periodic inspections miss many of them.
+- **Small, scattered and often short-lived**, so periodic inspections can miss them.
 - **Visible to residents** long before they become visible to authorities.
-- **Not reported through any simple, structured channel** that ends in action and feedback.
+- **Not reported through any simple, structured channel** that leads to action and feedback.
 
 ## Our solution
 
 DengueWatch BD closes the loop between **community observation** and **official action**:
 
-1. **Report.** A citizen photographs a possible breeding site, and location and time are captured.
-2. **Assist.** *(Planned)* AI checks image quality, flags duplicates, blurs faces and number plates, and suggests a breeding-site category with a confidence score.
-3. **Verify.** A health officer or volunteer reviews the report. **AI only suggests; humans decide.**
-4. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up) with a status.
-5. **See.** An interactive map and dashboard show where reports cluster, so effort goes where it is needed.
+1. **Report.** A citizen photographs a possible breeding site; location and time are captured.
+2. **Assist.** *(Planned)* AI checks image quality, flags duplicates, blurs faces and number plates, and suggests a site type with a confidence score. The AI can only flag **potential water-holding environments** in a photo; it cannot confirm that mosquitoes are breeding there. When it is not confident, it makes no suggestion.
+3. **Verify.** A trained reviewer checks the report. **AI only suggests; humans decide.**
+4. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up).
+5. **See.** A map and dashboard show where verified sites cluster, so limited field effort goes where it is needed.
 
 ## Features: implemented vs. planned
 
-Legend: ✅ **Prototype** (in the Day 2 frontend, using sample data) · 🛠️ **Planned** (designed, not built) · 🔬 **Research** (needs validation before being built)
+Legend:
+🎯 **Prototype target (Day 2)** — being built for the hackathon frontend with sample data; changes to ✅ only once deployed ·
+✅ **Prototype** — built and deployed ·
+🛠️ **Planned** — designed, not built ·
+🔬 **Research** — needs validation before being built
+
+This is the **canonical feature list**; the same IDs are used in all project documents.
 
 | # | Feature | Status |
 |---|---|---|
-| F1 | Citizen report form (photo, location, category, notes) | ✅ Prototype |
-| F2 | Interactive map of reports (Leaflet + OpenStreetMap) | ✅ Prototype |
-| F3 | Admin dashboard with summary charts | ✅ Prototype |
-| F4 | Report verification workflow UI | ✅ Prototype |
-| F5 | Action assignment and status tracking | ✅ Prototype |
+| F1 | Citizen report form (photo, location, site type, note) | 🎯 Prototype target |
+| F2 | Interactive map of reports (Leaflet + OpenStreetMap) | 🎯 Prototype target |
+| F3 | Admin dashboard with summary charts | 🎯 Prototype target |
+| F4 | Report verification workflow UI | 🎯 Prototype target |
+| F5 | Action assignment and status tracking | 🎯 Prototype target |
 | F6 | Backend API and persistent database | 🛠️ Planned |
-| F7 | AI image classification of breeding sites | 🛠️ Planned |
+| F7 | AI image classification (suggestion only) | 🛠️ Planned |
 | F8 | Image quality and duplicate detection | 🛠️ Planned |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned |
-| F10 | Area Attention Indicator (explainable, rule-based risk score) | 🔬 Research |
+| F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research |
 | F11 | Authentication and role-based access | 🛠️ Planned |
 | F12 | Bangla-language interface | 🛠️ Planned |
 | F13 | SMS / low-bandwidth reporting channel | 🔬 Research |
+| F14 | Report status feedback for citizens | 🛠️ Planned |
+| F15 | Environmental (weather) data layer | 🔬 Research |
+| F16 | Historical dengue case data layer | 🔬 Research |
 
-> Status reflects the **plan for this hackathon**. This table will be updated as features are actually completed. ✅ items will be marked as done only once they are deployed.
+In the prototype, all state lives in the browser (sample JSON plus `localStorage`). Nothing is sent to a server.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     C[Citizen] -->|Photo + location| R[Report]
-    R -->|Planned| AI[AI assist<br/>quality · duplicates · category]
-    AI --> V{Human review}
+    R -.->|Planned| AI[AI assist<br/>quality · duplicates · site type]
+    AI -.-> V{Human review}
     R --> V
     V -->|Verified| A[Action assigned]
-    V -->|Rejected / needs follow-up| C
+    V -->|Rejected| X[Closed]
+    V -->|Needs follow-up| F[Field visit] --> V
     A --> D[Resolved]
-    R & A --> M[Map + dashboard]
+    R --> M[Map + dashboard]
+    A --> M
 ```
 
-Full details are in **[docs/architecture.md](docs/architecture.md)**, which covers:
-
-- the system context and the prototype vs. target architecture
-- the data model and the report lifecycle
-- the AI pipeline and its evaluation plan
-- the planned API, security and deployment
+Dashed lines are planned. Full details are in **[docs/architecture.md](docs/architecture.md)**: system context, prototype vs. target architecture, data model, report lifecycle, AI pipeline and evaluation plan, API, security, privacy and deployment.
 
 ## Tech stack
 
-| Layer | Prototype (now) | Target (planned) |
+Summary only; the full table with rationale is in [architecture §5](docs/architecture.md#5-technology-stack).
+
+| Layer | Prototype (Day 2 target) | Target (planned) |
 |---|---|---|
-| Frontend | React (Vite), Tailwind CSS, React Router | Same, plus PWA/offline support |
-| Maps | Leaflet + OpenStreetMap tiles | Same, plus PostGIS-backed queries |
+| Frontend | React (Vite), Tailwind CSS, React Router | Same, plus PWA with offline report queue |
+| Maps | Leaflet + OpenStreetMap tiles | Same, plus PostGIS spatial queries |
 | Charts | Recharts | Same |
-| Data | Sample JSON, plus localStorage | FastAPI + PostgreSQL/PostGIS |
-| AI | Mock output, clearly labelled | PyTorch + OpenCV (transfer learning on MobileNet/ResNet) |
-| Storage | None (local only) | S3-compatible object storage |
-| Auth | None (demo admin view) | JWT, role-based |
+| Data | Synthetic sample JSON + `localStorage` | FastAPI + PostgreSQL/PostGIS |
+| AI | Mock output, clearly labelled | PyTorch + OpenCV (transfer learning, e.g. MobileNet/ResNet) |
+| Images | Previewed in the browser only | S3-compatible object storage |
+| Auth | None (demo admin view, labelled) | JWT with role-based access |
 | Ops | Vercel or Netlify static deploy | Docker, GitHub Actions CI |
 
 ## Repository structure
 
-The planned layout is below. Today only `docs/`, this README, `LICENSE` and `.gitignore` exist.
+Today only `docs/`, this README, `LICENSE` and `.gitignore` exist. The `frontend/` layout below is the Day 2 plan (same as [architecture §13](docs/architecture.md#13-frontend-folder-structure)).
 
 ```
 DengueWatch-BD/
 ├── docs/
-│   ├── project-idea.md      # Project Idea Document (source for the Google Docs version)
-│   └── architecture.md      # System architecture and design decisions
-├── frontend/                # Day 2: React + Vite prototype
-│   └── src/
-│       ├── components/      # Reusable UI components
-│       ├── pages/           # Route-level views (Report, Map, Dashboard)
-│       ├── services/        # Data access layer (sample data now, API later)
-│       ├── data/            # Sample JSON (synthetic, not real reports)
-│       ├── hooks/
-│       └── utils/
-├── backend/                 # Planned: FastAPI service (not part of the hackathon build)
+│   ├── project-idea.md       # Project Idea Document (source for the Google Docs version)
+│   └── architecture.md       # System architecture and design decisions
+├── frontend/                 # Day 2: React + Vite prototype
+│   ├── public/
+│   ├── src/
+│   │   ├── components/       # Navbar, ReportCard, StatusBadge, MapView, ...
+│   │   ├── pages/            # Home, ReportSite, MapPage, Dashboard, About
+│   │   ├── services/         # Data access layer (sample data now, API later)
+│   │   ├── data/             # Synthetic sample JSON — not real reports
+│   │   ├── hooks/
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── backend/                  # Planned: FastAPI service (not built during the hackathon)
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -139,7 +158,7 @@ DengueWatch-BD/
 
 ## Getting started
 
-> The frontend prototype is being built on **Day 2**. These instructions describe the intended workflow and will be confirmed once the code lands.
+> The frontend prototype is built on **Day 2**. These commands describe the intended workflow and will be confirmed once the code lands.
 
 **Prerequisites:** Node.js 18+ and npm.
 
@@ -151,34 +170,36 @@ npm run dev        # start local dev server
 npm run build      # production build to dist/
 ```
 
-No API keys or secrets are needed for the prototype. If any are added later, they will go in a `.env` file that is excluded from version control, alongside a committed `.env.example`.
+No API keys or secrets are needed for the prototype. If any are added later, they will go in a git-ignored `.env` file, with placeholders only in a committed `.env.example`.
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Hackathon: docs, frontend prototype on sample data, demo | 🚧 In progress |
-| 1 | Backend API, database, auth, real report submission | 🛠️ Planned |
-| 2 | AI-assist pipeline (quality, duplicates, privacy blur, classification) with a published model card | 🛠️ Planned |
-| 3 | Small pilot with a local partner, if one is secured; Bangla UI | 🛠️ Planned |
-| 4 | Area Attention Indicator validated with domain experts; low-bandwidth channels | 🔬 Research |
+| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5), demo | 🚧 In progress |
+| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, citizen status (F14), Bangla UI (F12) | 🛠️ Planned |
+| 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
+| 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
+| 4 | Scale and research items: Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13) | 🔬 Research |
 
-See [docs/project-idea.md](docs/project-idea.md) for the full roadmap, risks and sustainability plan.
+The full roadmap, risks and sustainability plan are in [docs/project-idea.md](docs/project-idea.md#12-roadmap).
 
 ## Responsible AI and privacy
 
 - **Human-in-the-loop.** AI output is advisory. No report is verified, rejected or acted on without a human decision.
-- **No overclaiming.** No model has been trained yet, and we make no accuracy claims. Before any model is used, we will publish a model card with its data sources, evaluation results and known limitations.
-- **Privacy by design.** The planned pipeline blurs faces and number plates, keeps only the location needed, and shows public map data at an aggregated level.
-- **Explainability.** The planned risk indicator is rule-based and shows *why* an area is flagged. It is a prioritisation aid, not a medical or epidemiological forecast.
-- **Sample data only.** The prototype contains synthetic records. It contains no real personal data or real case data.
+- **No overclaiming.** No model has been trained and we make no accuracy claims. Before any model is used, we will publish a model card with its data sources, evaluation results and known limitations.
+- **Location privacy.** Public views will show ward-level counts or locations rounded to about 100 m. Exact coordinates are visible only to authorised reviewers.
+- **Image privacy.** Reviewers will see blurred images by default. Raw images will be admin-only, accessed through a logged action, and deleted after a retention period.
+- **Observations are not cases.** Reports describe *possible breeding environments* seen by citizens. They are not confirmed dengue cases or a measure of dengue incidence, and the map and dashboard label them that way.
+- **Explainability.** The Area Attention Indicator is rule-based, shows *why* an area is highlighted, and is a prioritisation aid, not an outbreak forecast.
+- **Sample data only.** The prototype contains synthetic records only. It contains no real personal data and no real case data.
 
 ## Contributing
 
 Contributions are welcome after the hackathon period. To contribute:
 
 1. Fork the repository and create a feature branch.
-2. Keep changes focused. Label each one clearly as a prototype or production-ready change.
+2. Keep changes focused, and say whether each is a prototype or a production-ready change.
 3. Do not commit secrets, real personal data or real patient data.
 4. Open a pull request that describes what changed and how you tested it.
 
@@ -189,5 +210,5 @@ Released under the **MIT License**. See [LICENSE](LICENSE).
 ## Acknowledgements
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
-- Public-health context comes from the Directorate General of Health Services (DGHS), Bangladesh, and the World Health Organization. See the references in [docs/project-idea.md](docs/project-idea.md).
+- Public-health context draws on publications from the Directorate General of Health Services (DGHS), Bangladesh, and the World Health Organization. See the references in [docs/project-idea.md](docs/project-idea.md#17-references).
 - Built by **Team VECTORX** for a hackathon. _(Team member names to be added.)_

@@ -2,8 +2,16 @@
 
 **Team:** VECTORX
 **Tagline:** *Turning Community Intelligence into Dengue Prevention.*
-**Document status:** Draft v0.1 (Hackathon Day 1)
+**Document status:** Draft v0.2 (Hackathon Day 1, revised after internal review)
 **Last updated:** 2 December 2026
+**Language:** UK English
+
+> **Reading this document.** Status markers are used throughout and match the [README](../README.md#features-implemented-vs-planned):
+> 🎯 **Prototype target (Day 2)**: being built for the hackathon frontend with sample data; changes to ✅ only once deployed ·
+> ✅ **Prototype**: built and deployed ·
+> 🛠️ **Planned**: designed, not built ·
+> 🔬 **Research**: needs validation before being built.
+> At the time of writing **nothing has been built yet**: no feature is ✅.
 
 ---
 
@@ -26,18 +34,22 @@
 15. [Sustainability](#15-sustainability)
 16. [Team](#16-team)
 17. [References](#17-references)
+18. [Hackathon Judging Criteria Mapping](#18-hackathon-judging-criteria-mapping)
+19. [Demo Storyboard (3 minutes)](#19-demo-storyboard-3-minutes)
+20. [What We Built](#20-what-we-built)
+21. [Open Research Questions](#21-open-research-questions)
 
 ---
 
 ## 1. Executive Summary
 
-Dengue is a recurring and growing public-health threat in Bangladesh. The *Aedes* mosquitoes that spread it breed in small pools of standing water — discarded containers, tyres, construction sites, rooftops and blocked drains — that are spread across thousands of neighbourhoods and are difficult for authorities to find in time.
+Dengue is a recurring public-health threat in Bangladesh. The *Aedes* mosquitoes that spread it breed in small pockets of standing water, such as discarded containers, tyres, construction sites, rooftops and blocked drains. These sites are scattered across thousands of neighbourhoods and are hard for authorities to find in time.
 
-**DengueWatch BD** is a web platform that lets citizens report potential mosquito breeding sites with a photo and location, uses AI to help triage those reports, combines them with environmental and historical dengue data, and presents everything on a map and dashboard so that health workers and city authorities can verify reports and plan preventive action.
+**DengueWatch BD** is a web platform that lets citizens report possible mosquito breeding sites with a photo and location. Trained reviewers verify each report, and officers plan and track preventive action on a shared map and dashboard. The platform is **designed to later incorporate** AI-assisted image triage, weather data and historical dengue statistics; none of these is built yet.
 
-The platform's principle is simple: **AI assists; humans decide.** Every AI output is a suggestion that a trained person verifies before any action is taken.
+The platform's principle is simple: **AI assists; humans decide.** Any AI output is a suggestion that a trained person checks before any action is taken.
 
-For this hackathon we are delivering a **frontend prototype** that demonstrates the citizen reporting flow, an interactive map and an admin dashboard using clearly labelled sample data. The backend, AI model and live data integrations are designed in this document and in [`architecture.md`](architecture.md), and are planned for post-hackathon development.
+For this hackathon we are building a **frontend prototype** (🎯 Day 2 target) that demonstrates the citizen reporting flow, an interactive map, an admin dashboard, a verification workflow and action tracking, all running on clearly labelled synthetic sample data. The backend, AI model and data integrations are designed in this document and in [`architecture.md`](architecture.md), and are planned for after the hackathon.
 
 ---
 
@@ -45,9 +57,9 @@ For this hackathon we are delivering a **frontend prototype** that demonstrates 
 
 ### 2.1 Context
 
-- Dengue transmission in Bangladesh is seasonal, typically rising with the monsoon, but recent years have seen cases reported outside the traditional season and outside Dhaka.
-- 2023 was the most severe dengue year on record for Bangladesh. The Directorate General of Health Services (DGHS) reported more than 300,000 hospitalised cases and more than 1,700 deaths that year *(see References; figures to be re-verified against the official DGHS source before final submission)*.
-- Prevention depends heavily on **source reduction** — finding and eliminating breeding sites — which is labour-intensive and relies on timely local information.
+- Dengue transmission in Bangladesh is generally associated with the monsoon season. Reports suggest cases are increasingly seen outside the traditional season and outside Dhaka *[source needed: to be confirmed against DGHS/WHO publications]*.
+- 2023 saw record dengue hospitalisations and deaths in Bangladesh according to the Directorate General of Health Services (DGHS) *(figures to be confirmed against official DGHS publications before they are quoted; see [References](#17-references))*.
+- Prevention depends heavily on **source reduction**: finding and eliminating breeding sites. This is labour-intensive and relies on timely local information.
 
 ### 2.2 The gaps we are addressing
 
@@ -55,9 +67,9 @@ For this hackathon we are delivering a **frontend prototype** that demonstrates 
 |---|---|
 | **Information arrives late.** Breeding sites are often discovered after cases appear. | Preventive action becomes reactive response. |
 | **Citizens see the problem but lack a channel.** Residents notice standing water every day, but there is no simple, structured way to report it. | Valuable local knowledge is lost. |
-| **Data is fragmented.** Case statistics, weather data and field reports live in separate places and formats. | It is hard to see where risk is concentrating. |
+| **Data is fragmented.** Case statistics, weather data and field reports live in separate places and formats. | It is hard to see where attention is needed. |
 | **Limited field capacity.** Inspectors and cleaning teams cannot visit everywhere. | Resources need prioritisation, which needs data. |
-| **No feedback loop.** Reporters rarely learn what happened to their complaint. | Public participation drops over time. |
+| **No feedback loop.** Citizens rarely learn what happened to their complaint. | Public participation drops over time. |
 
 ### 2.3 Problem statement
 
@@ -67,58 +79,69 @@ For this hackathon we are delivering a **frontend prototype** that demonstrates 
 
 ## 3. Proposed Solution
 
-DengueWatch BD connects seven building blocks into one workflow:
+DengueWatch BD connects seven building blocks into one workflow. Dashed lines are planned or research items.
 
-```
- Citizen report ─► AI-assisted triage ─► Human verification ─► Preventive action
-        ▲                   │                     │                    │
-        │                   ▼                     ▼                    │
-        └──── Status feedback ◄── Map & dashboard (+ environmental and ◄┘
-                                   historical dengue context)
+```mermaid
+flowchart LR
+    C[Citizen report] -.->|Planned F7-F9| AI[AI-assisted triage]
+    C --> V{Human verification}
+    AI -.-> V
+    V -->|Verified| A[Preventive action]
+    A --> M[Map and dashboard]
+    V --> M
+    ENV[Weather and historical<br/>case context] -.->|Research F15-F16| M
+    A -.->|Planned F14| FB[Status feedback<br/>to citizen]
+    FB -.-> C
 ```
 
-1. **Citizen reporting** — a mobile-friendly form to submit a photo, location and short description of a potential breeding site.
-2. **AI-assisted image analysis** — a computer-vision model suggests whether the photo likely shows a breeding-site type (e.g. container, tyre, stagnant water) and a confidence score, to help reviewers prioritise.
-3. **Environmental data** — rainfall, temperature and humidity, which influence mosquito breeding conditions.
-4. **Historical dengue statistics** — publicly reported case data, used as context for each area.
-5. **Geospatial visualisation** — reports, verification status and area-level context on an interactive map.
-6. **Human verification** — health workers or authorised volunteers confirm, reject or flag each report.
-7. **Preventive action management** — verified sites are assigned, tracked and closed, and the reporter is notified of the outcome.
+| # | Building block | What it does | Status |
+|---|---|---|---|
+| 1 | **Citizen reporting** | A mobile-friendly form to submit a photo, location, site type and short note. | 🎯 F1 |
+| 2 | **AI-assisted image analysis** | A computer-vision model suggests whether a photo shows a **potential water-holding environment** (for example a container or tyre) and gives a confidence score. It cannot confirm that mosquitoes are breeding there. When it is not confident, it makes no suggestion. | 🛠️ F7 |
+| 3 | **Environmental data** | Rainfall, temperature and humidity as area context. | 🔬 F15 |
+| 4 | **Historical dengue statistics** | Publicly reported case data as area context (possibly only at district level). | 🔬 F16 |
+| 5 | **Geospatial visualisation** | Reports, verification status and action progress on an interactive map. | 🎯 F2 |
+| 6 | **Human verification** | Trained reviewers mark each report Verified, Rejected or Needs follow-up. | 🎯 F4 |
+| 7 | **Preventive action management** | Verified sites become actions that officers assign and track to Resolved. Telling the citizen the outcome is planned (F14). | 🎯 F5 · 🛠️ F14 |
 
 ---
 
 ## 4. Target Users and Stakeholders
 
-| User | Needs | How DengueWatch BD helps |
-|---|---|---|
-| **Citizens and community volunteers** | A quick, simple way to report; confirmation that the report mattered. | Low-effort reporting form; status tracking for their reports. |
-| **Field health workers / inspectors** | A prioritised list of locations to check. | Map and queue sorted by AI suggestion, recency and area context. |
-| **City corporation / local government officers** | Area-level overview to allocate cleaning and spraying teams. | Dashboard with report density, verification status and action progress. |
-| **Public-health analysts and researchers** | Structured, anonymised data. | Planned open data export (aggregated, privacy-preserving). |
+| User | Needs | How DengueWatch BD helps | System role |
+|---|---|---|---|
+| **Citizens and community volunteers** | A quick, simple way to report; confirmation that the report mattered. | Low-effort reporting form; planned status check for their report (F14). | `citizen` (no account needed; anonymous status check via a per-report status token) |
+| **Field health workers / inspectors** | A prioritised list of locations to check. | Review queue and map; planned AI suggestion to help ordering. | `reviewer` |
+| **City corporation / local government officers** | Area overview to allocate cleaning and larvicide work. | Dashboard with report counts, verification status and action progress. Officers record field updates. | `officer` |
+| **Platform administrators** | Manage users, settings and sensitive data access. | User and role management; logged access to raw images. | `admin` |
+| **Public-health analysts and researchers** | Structured, anonymised data. | Planned aggregated, privacy-preserving export. | *(no direct access; aggregated export only)* |
 
-> **Note:** No partnership with any government body or organisation currently exists. The stakeholders above are the intended users we are designing for.
+> **Note:** No partnership with any government body or organisation currently exists. The stakeholders above are the intended users we are designing for. The four system roles (`citizen`, `reviewer`, `officer`, `admin`) are used consistently across all project documents.
 
 ---
 
 ## 5. Core Features
 
-Status legend: ✅ **Prototype** = will be demonstrated in the hackathon frontend prototype with sample data · 🛠️ **Planned** = designed, not yet built · 🔬 **Research** = requires further validation before building.
+This is the **canonical feature list** shared with the [README](../README.md#features-implemented-vs-planned) and [architecture](architecture.md). Status legend: 🎯 Prototype target (Day 2) · ✅ Prototype (built and deployed) · 🛠️ Planned · 🔬 Research.
 
-| # | Feature | Description | Hackathon status |
+| # | Feature | Description | Status |
 |---|---|---|---|
-| F1 | Citizen report form | Photo upload, location (map pin or device GPS), site type, description. | ✅ Prototype (no real submission backend) |
-| F2 | Interactive map | Leaflet + OpenStreetMap map with report markers and status filters. | ✅ Prototype |
-| F3 | Admin dashboard | Summary cards, charts (Recharts) and a report review table. | ✅ Prototype |
-| F4 | Verification workflow UI | Reviewer can mark a report as verified / rejected / needs follow-up. | ✅ Prototype (state held in browser only) |
-| F5 | Action tracking | Assign a verified site to a team and mark it resolved. | ✅ Prototype (simplified) |
-| F6 | Report status for citizens | Reporter can see what happened to their report. | 🛠️ Planned |
-| F7 | AI image triage | CNN-based classifier suggesting breeding-site likelihood. | 🛠️ Planned (UI placeholder only in prototype) |
-| F8 | Environmental data layer | Weather data per area from a public API. | 🛠️ Planned |
-| F9 | Historical dengue layer | District/area-level reported cases from public DGHS data. | 🛠️ Planned |
-| F10 | Area risk indicator | Transparent, explainable index combining report density, weather and historical cases. | 🔬 Research — must be validated with domain experts before use |
-| F11 | Backend API and database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
-| F12 | Bangla language support | Full Bangla UI. | 🛠️ Planned |
-| F13 | SMS / low-bandwidth reporting | For users without smartphones or reliable data. | 🔬 Research |
+| F1 | Citizen report form | Photo, location (map pin or device GPS), site type, note. Stored in the browser only in the prototype. | 🎯 Prototype target |
+| F2 | Interactive map of reports | Leaflet + OpenStreetMap, markers with status filters. | 🎯 Prototype target |
+| F3 | Admin dashboard | Summary cards, Recharts charts, report table. | 🎯 Prototype target |
+| F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | 🎯 Prototype target |
+| F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | 🎯 Prototype target |
+| F6 | Backend API and persistent database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
+| F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. Mock output only in the prototype, labelled *"Demo — not a real model output"*. | 🛠️ Planned |
+| F8 | Image quality and duplicate detection | Blur/darkness checks; near-duplicate detection. | 🛠️ Planned |
+| F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
+| F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
+| F11 | Authentication and role-based access | JWT with role claims. | 🛠️ Planned |
+| F12 | Bangla-language interface | Full Bangla UI. | 🛠️ Planned |
+| F13 | SMS / low-bandwidth reporting channel | For users without smartphones or reliable data. | 🔬 Research |
+| F14 | Report status feedback for citizens | Citizen checks status with a report ID and status token. | 🛠️ Planned |
+| F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
+| F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
 
 ---
 
@@ -127,22 +150,22 @@ Status legend: ✅ **Prototype** = will be demonstrated in the hackathon fronten
 ### 6.1 Citizen
 
 1. Opens DengueWatch BD on a phone browser.
-2. Taps **Report a Site**, takes or uploads a photo.
+2. Taps **Report a Site** and takes or uploads a photo.
 3. Location is captured from the device (with permission) or chosen on the map.
-4. Selects a site type (e.g. *water container*, *tyre*, *construction site*, *drain*, *rooftop*, *other*) and optionally adds a note.
-5. Submits and receives a report ID. *(Planned: later sees status changes — "Under review", "Verified", "Action taken".)*
+4. Selects a site type (*water container*, *tyre*, *construction site*, *drain*, *rooftop* or *other*) and optionally adds a note.
+5. Submits and receives a report ID. *(Planned, F14: later checks the status, shown as **Received**, **Under review**, **Verified**, **Not confirmed** or **Action taken**.)*
 
 ### 6.2 Reviewer (health worker / authorised volunteer)
 
 1. Opens the **Admin Dashboard** and sees a queue of new reports.
-2. Each report shows the photo, location, time, site type and *(planned)* the AI suggestion with its confidence.
-3. Inspects the report — remotely from the photo or after a field visit — and marks it **Verified**, **Rejected** or **Needs follow-up**.
+2. Each report shows a **blurred** photo (planned, F9), the location, time and site type. *(Planned, F7: an AI suggestion with its confidence, or "No suggestion — review manually" when the model abstains.)*
+3. Checks the report, remotely from the photo or after a field visit, and marks it **Verified**, **Rejected** or **Needs follow-up**.
 
 ### 6.3 Officer / coordinator
 
-1. Views the map and dashboard to see where verified sites are concentrating.
-2. Assigns verified sites to a field team.
-3. Tracks progress until the site is marked **Resolved**.
+1. Views the map and dashboard to see where verified sites are concentrated.
+2. Assigns an action (for example clean-up or larvicide) to a verified report.
+3. Records field updates and tracks the action until the report is **Resolved**.
 
 ---
 
@@ -150,71 +173,88 @@ Status legend: ✅ **Prototype** = will be demonstrated in the hackathon fronten
 
 ### 7.1 What the AI is for
 
-The AI component is a **triage assistant**. Its job is to help reviewers decide which reports to look at first — not to make decisions on its own.
+The AI component is a **triage assistant** (🛠️ planned). Its job is to help reviewers decide which reports to look at first, not to make decisions.
 
-| AI task | Approach (planned) | Output |
-|---|---|---|
-| Image triage | Transfer learning on a pretrained CNN (e.g. a ResNet or MobileNet family model in PyTorch), with OpenCV preprocessing. | Suggested category + confidence score. |
-| Quality checks | Simple OpenCV heuristics (blur, darkness) and duplicate-image detection. | "Low quality photo" / "possible duplicate" flags. |
-| Area context | A transparent, rule-based weighted index first; statistical/ML models only after validation. | Explainable "attention" indicator per area. |
+| AI task | Approach (planned) | Output | Feature |
+|---|---|---|---|
+| Image triage | Transfer learning on a pretrained CNN (e.g. MobileNet or ResNet in PyTorch), with OpenCV preprocessing. | Suggested class + confidence, or abstention. | F7 🛠️ |
+| Quality checks | Simple OpenCV heuristics (blur, darkness) and near-duplicate detection. | "Low quality photo" / "Possible duplicate" flags. | F8 🛠️ |
+| Privacy blurring | Pretrained face and number-plate detectors. | Blurred image for reviewers. | F9 🛠️ |
+| Area context | A transparent, rule-based weighted indicator first; statistical/ML models only after validation. | Explainable Area Attention Indicator. | F10 🔬 |
 
-### 7.2 What the AI is **not**
+### 7.2 Planned model design
 
-- It is **not** a diagnostic tool and does not detect mosquitoes, larvae or dengue cases.
-- It does **not** predict outbreaks. Any area indicator is a prioritisation aid, not a forecast.
-- It does **not** take action automatically. Every report is verified by a human.
+- **Classes.** The six site types (`container`, `tyre`, `construction`, `drain`, `rooftop`, `other`) plus two negative/uncertain classes: `not_a_breeding_site` and `unclear_image`. The model labels a photo as a *potential water-holding environment*, never as a confirmed breeding site.
+- **Confidence abstention.** Below a confidence threshold, set on validation data, the model makes no suggestion and the UI shows *"No suggestion — review manually"*.
+- **Human verification.** Every report is decided by a reviewer. Reviewer overrides are recorded and used to measure and retrain the model.
+- **Class imbalance.** Some site types will be rare. We plan to use a weighted loss or oversampling and to report **macro-F1** and per-class precision/recall rather than accuracy alone.
+- **Label quality.** A subset of images will be labelled by two people independently. We will report **Cohen's κ**, with a target agreement level set *before* labelling starts.
+- **Baseline.** The model must beat a simple baseline (for example, always predicting the most common class, or the citizen's own chosen site type) to be worth using.
+- **Monitoring.** Track drift in class distribution and override rates after deployment.
+- **Model card.** Published before any model is used, covering data sources, evaluation results and known limitations.
 
-### 7.3 Current status — honest disclosure
+### 7.3 What the AI is **not**
 
-- **No model has been trained yet.** We do not currently have a labelled dataset of Bangladeshi breeding-site images.
+- It is **not** a diagnostic tool. It does not detect mosquitoes, larvae or dengue cases.
+- It does **not** confirm breeding. It can only flag environments that might hold water.
+- It does **not** predict outbreaks. The Area Attention Indicator is a prioritisation aid, not a forecast.
+- It does **not** take action automatically. Every report is decided by a human.
+
+### 7.4 Current status — honest disclosure
+
+- **No model has been trained.** We do not have a labelled dataset of Bangladeshi breeding-site images.
 - A dataset will need to be collected and labelled with consent, or an existing openly licensed dataset identified, before training. Its suitability for Bangladeshi conditions must be evaluated.
-- Model accuracy will be reported only after evaluation on a held-out test set. **We make no accuracy claims at this stage.**
-- In the hackathon prototype, any AI suggestion shown in the UI is **mock output, clearly labelled as such**.
+- Model performance will be reported only after evaluation on a held-out test set. **We make no accuracy claims.**
+- In the hackathon prototype, any AI suggestion shown is **mock output**, labelled *"Demo — not a real model output"*.
 
 ---
 
 ## 8. Data Sources
 
-All data used in the hackathon prototype is **sample data created by the team for demonstration**, and is labelled as such in the interface. The sources below are **candidate sources for future integration**; their licensing, access terms and suitability must be confirmed before use.
+All data in the hackathon prototype is **synthetic sample data created by the team** and is labelled as such in the interface. The sources below are **candidates for future integration**; their licensing, access terms and suitability must be confirmed before use.
 
 | Data | Candidate source | Use | Status |
 |---|---|---|---|
-| Base map | OpenStreetMap (via Leaflet) | Map tiles and geography. | Used in prototype (attribution required) |
-| Administrative boundaries | Openly published Bangladesh boundary datasets (e.g. via HDX) | Grouping reports by area. | Planned — to be confirmed |
-| Weather | Public weather APIs (e.g. Open-Meteo, NASA POWER) | Rainfall, temperature, humidity context. | Planned — to be confirmed |
-| Dengue case statistics | DGHS public dengue situation reports | Historical context per area. | Planned — format and granularity to be confirmed |
-| Breeding-site images | Citizen submissions (with consent) and/or openly licensed datasets | Training and evaluating the image model. | Not yet available |
+| Base map | OpenStreetMap (via Leaflet) | Map tiles and geography. | Prototype target (attribution required). OSM provides free tiles with Bangladesh coverage; coverage quality in target areas to be checked during a pilot. |
+| Administrative boundaries | Openly published Bangladesh boundary datasets (e.g. via HDX) | Grouping reports by ward or area. | 🛠️ Planned, to be confirmed |
+| Weather | Public weather APIs (e.g. Open-Meteo, NASA POWER) | Rainfall, temperature, humidity context (F15). | 🔬 Research, to be confirmed |
+| Dengue case statistics | DGHS public dengue situation reports | Historical context per area (F16). May only be available at district level. | 🔬 Research, format and granularity to be confirmed |
+| Breeding-site images | Citizen submissions (with consent) and/or openly licensed datasets | Training and evaluating the image model (F7). | Not yet available |
+
+> **Observations are not cases.** Citizen reports describe *possible breeding environments*. They are not confirmed dengue cases and not a measure of dengue incidence. The map and dashboard will label them as reported observations, and any case data (F16) will be shown as a separate, clearly sourced layer.
 
 ---
 
 ## 9. Innovation and Differentiation
 
-1. **One closed loop.** Reporting, triage, verification, action and feedback in a single workflow, rather than a standalone reporting app or a standalone dashboard.
-2. **Human-in-the-loop AI by design.** AI is used to prioritise scarce reviewer time, with confidence scores shown and final decisions always made by people.
-3. **Context-rich prioritisation.** Each report is seen alongside environmental conditions and historical case data for its area.
-4. **Feedback to citizens.** Reporters learn the outcome of their report, which is intended to sustain participation.
-5. **Open and low-cost stack.** Built on open-source tools and open map data, so it can be adapted by other cities or countries.
+1. **One closed loop.** Reporting, verification, action and (planned) feedback in a single workflow, rather than a standalone reporting app or a standalone dashboard.
+2. **Human-in-the-loop AI by design.** AI is planned to prioritise scarce reviewer time. It shows confidence, abstains when unsure, and never makes the final decision.
+3. **Context-rich prioritisation** *(🔬 research)*. The platform is designed to later show each report alongside weather and historical case context for its area, through an explainable indicator that also shows raw counts.
+4. **Feedback to citizens** *(🛠️ planned)*. Citizens learn the outcome of their report, which is intended to sustain participation.
+5. **Open and low-cost stack.** Built on open-source tools and open map data under the MIT License, so other cities or countries can adapt it.
 
 ---
 
 ## 10. Expected Impact
 
-These are **intended outcomes**, not measured results. They will need to be tested in a pilot.
+These are **intended outcomes**, not measured results. They can only be tested in a supervised pilot.
 
-- Faster discovery of breeding sites by drawing on many more "eyes" in the community.
+- Faster discovery of potential breeding sites by drawing on many more "eyes" in the community.
 - Better use of limited field capacity through prioritised review queues.
 - Better situational awareness for local authorities through a single map and dashboard.
 - Greater public engagement in dengue prevention through visible feedback.
 
-**Proposed metrics for a future pilot:**
+**Proposed pilot metrics.** Targets will be agreed with pilot partners **before** the pilot starts; we do not set numbers now.
 
-| Metric | Why it matters |
-|---|---|
-| Number of reports submitted per area per week | Measures community participation. |
-| Median time from report to verification | Measures reviewer responsiveness. |
-| Median time from verification to resolution | Measures action effectiveness. |
-| Share of reports verified as genuine breeding sites | Measures report quality and AI triage usefulness. |
-| Repeat reporter rate | Measures whether feedback sustains engagement. |
+| Metric | Definition | Data source | Target |
+|---|---|---|---|
+| Participation | Reports submitted per ward per week. | Report records | Set before pilot |
+| Time to verification | Median hours from submission to a reviewer decision. | Report and review timestamps | Set before pilot |
+| Time to resolution | Median days from Verified to Resolved. | Review and action timestamps | Set before pilot |
+| Report precision | Share of reviewed reports marked Verified. | Review decisions | Set before pilot |
+| Repeat participation | Share of citizens who submit a second report within 60 days (where a returning user can be identified with consent). | Report records | Set before pilot |
+
+A pilot would also track AI-specific measures (override rate, abstention rate, macro-F1 on newly labelled data) once a model is in use.
 
 ---
 
@@ -224,40 +264,44 @@ These are **intended outcomes**, not measured results. They will need to be test
 
 | Day | Focus | Deliverables |
 |---|---|---|
-| **Day 1** | Documentation and setup | Project idea document, architecture, README, GitHub repository with open-source license. |
-| **Day 2** | Frontend prototype | Citizen reporting, interactive map, admin dashboard; deployment to Vercel or Netlify. |
-| **Day 3** | Testing and presentation | Testing, 3-minute demonstration video on YouTube, submission verification. |
+| **Day 1** | Documentation and setup | Project idea document, architecture, README, GitHub repository under the MIT License. |
+| **Day 2** | Frontend prototype | F1–F5 on sample data; deployment to Vercel or Netlify. |
+| **Day 3** | Testing and presentation | Testing, 3-minute demo video on YouTube, [What We Built](#20-what-we-built), submission checks. |
 
 ### 11.2 In scope for the hackathon
 
-- React + Tailwind CSS frontend prototype.
+- React (Vite) + Tailwind CSS + React Router frontend prototype.
 - Leaflet + OpenStreetMap map.
 - Recharts dashboard charts.
-- Sample data stored in the frontend (clearly labelled).
+- Synthetic sample JSON, with changes kept in `localStorage` (clearly labelled).
+- A small service layer (`src/services`, e.g. `getReports()`, `updateReportStatus()`) so a real API can replace the sample data later.
+- Mock AI output labelled *"Demo — not a real model output"*.
 - Public deployment and open-source repository.
 
 ### 11.3 Out of scope for the hackathon
 
 - Live backend, database and authentication.
-- Trained AI model.
+- Trained AI model, image blurring or duplicate detection.
 - Live integration with weather or DGHS data.
 - Any real-world deployment with citizens or authorities.
 
 ### 11.4 Why the full vision is feasible
 
-The full system uses mature, widely used open-source technologies (React, FastAPI, PostgreSQL/PostGIS, PyTorch, OpenCV, Leaflet). The main challenges are not technical but **data, validation and institutional adoption**, which we address in the roadmap and risk sections.
+The full system uses mature, widely used open-source technologies (React, FastAPI, PostgreSQL/PostGIS, PyTorch, OpenCV, Leaflet). The main challenges are not technical but **data, validation and institutional adoption**, which the roadmap and risk sections address.
 
 ---
 
 ## 12. Roadmap
 
-| Phase | Timeline (indicative) | Goals |
-|---|---|---|
-| **Phase 0 — Hackathon prototype** | Now (3 days) | Frontend prototype with sample data, documentation, open-source repository. |
-| **Phase 1 — Working MVP** | Following ~2–3 months | FastAPI backend, PostgreSQL/PostGIS, authentication and roles, real report submission, image storage, Bangla UI. |
-| **Phase 2 — Data and AI** | Following ~3–6 months | Ethical image data collection and labelling, first image triage model with published evaluation, weather and DGHS data layers. |
-| **Phase 3 — Pilot** | Subject to partnerships | Small, supervised pilot in one ward or community with local health stakeholders; measure pilot metrics. |
-| **Phase 4 — Scale** | Subject to pilot results | Additional areas, SMS/low-bandwidth reporting, open data exports. |
+Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
+
+| Phase | Timeline (indicative) | Scope | Status |
+|---|---|---|---|
+| **0 — Hackathon prototype** | Now (3 days) | Docs, frontend prototype on sample data (F1–F5), demo video. | 🚧 In progress |
+| **1 — Working MVP** | Following ~2–3 months | Backend and database (F6), authentication and roles (F11), real submissions and image storage, citizen status (F14), Bangla UI (F12). | 🛠️ Planned |
+| **2 — AI assist** | Following ~3–6 months | Ethical image collection and labelling; quality and duplicate checks (F8), privacy blur (F9), image classification (F7) with a published model card. | 🛠️ Planned |
+| **3 — Supervised pilot** | Subject to partnerships | Small pilot in one ward with local health stakeholders, only if a partner is secured; measure the [pilot metrics](#10-expected-impact). | 🛠️ Planned |
+| **4 — Scale and research** | Subject to pilot results | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), aggregated open data export. | 🔬 Research |
 
 ---
 
@@ -265,33 +309,40 @@ The full system uses mature, widely used open-source technologies (React, FastAP
 
 | Risk | Mitigation |
 |---|---|
-| False or spam reports | Human verification, duplicate detection, rate limiting, optional reporter reputation. |
-| AI misclassification | AI is advisory only; confidence shown; reviewers make the decision; model evaluated before use. |
-| Lack of labelled training data | Start with rule-based triage; collect consented data; evaluate openly licensed datasets. |
-| Privacy of reporters and residents | Minimal data collection, location blurring on public views, no faces/number plates stored publicly (planned blurring). |
+| False or spam reports | Human verification, duplicate detection (F8), rate limiting. |
+| AI misclassification | AI is advisory only; confidence shown; abstention when unsure; reviewers decide; model evaluated (macro-F1, baseline) before use. |
+| Lack of labelled training data | Start without AI; collect consented data; evaluate openly licensed datasets; measure label agreement (Cohen's κ). |
+| Reporting bias | More reports come from areas with more active users, not necessarily more breeding sites. The Area Attention Indicator will normalise for this (e.g. per active user or per population) and always show raw counts. |
+| Privacy of citizens and residents | Data minimisation; ward-level or ~100 m rounded locations in public views; blurred images by default (F9). |
+| Misuse and neighbour targeting | No public "shaming" of households; no exact locations or images in public views; reviewers can reject reports that target individuals; abuse reporting and rate limits. |
+| Children or bystanders in photos | Guidance to photograph the site, not people; automatic face blurring (F9); raw images admin-only and deleted after a retention period. |
 | Low adoption by authorities | Design with stakeholder input; start with a small pilot; keep the tool simple. |
-| Digital divide | Mobile-first, lightweight UI; planned Bangla support and SMS reporting. |
-| Over-reliance on an unvalidated risk score | Risk indicator kept rule-based and explainable, labelled as experimental until validated by domain experts. |
+| Digital divide | Mobile-first, lightweight UI; planned Bangla UI (F12); SMS reporting researched (F13). |
+| Over-reliance on an unvalidated indicator | F10 kept rule-based and explainable, labelled experimental until validated with domain experts. |
 
 ---
 
 ## 14. Ethics, Privacy and Responsible AI
 
-- **Consent:** Reporters will be told how their photo and location are used before submitting.
-- **Data minimisation:** Only data needed to locate and verify a site is collected. Reporter identity is not shown publicly.
-- **Location privacy:** Public map views will show approximate locations; exact coordinates only to authorised reviewers.
-- **Image privacy:** Planned automatic blurring of faces and vehicle number plates before images are shown to reviewers.
-- **Human oversight:** No automated enforcement or public "shaming" of households or property owners.
-- **Transparency:** AI suggestions always show confidence and are labelled as suggestions.
-- **Security:** No secrets in the repository; role-based access for reviewers and officers (planned).
+- **Consent:** Citizens will be told how their photo and location are used before submitting.
+- **Data minimisation:** Only data needed to locate and verify a site is collected. Citizen identity is never shown publicly.
+- **Location privacy:** Public views show ward-level counts or locations rounded to about 100 m. Exact coordinates are visible only to authorised reviewers and officers.
+- **Image privacy:** Reviewers see blurred images by default (F9, planned). Raw images are admin-only, and each access is a logged action.
+- **Retention (proposed, to be confirmed):** raw images deleted after 30 days; blurred images kept until the report is resolved plus 90 days.
+- **Deletion and correction:** Citizens will be able to ask for their report to be corrected or deleted using their report ID and status token.
+- **Legal review:** Applicable Bangladesh data-protection and ICT law will be reviewed before any pilot.
+- **Observations are not cases:** Reports are shown as reported observations, never as dengue incidence.
+- **Human oversight:** No automated enforcement and no public "shaming" of households or property owners.
+- **Transparency:** AI suggestions always show confidence, are labelled as suggestions, and abstain when unsure.
+- **Security:** No secrets in the repository; JWT-based role access (F11, planned).
 
 ---
 
 ## 15. Sustainability
 
-- **Open source** (license to be finalised — MIT proposed) to allow reuse and community contribution.
-- **Low running cost:** open-source stack, free-tier hosting for early stages.
-- **Possible future models (to be explored, not committed):** support from public-health programmes, NGO collaboration, or research grants. No such arrangement exists today.
+- **Open source:** Released under the MIT License (see [LICENSE](../LICENSE)) to allow reuse and community contribution.
+- **Low running cost:** Open-source stack and free-tier hosting for early stages.
+- **Possible future models (to be explored, not committed):** support from public-health programmes, NGO collaboration or research grants. No such arrangement exists today.
 
 ---
 
@@ -311,9 +362,68 @@ The full system uses mature, widely used open-source technologies (React, FastAP
 
 ## 17. References
 
-> All references must be checked and links confirmed by the team before final submission.
+> **Status: to be confirmed.** Every reference and link must be checked by the team before final submission. No figures are quoted from these sources until they have been verified.
 
-1. Directorate General of Health Services (DGHS), Government of Bangladesh — Dengue press releases and situation reports. <https://dghs.gov.bd>
-2. World Health Organization — Disease Outbreak News: *Dengue – Bangladesh* (2023). <https://www.who.int/emergencies/disease-outbreak-news>
-3. World Health Organization — Dengue and severe dengue fact sheet. <https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue>
+1. Directorate General of Health Services (DGHS), Government of Bangladesh: dengue press releases and situation reports. <https://dghs.gov.bd> *(to be confirmed)*
+2. World Health Organization: Disease Outbreak News, *Dengue – Bangladesh* (2023). <https://www.who.int/emergencies/disease-outbreak-news> *(to be confirmed; specific item to be linked)*
+3. World Health Organization: Dengue and severe dengue fact sheet. <https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue> *(to be confirmed)*
 4. OpenStreetMap contributors. <https://www.openstreetmap.org/copyright>
+
+---
+
+## 18. Hackathon Judging Criteria Mapping
+
+> **Placeholder criteria.** The headings below are generic. They will be replaced with the **official judging criteria** once the team confirms them.
+
+| Criterion (generic) | Where we address it |
+|---|---|
+| Innovation | [§9 Innovation](#9-innovation-and-differentiation): closed loop, human-in-the-loop AI. |
+| Impact | [§2 Problem](#2-problem-statement), [§10 Impact](#10-expected-impact) with measurable pilot metrics. |
+| Feasibility | [§11 Feasibility](#11-feasibility-and-hackathon-scope), [§12 Roadmap](#12-roadmap). |
+| Technical execution | Deployed prototype (F1–F5), [architecture](architecture.md), service layer ready for a real API. |
+| Responsible AI and ethics | [§7 AI limits](#7-role-of-ai-and-its-limits), [§14 Ethics](#14-ethics-privacy-and-responsible-ai), [§13 Risks](#13-risks-and-mitigations). |
+| Presentation | [§19 Demo storyboard](#19-demo-storyboard-3-minutes), README, demo video. |
+
+---
+
+## 19. Demo Storyboard (3 minutes)
+
+Planned script for the YouTube demo. Every screen shows synthetic data and is labelled as such.
+
+| Time | Scene | What we show / say |
+|---|---|---|
+| 0:00–0:20 | Problem | Standing water is everywhere; citizens see it before authorities do. State that 2023 was a record year per DGHS (no figures until verified). |
+| 0:20–0:40 | Idea | The closed loop: report → verify → act → see. "AI assists; humans decide." |
+| 0:40–1:15 | Citizen (F1) | Submit a report on a phone-sized screen: photo, location, site type, note; receive a report ID. |
+| 1:15–1:45 | Map (F2) | The report appears on the map; filter by status; note approximate public locations. |
+| 1:45–2:15 | Reviewer (F4) | Open the queue, see the mock AI suggestion labelled *"Demo — not a real model output"*, mark Verified. |
+| 2:15–2:40 | Officer (F3, F5) | Dashboard charts; assign an action; mark it done so the report becomes Resolved. |
+| 2:40–3:00 | Honesty and next steps | What is prototype vs. planned (backend, real AI, Bangla, pilot); MIT open source; call to action. |
+
+---
+
+## 20. What We Built
+
+> **To be completed on Day 3.** This section will list only what is actually deployed, with the live URL, demo video link, screenshots and known limitations. Features move from 🎯 to ✅ here only once they are live.
+
+| Item | Status |
+|---|---|
+| Live prototype URL | *To be added* |
+| Demo video URL | *To be added* |
+| Features delivered (F1–F5) | *To be confirmed on Day 3* |
+| Known limitations | *To be listed on Day 3* |
+
+---
+
+## 21. Open Research Questions
+
+1. Is there an openly licensed image dataset suitable for Bangladeshi breeding-site environments, or must one be collected?
+2. What inter-annotator agreement (Cohen's κ) is achievable for the eight image classes, and what target should be set?
+3. What confidence threshold gives a useful trade-off between abstention rate and error rate?
+4. At what spatial granularity are DGHS dengue statistics publicly available (district, upazila, ward)?
+5. How should reporting bias be normalised in the Area Attention Indicator (per active user, per population, or both)?
+6. Which weather variables and time lags, if any, add useful context for prioritisation, according to domain experts?
+7. Which Bangladesh data-protection and ICT laws apply, and what do they require for images and location data?
+8. Are the proposed retention periods (30 days raw, resolved + 90 days blurred) appropriate for partners and law?
+9. Is OpenStreetMap coverage adequate in candidate pilot wards?
+10. Can SMS reporting (F13) capture enough location information to be useful?

@@ -1,11 +1,18 @@
 # DengueWatch BD — System Architecture
 
 **Team:** VECTORX
-**Document status:** Draft v0.1 (Hackathon Day 1)
+**Document status:** Draft v0.2 (Hackathon Day 1, revised after internal review)
 **Last updated:** 2 December 2026
 
-> **Scope note.** This document describes both the **hackathon prototype** (frontend only, sample data) and the **target architecture** (full system). Every component is marked:
-> ✅ **Prototype** — part of the hackathon build · 🛠️ **Planned** — designed, not built · 🔬 **Research** — needs validation before building.
+> **Scope note.** This document describes both the **hackathon prototype** (frontend only, synthetic sample data) and the **target architecture** (full system). Every component is marked:
+> 🎯 **Prototype target (Day 2)** — being built for the hackathon frontend; changes to ✅ only once deployed ·
+> ✅ **Prototype** — built and deployed ·
+> 🛠️ **Planned** — designed, not built ·
+> 🔬 **Research** — needs validation before being built.
+>
+> Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
+>
+> **Nothing in this document is built yet.** At the time of writing, the repository contains documentation only.
 
 ---
 
@@ -34,11 +41,12 @@
 | Goal | What it means in practice |
 |---|---|
 | **Human-in-the-loop** | AI outputs are stored as *suggestions*; only a human reviewer can change a report's verification status. |
+| **Observations ≠ cases** | Reports describe *possible breeding environments* seen by citizens. The system never presents them as confirmed dengue cases or as a measure of incidence. |
 | **Mobile-first and lightweight** | Citizen pages must work on low-end Android phones and slow connections. |
-| **Privacy by design** | Minimal personal data; exact locations and raw images visible only to authorised roles. |
+| **Privacy by design** | Minimal personal data; images blurred by default; public locations generalised; exact locations and raw images visible only to authorised roles. |
 | **Incremental delivery** | The frontend can be demonstrated with sample data now, and switched to a real API later without a rewrite. |
 | **Open and low-cost** | Open-source components and open map data; runnable on free or low-cost hosting. |
-| **Explainability** | Any score shown to users (AI confidence, area indicator) must be explainable in plain language. |
+| **Explainability** | Any score shown to users (AI confidence, area indicator) must be explainable in plain language and shown alongside the raw data behind it. |
 
 ---
 
@@ -49,28 +57,33 @@ flowchart LR
     Citizen([Citizen / Volunteer])
     Reviewer([Health Worker / Reviewer])
     Officer([City Officer / Coordinator])
+    Admin([Administrator])
 
     subgraph DW[DengueWatch BD]
         App[Web Application]
     end
 
     OSM[(OpenStreetMap tiles)]
-    Weather[(Public Weather API)]
+    Weather[(Public weather data)]
     DGHS[(DGHS public dengue reports)]
 
-    Citizen -- submits reports, views status --> App
+    Citizen -- submits reports --> App
+    Citizen -. "views status (planned, F14)" .-> App
     Reviewer -- verifies reports --> App
     Officer -- assigns & tracks actions --> App
+    Admin -. "manages users, audits (planned, F11)" .-> App
     App -- map tiles --> OSM
-    App -. planned .-> Weather
-    App -. planned .-> DGHS
+    App -. "research, F15" .-> Weather
+    App -. "research, F16" .-> DGHS
 ```
 
-Dashed lines are planned integrations. The prototype uses only OpenStreetMap tiles.
+Solid lines are prototype targets (Day 2); dashed lines are planned or research items. The prototype uses only OpenStreetMap tiles as an external service. In the prototype there are no real accounts: reviewer and officer views are reachable openly and labelled as a demo.
 
 ---
 
 ## 3. Hackathon Prototype Architecture
+
+🎯 *Prototype target (Day 2) — covers F1–F5.*
 
 The hackathon prototype is a **static single-page application (SPA)**. There is no server, database or authentication.
 
@@ -80,7 +93,7 @@ flowchart TB
         UI[React pages<br/>Home · Report · Map · Dashboard]
         State[In-memory state<br/>+ localStorage]
         Service[Data service layer<br/>src/services/]
-        Sample[(Sample data<br/>src/data/*.json)]
+        Sample[(Synthetic sample data<br/>src/data/*.json)]
     end
     Tiles[(OpenStreetMap tile server)]
 
@@ -92,12 +105,14 @@ flowchart TB
 
 | Aspect | Prototype behaviour |
 |---|---|
-| Data | Sample reports and area data in JSON files, created by the team and labelled **"Sample data"** in the UI. |
-| New reports | Added to in-browser state (optionally persisted in `localStorage`). Not sent anywhere. |
-| Photos | Previewed locally in the browser; not uploaded. |
+| Data | Synthetic sample reports and area data in JSON files, created by the team and labelled **"Sample data"** in the UI. No real reports, people or case data. |
+| New reports (F1) | Added to in-browser state and persisted in `localStorage`. Not sent anywhere. |
+| Photos | Previewed locally in the browser; not uploaded and not stored. |
+| Map (F2) | Leaflet + OpenStreetMap tiles; markers from sample data, labelled as observations, not cases. |
+| Dashboard (F3) | Summary charts computed from sample data with Recharts. |
 | AI suggestion | **Mock value** from sample data, labelled **"Demo — not a real model output"**. |
-| Verification / actions | Status changes held in browser state. |
-| Authentication | None. The admin dashboard is openly accessible in the demo and labelled as such. |
+| Verification / actions (F4, F5) | Status changes held in browser state, using the same status values as the target design ([§7](#7-report-lifecycle)). |
+| Authentication | None. The reviewer and officer views are openly accessible in the demo and labelled as such. |
 
 **Why a service layer?** All components read data through `src/services/` functions (e.g. `getReports()`, `updateReportStatus()`). In the prototype these return sample data; later, only these functions change to call the FastAPI backend. This keeps the UI code unchanged when the backend arrives.
 
@@ -110,7 +125,7 @@ flowchart TB
 ```mermaid
 flowchart TB
     subgraph Client
-        Web[React SPA<br/>Citizen · Reviewer · Officer views]
+        Web[React SPA / PWA<br/>Citizen · Reviewer · Officer · Admin views]
     end
 
     subgraph Backend[FastAPI application]
@@ -120,7 +135,7 @@ flowchart TB
 
     subgraph Storage
         DB[(PostgreSQL + PostGIS)]
-        Obj[(Object storage<br/>report images)]
+        Obj[(Object storage<br/>raw + blurred images)]
     end
 
     subgraph AI[AI service]
@@ -128,8 +143,8 @@ flowchart TB
         Model[PyTorch image classifier]
     end
 
-    Ext1[(Weather API)]
-    Ext2[(DGHS public reports)]
+    Ext1[(Weather data — research)]
+    Ext2[(DGHS public reports — research)]
 
     Web -- HTTPS / JSON --> API
     API --> DB
@@ -137,21 +152,22 @@ flowchart TB
     API -- enqueue job --> Worker
     Worker --> Pre --> Model
     Worker --> DB
-    Worker -- scheduled sync --> Ext1
-    Worker -- scheduled / manual import --> Ext2
+    Worker -. scheduled sync .-> Ext1
+    Worker -. manual import .-> Ext2
 ```
 
 ### 4.1 Components
 
 | Component | Responsibility | Status |
 |---|---|---|
-| **React SPA** | Citizen reporting, map, reviewer queue, officer dashboard. | ✅ Prototype (sample data) |
-| **REST API (FastAPI)** | Validation, authentication, role-based access, CRUD for reports, reviews and actions, geospatial queries. | 🛠️ Planned |
+| **React SPA** | Citizen reporting, map, reviewer queue, officer dashboard (F1–F5). | 🎯 Prototype target (sample data) |
+| **REST API (FastAPI)** | Validation, JWT authentication, role-based access, CRUD for reports, reviews and actions, geospatial queries (F6, F11). | 🛠️ Planned |
 | **Background worker** | Runs image analysis and data sync jobs outside the request cycle so uploads stay fast. | 🛠️ Planned |
-| **PostgreSQL + PostGIS** | Relational data and spatial queries (reports within an area, nearby duplicates). | 🛠️ Planned |
-| **Object storage** | Report images (S3-compatible). Database stores only references. | 🛠️ Planned |
-| **AI service** | Image preprocessing, privacy blurring, classification. | 🛠️ Planned |
-| **External data sync** | Weather data and DGHS statistics, stored per area per date. | 🛠️ Planned |
+| **PostgreSQL + PostGIS** | Relational data and spatial queries (reports within an area, nearby duplicates) (F6). | 🛠️ Planned |
+| **Object storage** | Raw and blurred report images (S3-compatible). Database stores only keys. | 🛠️ Planned |
+| **Image quality, duplicates and blurring** | Quality flags, duplicate flags, face and number-plate blurring (F8, F9). | 🛠️ Planned |
+| **AI classifier** | Suggests a site type, or abstains (F7). | 🛠️ Planned |
+| **External data sync** | Weather data and DGHS statistics, stored per area per period (F15, F16). | 🔬 Research |
 
 ---
 
@@ -159,27 +175,34 @@ flowchart TB
 
 | Layer | Technology | Why | Status |
 |---|---|---|---|
-| UI framework | **React** (with Vite) | Widely used, component-based, fast dev builds. | ✅ Prototype |
-| Styling | **Tailwind CSS** | Fast, consistent, responsive styling. | ✅ Prototype |
-| Routing | React Router | Separate pages for citizen and admin views. | ✅ Prototype |
-| Maps | **Leaflet** + **OpenStreetMap** | Open-source, lightweight, no API key needed. | ✅ Prototype |
-| Charts | **Recharts** | Simple declarative React charts. | ✅ Prototype |
-| Hosting (frontend) | **Vercel** or **Netlify** | Free tier, Git-based deploys. | ✅ Prototype |
+| UI framework | **React** (with Vite) | Widely used, component-based, fast dev builds. | 🎯 Prototype target |
+| Styling | **Tailwind CSS** | Fast, consistent, responsive styling. | 🎯 Prototype target |
+| Routing | React Router | Separate pages for citizen and admin views. | 🎯 Prototype target |
+| Maps | **Leaflet** + **OpenStreetMap** | Open-source, lightweight, no API key needed. | 🎯 Prototype target |
+| Charts | **Recharts** | Simple declarative React charts. | 🎯 Prototype target |
+| Prototype storage | Synthetic sample JSON + browser `localStorage` | No backend needed for the demo; nothing leaves the browser. | 🎯 Prototype target |
+| Hosting (frontend) | **Vercel** or **Netlify** | Free tier, Git-based deploys, SPA rewrite support. | 🎯 Prototype target |
+| Offline reporting | PWA with an offline report queue | Patchy connectivity on mobile networks. | 🛠️ Planned |
 | Backend | **Python + FastAPI** | Async, automatic OpenAPI docs, same language as AI code. | 🛠️ Planned |
 | Database | **PostgreSQL + PostGIS** | Mature open-source spatial database. | 🛠️ Planned |
+| Image storage | S3-compatible object storage | Keeps large files out of the database; supports retention rules. | 🛠️ Planned |
 | AI | **PyTorch + OpenCV** | Standard tools for transfer learning and image processing. | 🛠️ Planned |
-| Auth | JWT-based auth with role claims (library to be chosen) | Separate citizen / reviewer / officer / admin permissions. | 🛠️ Planned |
+| Auth | JWT with role claims (library to be chosen) | Separate citizen / reviewer / officer / admin permissions. | 🛠️ Planned |
+| Packaging | Docker | Reproducible backend and worker deploys. | 🛠️ Planned |
+| CI | GitHub Actions | Lint, test and build on every push. | 🛠️ Planned |
 
 ---
 
 ## 6. Data Model
 
-🛠️ *Planned schema. The prototype's sample JSON follows the same field names where practical so it can be migrated.*
+🛠️ *Planned schema. The prototype's sample JSON follows the same names where practical so it can be migrated (see the mapping table below).*
 
 ```mermaid
 erDiagram
     USER ||--o{ REPORT : submits
     USER ||--o{ REVIEW : performs
+    USER ||--o{ ACTION : "is assigned"
+    USER ||--o{ AUDIT_LOG : "acts in"
     REPORT ||--o{ REVIEW : "is reviewed in"
     REPORT ||--o| AI_ASSESSMENT : "has suggestion"
     REPORT ||--o{ ACTION : "leads to"
@@ -195,11 +218,15 @@ erDiagram
     }
     REPORT {
         uuid id PK
-        uuid reporter_id FK "nullable for anonymous"
-        geometry location "Point, SRID 4326"
+        uuid citizen_id FK "nullable for anonymous reports"
+        string status_token_hash "lets an anonymous citizen check, correct or delete"
+        geometry location "exact Point, SRID 4326 - restricted roles only"
+        geometry location_public "rounded to about 100 m or ward centroid"
         string site_type "container | tyre | construction | drain | rooftop | other"
         text description
-        string image_key
+        string image_raw_key "admin-only, deleted after 30 days"
+        string image_blurred_key "default image shown to reviewers"
+        timestamp captured_at "from EXIF or device, before EXIF is stripped"
         string status "submitted | under_review | verified | rejected | needs_follow_up | action_assigned | resolved"
         uuid area_id FK
         timestamp created_at
@@ -208,8 +235,9 @@ erDiagram
         uuid id PK
         uuid report_id FK
         string model_version
-        string predicted_label
+        string predicted_label "site_type values + not_a_breeding_site | unclear_image"
         float confidence
+        boolean abstained "true when confidence is below threshold"
         json quality_flags
         timestamp created_at
     }
@@ -217,17 +245,26 @@ erDiagram
         uuid id PK
         uuid report_id FK
         uuid reviewer_id FK
-        string decision
+        string decision "verified | rejected | needs_follow_up"
         text notes
         timestamp created_at
     }
     ACTION {
         uuid id PK
         uuid report_id FK
-        string assigned_team
+        uuid assigned_to FK "officer"
+        string action_type "clean_up | larvicide | follow_up | other"
         string status "assigned | in_progress | done"
         timestamp due_at
         timestamp completed_at
+    }
+    AUDIT_LOG {
+        uuid id PK
+        uuid actor_id FK
+        string event "status_change | raw_image_view | delete | correction"
+        uuid report_id FK
+        json details
+        timestamp created_at
     }
     AREA {
         uuid id PK
@@ -258,8 +295,24 @@ erDiagram
 
 - `AI_ASSESSMENT` is a separate table from `REVIEW`, so a machine suggestion can never be confused with a human decision.
 - `model_version` is stored with each assessment for traceability.
+- The AI's extra labels `not_a_breeding_site` and `unclear_image` exist only in `AI_ASSESSMENT`; a report's `site_type` is always one of the six citizen-facing categories.
 - `source` is stored on every external data row so its origin is always visible.
-- The granularity of `CASE_STAT` depends on what DGHS actually publishes (to be confirmed).
+- `CASE_STAT` may only be available at **district level** (or coarser), depending on what DGHS actually publishes — to be confirmed. It must not be joined to ward-level report counts as if they were the same granularity.
+- `ENV_OBSERVATION` and `CASE_STAT` belong to research features F15 and F16.
+
+**Prototype sample JSON → planned schema**
+
+| Sample JSON field (prototype) | Planned field | Notes |
+|---|---|---|
+| `id` | `REPORT.id` | String IDs in the prototype, UUIDs later. |
+| `lat`, `lng` | `REPORT.location` / `location_public` | Sample data uses synthetic coordinates only. |
+| `siteType` | `REPORT.site_type` | Same six values. |
+| `description` | `REPORT.description` | |
+| `status` | `REPORT.status` | Same seven values. |
+| `area` | `REPORT.area_id` → `AREA.name` | Name in the prototype, foreign key later. |
+| `createdAt` | `REPORT.created_at` | ISO 8601. |
+| `aiSuggestion` (mock) | `AI_ASSESSMENT.predicted_label`, `confidence`, `abstained` | Always labelled "Demo — not a real model output". |
+| `actions[]` | `ACTION` rows | `assignedTo`, `actionType`, `status`. |
 
 ---
 
@@ -269,113 +322,152 @@ erDiagram
 stateDiagram-v2
     [*] --> Submitted
     Submitted --> UnderReview: reviewer opens report
-    UnderReview --> Verified: confirmed breeding site
+    UnderReview --> Verified: potential breeding site confirmed by reviewer
     UnderReview --> Rejected: not a breeding site / spam / duplicate
     UnderReview --> NeedsFollowUp: field visit required
     NeedsFollowUp --> Verified
     NeedsFollowUp --> Rejected
-    Verified --> ActionAssigned: officer assigns team
-    ActionAssigned --> Resolved: team marks site cleared
+    Verified --> ActionAssigned: officer assigns action
+    ActionAssigned --> Resolved: action done → resolved
     Rejected --> [*]
     Resolved --> [*]
 ```
 
+- **Verified** means a reviewer agrees the photo shows a *potential* breeding site. It does not mean larvae or mosquitoes were confirmed, and it is never a dengue case.
 - Only **reviewers** may move a report out of `UnderReview`; the AI cannot.
-- Every transition is recorded (who, when, why) for auditability. *(Planned)*
-- The citizen sees a simplified version: *Received → Under review → Verified / Not confirmed → Action taken*. *(Planned)*
+- A report becomes `resolved` automatically when its action is marked `done` by an officer.
+- Every transition is recorded (who, when, why) in `AUDIT_LOG`. *(Planned)*
+
+**Citizen-facing labels** (F14, planned; the prototype shows them on sample data):
+
+| Internal status | Label shown to the citizen |
+|---|---|
+| `submitted` | Received |
+| `under_review`, `needs_follow_up` | Under review |
+| `verified`, `action_assigned` | Verified |
+| `rejected` | Not confirmed |
+| `resolved` | Action taken |
 
 ---
 
 ## 8. AI Pipeline (Planned)
 
-🛠️ *Planned. No model exists yet, and no accuracy claims are made. In the prototype, AI fields are mock values.*
+🛠️ *Planned (F7, F8, F9). No model exists yet, and no accuracy claims are made. In the prototype, AI fields are mock values.*
+
+**What the AI can and cannot do.** The classifier can only flag **potential water-holding environments** visible in a photo (for example, an open container or a tyre). It cannot see larvae, confirm mosquito breeding, or say anything about dengue cases. Its output is a suggestion to a human reviewer.
 
 ```mermaid
 flowchart LR
-    Img[Uploaded image] --> Q[Quality checks<br/>blur · brightness · size]
-    Q --> Dup[Duplicate detection<br/>perceptual hash + nearby reports]
-    Dup --> Blur[Privacy blurring<br/>faces · number plates]
-    Blur --> Cls[Classifier<br/>pretrained CNN, fine-tuned]
-    Cls --> Out[AI_ASSESSMENT<br/>label · confidence · flags]
-    Out --> Queue[Reviewer queue<br/>sorted by priority]
+    Img[Uploaded image] --> Q[Quality checks<br/>blur · brightness · size<br/>F8]
+    Q --> Dup[Duplicate detection<br/>perceptual hash + nearby reports<br/>F8]
+    Dup --> Blur[Privacy blurring<br/>faces · number plates<br/>F9]
+    Blur --> Cls[Classifier<br/>pretrained CNN, fine-tuned<br/>F7]
+    Cls --> Gate{Confidence<br/>≥ threshold?}
+    Gate -- yes --> Out[AI_ASSESSMENT<br/>label · confidence · flags]
+    Gate -- no --> Abs[AI_ASSESSMENT<br/>abstained = true]
+    Out --> Queue[Reviewer queue]
+    Abs --> Queue
 ```
 
-| Stage | Method | Notes |
-|---|---|---|
-| Quality checks | OpenCV (e.g. Laplacian variance for blur, mean brightness). | Flags poor photos; does not reject them. |
-| Duplicate detection | Perceptual image hash + PostGIS distance query. | Flags likely duplicates for the reviewer. |
-| Privacy blurring | Off-the-shelf face / plate detector + blur. | Model choice to be evaluated. |
-| Classification | Transfer learning on a pretrained lightweight CNN (e.g. MobileNet / ResNet family). | Labels aligned to `site_type`. |
-| Output | Label + confidence + quality flags. | Shown to reviewers as a **suggestion**. |
+| Stage | Feature | Method | Notes |
+|---|---|---|---|
+| Quality checks | F8 | OpenCV (e.g. Laplacian variance for blur, mean brightness). | Flags poor photos; does not reject them. |
+| Duplicate detection | F8 | Perceptual image hash + PostGIS distance query. | Flags likely duplicates for the reviewer. |
+| Privacy blurring | F9 | Off-the-shelf face / plate detector + blur. | Model choice to be evaluated; blurred copy is the default image for reviewers. |
+| Classification | F7 | Transfer learning on a pretrained lightweight CNN (e.g. MobileNet / ResNet family). | Classes: the six `site_type` values plus `not_a_breeding_site` and `unclear_image`. |
+| Abstention | F7 | Confidence threshold chosen on the validation set. | Below threshold the UI shows **"No suggestion — review manually"**. |
+| Output | F7 | Label + confidence + quality flags, or abstained. | Shown to reviewers as a **suggestion** only. |
 
 ### 8.1 Data and evaluation plan
 
-1. **Dataset:** collect consented citizen images and/or identify openly licensed datasets; document licence and provenance for every source.
-2. **Labelling:** labelled by at least two people with a written guideline; disagreements resolved and recorded.
+1. **Dataset:** collect consented citizen images and/or identify openly licensed datasets; document licence and provenance for every source. Include negative examples (`not_a_breeding_site`) and poor-quality images (`unclear_image`).
+2. **Labelling:** at least two people label each image using a written guideline. An inter-annotator agreement target (Cohen's κ) is **set before labelling starts**; disagreements are resolved and recorded.
 3. **Split:** train / validation / held-out test, split by location and time to avoid leakage between near-identical photos.
-4. **Metrics:** per-class precision and recall, confusion matrix, calibration of confidence scores.
-5. **Release rule:** a model is only used in the reviewer queue after its evaluation results are published in the repository, alongside a model card stating limitations.
+4. **Class imbalance:** some site types will be rare. Use a weighted loss or oversampling, and report **macro-F1** (not just accuracy) together with per-class precision and recall and a confusion matrix.
+5. **Calibration and abstention:** check calibration of confidence scores; choose the abstention threshold on the validation set and report how often the model abstains.
+6. **Baseline:** compare against a simple baseline (for example, majority class, or a reviewer working without AI suggestions) so any benefit is measurable.
+7. **Monitoring after release:** track how often reviewers override the AI, and watch for drift (new phone cameras, seasons, areas).
+8. **Release rule:** a model is only used in the reviewer queue after its evaluation results are published in the repository, alongside a **model card** stating data sources, metrics and known limitations.
 
 ---
 
 ## 9. Area Attention Indicator (Research)
 
-🔬 *Research. Not a forecast, not a validated risk model.*
+🔬 *Research (F10). Not a forecast, not a validated risk model.*
 
 The goal is a simple, **explainable** indicator that helps officers decide where to look first. A first version would be a transparent weighted sum of normalised factors, for example:
 
-| Factor | Example signal |
-|---|---|
-| Recent verified reports | Count of verified sites in the area in the last N days. |
-| Unresolved sites | Verified sites without completed action. |
-| Weather conditions | Recent rainfall and temperature. |
-| Historical cases | Reported cases in the same area and period of previous years. |
+| Factor | Example signal | Caveat |
+|---|---|---|
+| Recent verified reports | Verified sites in the area in the last N days. | Depends on how many people report — see reporting bias below. |
+| Unresolved sites | Verified sites without completed action. | |
+| Weather conditions | Recent rainfall and temperature (F15). | Research; data source and licence not yet confirmed. |
+| Historical cases | Reported cases in previous years (F16). | May only be available at district level; cannot be split to wards. |
 
+- **Reporting bias.** Areas with more active or connected residents will produce more reports. Counts must be normalised (for example, by population or by number of active reporters) and the method documented, or the indicator will simply reward participation.
+- **Raw counts are always shown** next to the indicator, so officers can see the underlying numbers.
 - Weights and thresholds **must be set and reviewed with public-health domain experts**; the team will not choose them alone.
 - The UI must always show *why* an area is highlighted (the contributing factors), not just a colour.
+- The indicator is a **prioritisation aid, not a forecast** of dengue cases.
 - More advanced statistical or machine-learning models would be considered only after this baseline is validated.
 
 ---
 
 ## 10. API Design (Planned)
 
-🛠️ *Planned REST endpoints (FastAPI). Indicative; may change.*
+🛠️ *Planned REST endpoints (FastAPI, F6). Indicative; may change.*
 
 | Method | Endpoint | Role | Purpose |
 |---|---|---|---|
-| `POST` | `/api/v1/reports` | citizen (or anonymous) | Submit a report (multipart: image + JSON). |
-| `GET` | `/api/v1/reports/{id}/status` | reporter | Check report status. |
+| `POST` | `/api/v1/reports` | citizen (or anonymous) | Submit a report (multipart: image + JSON). Returns a one-time **status token** for anonymous citizens. |
+| `GET` | `/api/v1/reports/{id}/status` | citizen (own report) or holder of the status token | Check report status (citizen-facing label). |
+| `PATCH` | `/api/v1/reports/{id}` | citizen (own report) or holder of the status token | Correct description, site type or location while the report is `submitted`. |
+| `DELETE` | `/api/v1/reports/{id}` | citizen (own report) or holder of the status token | Delete own report and its images. |
 | `GET` | `/api/v1/reports` | reviewer, officer | List/filter reports (status, area, date, bounding box). |
-| `GET` | `/api/v1/reports/{id}` | reviewer, officer | Report detail including AI assessment. |
+| `GET` | `/api/v1/reports/{id}` | reviewer, officer | Report detail including AI assessment and blurred image. |
+| `GET` | `/api/v1/reports/{id}/image/raw` | admin | Raw image, for a stated reason; **every access is written to `AUDIT_LOG`**. |
 | `POST` | `/api/v1/reports/{id}/reviews` | reviewer | Record verification decision. |
 | `POST` | `/api/v1/reports/{id}/actions` | officer | Assign preventive action. |
-| `PATCH` | `/api/v1/actions/{id}` | officer, field team | Update action status. |
-| `GET` | `/api/v1/areas` | public | Area boundaries + aggregated (non-identifying) counts. |
-| `GET` | `/api/v1/areas/{id}/context` | officer | Weather, historical cases, indicator breakdown. |
+| `PATCH` | `/api/v1/actions/{id}` | officer | Update action status; `done` resolves the report. |
+| `GET` | `/api/v1/areas` | public | Area boundaries + **aggregated** (non-identifying) counts only. |
+| `GET` | `/api/v1/areas/{id}/context` | officer | 🔬 Research: weather, historical cases, indicator breakdown (F10, F15, F16). |
 | `GET` | `/api/v1/stats/summary` | officer | Dashboard aggregates. |
 
-Public endpoints return **aggregated or approximate** data only.
+Public endpoints return **aggregated or generalised** data only (ward level, or locations rounded to about 100 m).
 
 ---
 
 ## 11. Security and Privacy
 
-| Area | Prototype | Target (planned) |
+| Area | Prototype (🎯) | Target (🛠️ planned) |
 |---|---|---|
-| Secrets | No secrets required. `.env` files are git-ignored; `.env.example` holds placeholders only. | Secrets in hosting provider's secret store. |
-| Authentication | None (demo admin view clearly labelled). | Token-based auth; role-based access control. |
+| Secrets | No secrets required. `.env` files are git-ignored; `.env.example` holds placeholders only. | Secrets in the hosting provider's secret store. |
+| Authentication | None (demo reviewer/officer views clearly labelled). | JWT with role claims; role-based access control (F11). |
 | Transport | HTTPS via Vercel/Netlify. | HTTPS everywhere. |
-| Location privacy | Sample data only. | Public views show area-level or rounded coordinates; exact points for authorised roles only. |
-| Image privacy | Images never leave the browser. | EXIF metadata stripped on upload; faces/plates blurred before display. |
+| Location privacy | Synthetic coordinates only. | Public views show ward-level aggregates or locations rounded to about 100 m; exact points for authorised roles only. |
+| Image handling order | Images never leave the browser. | On upload: read GPS and time from EXIF → store them → **strip EXIF** → store the image. |
+| Image privacy | n/a | Faces and number plates blurred; **blurred image is the default** for reviewers. Raw image is admin-only and every view is logged. |
+| Retention | n/a | Raw images deleted after **30 days**; blurred images kept until the report is resolved **+ 90 days**. Proposed values, subject to legal review. |
+| Citizen control | n/a | Citizens can correct or delete their own reports (account or status token). |
+| Consent | Demo notice that data stays in the browser. | Clear consent notice at submission: what is collected, who sees it, how long it is kept. |
 | Abuse prevention | n/a | Rate limiting, file type/size validation, duplicate detection. |
-| Auditability | n/a | Status-change history stored per report. |
-| Data retention | n/a | Retention policy to be defined; raw images deleted after a set period. |
+| Auditability | n/a | `AUDIT_LOG` for status changes, raw-image views, deletions and corrections. |
+| Legal | n/a | Review against Bangladesh data-protection law and guidance before any pilot. |
+
+### 11.1 Threat model (initial)
+
+| Threat | Example | Planned mitigation |
+|---|---|---|
+| Spam / fake reports | Bulk or joke submissions. | Rate limiting, duplicate detection, human review before anything is verified. |
+| Neighbour targeting | Reporting a neighbour's property to harass them. | Reviewer guideline, `rejected` status, no public exact locations, no public photos. |
+| Data leaks | Raw images or exact locations exposed. | Blurred-by-default images, admin-only raw access with logging, short retention. |
+| Scraping | Harvesting report locations from public endpoints. | Public endpoints return aggregated/rounded data only; rate limiting. |
 
 ---
 
 ## 12. Deployment
 
-### 12.1 Prototype ✅
+### 12.1 Prototype 🎯
 
 ```mermaid
 flowchart LR
@@ -386,14 +478,25 @@ flowchart LR
 
 - Build command: `npm run build` → static output in `dist/`.
 - SPA routing handled with a rewrite rule (all paths → `index.html`).
+- Status changes to ✅ only once the prototype is deployed and the live URL is added to the README.
 
 ### 12.2 Target 🛠️
 
-- Frontend: Vercel / Netlify (unchanged).
+- Frontend: Vercel / Netlify (unchanged), plus PWA offline queue.
 - Backend + worker: containerised (Docker) on a low-cost cloud host.
-- Database: managed PostgreSQL with PostGIS extension.
-- Images: S3-compatible object storage.
-- CI: GitHub Actions for linting, tests and builds.
+- Database: managed PostgreSQL with PostGIS extension, with automated daily **backups** and a tested restore.
+- Images: S3-compatible object storage with lifecycle rules for retention.
+- CI: GitHub Actions for linting, **unit tests** (services, API) and **end-to-end tests** (report → verify → act flow), and builds.
+- **Observability:** structured logs, error tracking and basic uptime checks.
+
+### 12.3 Cross-cutting quality targets
+
+| Concern | Plan | Status |
+|---|---|---|
+| Internationalisation | Bangla and English UI strings kept in translation files (F12). | 🛠️ Planned |
+| Accessibility | Keyboard navigation, sufficient colour contrast, labelled form fields; status never shown by colour alone. | 🎯 Prototype target (basics) |
+| Performance budget | Citizen pages usable on a low-end Android phone over a slow mobile connection; budget to be measured once the prototype exists. | 🛠️ Planned |
+| Image size | Client-side image compression before upload. | 🛠️ Planned |
 
 ---
 
@@ -412,9 +515,9 @@ DengueWatch-BD/
 │   │   ├── components/     # Reusable UI (Navbar, ReportCard, StatusBadge, MapView, ...)
 │   │   ├── pages/          # Home, ReportSite, MapPage, Dashboard, About
 │   │   ├── services/       # Data access layer (sample data now, API later)
-│   │   ├── data/           # Sample JSON data — clearly labelled as demo data
+│   │   ├── data/           # Synthetic sample JSON — clearly labelled as demo data
 │   │   ├── hooks/          # Shared React hooks
-│   │   ├── utils/          # Formatting, constants
+│   │   ├── utils/          # Formatting, constants (statuses, roles, site types)
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
@@ -426,7 +529,7 @@ DengueWatch-BD/
 └── README.md
 ```
 
-Placing the frontend in `frontend/` keeps room for `backend/` and `ai/` later without restructuring.
+Placing the frontend in `frontend/` keeps room for `backend/` and `ai/` later without restructuring. Status, role and site-type values live in one constants file so they match this document exactly.
 
 ---
 
@@ -436,19 +539,26 @@ Placing the frontend in `frontend/` keeps room for `backend/` and `ai/` later wi
 |---|---|---|---|
 | D1 | Frontend-only prototype for the hackathon. | Three-day timeline; focus on demonstrable user flows. | No real data persistence or multi-user behaviour in the demo. |
 | D2 | Service layer abstracts data access. | Swap sample data for API calls without changing UI components. | Small amount of extra code now. |
-| D3 | Leaflet + OpenStreetMap rather than a commercial map SDK. | Open-source, no API key or billing, works well in Bangladesh. | Fewer built-in features than commercial SDKs. |
+| D3 | Leaflet + OpenStreetMap rather than a commercial map SDK. | Open-source, no API key or billing. OSM provides free tiles with Bangladesh coverage; coverage quality in target areas to be checked during a pilot. | Fewer built-in features than commercial SDKs. |
 | D4 | AI suggestions stored separately from human reviews. | Keeps human authority explicit and auditable. | Slightly more complex schema. |
 | D5 | Rule-based, explainable area indicator before any ML risk model. | No validated training data; explainability matters for public-health decisions. | Less sophisticated, but honest and reviewable. |
 | D6 | PostgreSQL + PostGIS for the target database. | Native spatial queries (within area, nearest neighbour). | Requires PostGIS-capable hosting. |
 | D7 | FastAPI for the backend. | Same language as the AI stack; auto-generated API docs. | Two languages in the project (JS + Python). |
+| D8 | The classifier abstains below a confidence threshold. | A wrong confident suggestion can mislead reviewers more than no suggestion. | More reports are reviewed without AI help. |
+| D9 | Images are blurred by default; raw access is admin-only and logged. | Photos of homes and streets can identify people and property. | Extra processing step; reviewers occasionally need to request raw access. |
 
 ---
 
 ## 15. Open Questions
 
-1. What geographic granularity does DGHS publicly publish for dengue cases, and in what format?
-2. Which weather API offers suitable coverage, resolution and licence terms for Bangladesh?
-3. What licence applies to available administrative boundary datasets?
-4. Are there openly licensed image datasets of mosquito breeding sites suitable for transfer learning?
-5. Who would act as reviewers in a pilot, and what verification guidelines would they follow?
-6. What data retention period is appropriate for citizen images?
+Architecture-specific questions are below. The full list of open research questions is in [project-idea.md §21](project-idea.md#21-open-research-questions).
+
+1. What geographic granularity does DGHS publicly publish for dengue cases, and in what format and licence?
+2. Which weather data source offers suitable coverage, resolution and licence terms for Bangladesh?
+3. What licence applies to available administrative boundary (ward) datasets?
+4. Are there openly licensed image datasets of potential breeding sites suitable for transfer learning, including negative examples?
+5. Who would act as reviewers in a pilot, and what verification guideline would they follow?
+6. What Cohen's κ target and abstention threshold are realistic for this task?
+7. How should report counts be normalised to correct for reporting bias (population, active reporters, or both)?
+8. Are the proposed retention periods (30 days raw, resolved + 90 days blurred) compatible with Bangladesh law and partner requirements?
+9. How good is OpenStreetMap coverage in the specific wards considered for a pilot?
