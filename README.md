@@ -19,6 +19,7 @@ DengueWatch BD is a community reporting and response tool for dengue prevention 
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) |
+| AI tools and APIs used | [Disclosure](#ai-tools-and-apis-disclosure) |
 
 ![DengueWatch BD home page in English](docs/images/home-en.png)
 
@@ -38,10 +39,11 @@ DengueWatch BD is a community reporting and response tool for dengue prevention 
 10. [Known limitations](#known-limitations)
 11. [Roadmap](#roadmap)
 12. [Responsible AI and privacy](#responsible-ai-and-privacy)
-13. [Team](#team)
-14. [Contributing](#contributing)
-15. [License](#license)
-16. [Acknowledgements](#acknowledgements)
+13. [AI tools and APIs disclosure](#ai-tools-and-apis-disclosure)
+14. [Team](#team)
+15. [Contributing](#contributing)
+16. [License](#license)
+17. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -266,6 +268,25 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 - **Image privacy (planned).** Reviewers will see blurred images by default; raw images will be admin-only, logged, and deleted after a retention period.
 - **Observations are not cases.** Reports describe *possible breeding environments*. They are not dengue cases or a measure of incidence, and the map and dashboard say so.
 - **Sample data only.** The prototype contains synthetic records only — no real personal data and no real case data.
+
+## AI tools and APIs disclosure
+
+**AI tools used to build the project**
+
+| Tool | What it was used for |
+|---|---|
+| **Claude (Anthropic), via Claude Code** | An AI coding assistant, working under the direction of Team VECTORX. It drafted and edited the documentation (`README.md`, `docs/project-idea.md`, `docs/architecture.md`), wrote most of the frontend code, drafted the Bangla translations, generated the synthetic sample data script, ran the build and the in-browser tests, and captured the screenshots. |
+
+The Bangla text is an AI-assisted draft and has not yet been reviewed by a native speaker. Team VECTORX is responsible for the project's content and decisions.
+
+**AI and external services used by the running app**
+
+| Service | Used for | Notes |
+|---|---|---|
+| **None (no AI model or AI API)** | — | The app does not call any AI service. The "AI suggestion" boxes in the admin console show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
+| OpenStreetMap tile servers | Map background tiles | Public tiles, no API key, attribution shown on every map. |
+
+No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter, Noto Sans Bengali) are bundled with the app from npm packages, so no font request leaves the site.
 
 ## Team
 
