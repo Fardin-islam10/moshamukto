@@ -1,8 +1,8 @@
 # DengueWatch BD — System Architecture
 
 **Team:** VECTORX
-**Document status:** Draft v0.2 (Hackathon Day 1, revised after internal review)
-**Last updated:** 2 December 2026
+**Document status:** Draft v0.3 (bilingual English / Bangla decision added)
+**Last updated:** 3 December 2026
 
 > **Scope note.** This document describes both the **hackathon prototype** (frontend only, synthetic sample data) and the **target architecture** (full system). Every component is marked:
 > 🎯 **Prototype target (Day 2)** — being built for the hackathon frontend; changes to ✅ only once deployed ·
@@ -42,6 +42,7 @@
 |---|---|
 | **Human-in-the-loop** | AI outputs are stored as *suggestions*; only a human reviewer can change a report's verification status. |
 | **Observations ≠ cases** | Reports describe *possible breeding environments* seen by citizens. The system never presents them as confirmed dengue cases or as a measure of incidence. |
+| **Bilingual by default** | Every user-facing string exists in English and Bangla from the first prototype; no screen is English-only (F12). |
 | **Mobile-first and lightweight** | Citizen pages must work on low-end Android phones and slow connections. |
 | **Privacy by design** | Minimal personal data; images blurred by default; public locations generalised; exact locations and raw images visible only to authorised roles. |
 | **Incremental delivery** | The frontend can be demonstrated with sample data now, and switched to a real API later without a rewrite. |
@@ -83,7 +84,7 @@ Solid lines are prototype targets (Day 2); dashed lines are planned or research 
 
 ## 3. Hackathon Prototype Architecture
 
-🎯 *Prototype target (Day 2) — covers F1–F5.*
+🎯 *Prototype target (Day 2) — covers F1–F5 and F12.*
 
 The hackathon prototype is a **static single-page application (SPA)**. There is no server, database or authentication.
 
@@ -91,6 +92,7 @@ The hackathon prototype is a **static single-page application (SPA)**. There is 
 flowchart TB
     subgraph Browser
         UI[React pages<br/>Home · Report · Map · Dashboard]
+        Lang[LanguageContext<br/>en.json · bn.json]
         State[In-memory state<br/>+ localStorage]
         Service[Data service layer<br/>src/services/]
         Sample[(Synthetic sample data<br/>src/data/*.json)]
@@ -98,6 +100,7 @@ flowchart TB
     Tiles[(OpenStreetMap tile server)]
 
     UI <--> State
+    Lang --> UI
     UI --> Service
     Service --> Sample
     UI -- Leaflet --> Tiles
@@ -113,8 +116,71 @@ flowchart TB
 | AI suggestion | **Mock value** from sample data, labelled **"Demo — not a real model output"**. |
 | Verification / actions (F4, F5) | Status changes held in browser state, using the same status values as the target design ([§7](#7-report-lifecycle)). |
 | Authentication | None. The reviewer and officer views are openly accessible in the demo and labelled as such. |
+| Language (F12) | English / বাংলা switcher; all interface text from translation files; preference kept in `localStorage`. See [§3.1](#31-bilingual-interface-english-and-bangla). |
 
 **Why a service layer?** All components read data through `src/services/` functions (e.g. `getReports()`, `updateReportStatus()`). In the prototype these return sample data; later, only these functions change to call the FastAPI backend. This keeps the UI code unchanged when the backend arrives.
+
+### 3.1 Bilingual interface (English and Bangla)
+
+🎯 *Prototype target (Day 2), F12. Decision: DengueWatch BD provides a bilingual user experience in English and Bangla from its initial frontend prototype. The reasons are set out in [project-idea §5.1](project-idea.md#51-bilingual-by-design).*
+
+**Building blocks**
+
+| Part | Location | Responsibility |
+|---|---|---|
+| `LanguageContext` | `src/context/LanguageContext.jsx` | Holds the current language (`en` or `bn`), exposes `setLanguage()` and `t(key, params)`, saves the choice in `localStorage`, and sets `<html lang>`. |
+| `useTranslation` | `src/hooks/useTranslation.js` | Small hook that returns `{ t, language, setLanguage, formatNumber, formatDate }` from the context. |
+| Translation files | `src/translations/en.json`, `src/translations/bn.json` | All user-facing text, grouped by area. Both files must have exactly the same keys. |
+| `LanguageSwitcher` | `src/components/LanguageSwitcher.jsx` | The **English / বাংলা** toggle in the navigation bar, on every page. |
+
+**Behaviour**
+
+- **Default and persistence.** English is the initial default. The choice is stored in `localStorage` (key `dw.language`, value `en` or `bn`) and restored on the next visit; any other stored value is ignored.
+- **Immediate switching.** Every component reads text through `t()`, so changing the language re-renders the whole interface at once, with no reload.
+- **No hard-coded text.** Components contain translation keys, not sentences. This covers navigation, buttons, form labels, form validation, notifications, report statuses, site types, map controls and pop-ups, chart labels, tooltips and dashboard descriptions.
+- **Keys, not words, in data.** Stored values stay language-neutral (`status: "verified"`, `siteType: "tyre"`); labels are looked up as `t("status.verified")`. Synthetic area names in the sample data carry both forms (`{ "en": "...", "bn": "..." }`).
+- **Interpolation and fallback.** `t("report.submitted", { id })` replaces `{id}` in the string. If a key is missing in Bangla, the English text is shown and a warning is logged in development; a missing key in both shows the key itself, so the gap is visible in testing.
+- **Numbers and dates.** Counts, dates and chart axes use `Intl.NumberFormat` and `Intl.DateTimeFormat` with `en-GB` or `bn-BD`, so Bangla mode shows Bangla digits. Report IDs and coordinates stay in Latin digits because they are technical identifiers.
+- **Allowed exceptions to "no mixed language".** Proper technical terms (*OpenStreetMap*, *Leaflet*), report IDs, the OpenStreetMap attribution, place names drawn on the map tiles (which come from OpenStreetMap data and cannot be translated by the app) and text written by citizens, which is shown as entered and never machine-translated.
+
+**Typography and layout**
+
+- **Noto Sans Bengali** is self-hosted through the `@fontsource/noto-sans-bengali` package (SIL Open Font License), so no request goes to a third-party font server and the font works offline once cached. It is applied when `<html lang="bn">`.
+- Bangla text gets slightly more line height than English to keep vowel signs readable.
+- Layouts must not depend on English text length: no fixed-width buttons, labels may wrap, flex items use `min-w-0`, and the navigation collapses into a menu on small screens.
+- Tested at about 360 px width (small phone) and on desktop, with the longest Bangla labels; colour contrast meets WCAG AA (4.5:1 for body text) in both languages.
+
+**Map and charts**
+
+- Leaflet zoom-button titles, the status legend, filters and marker pop-ups use `t()`; the zoom control is re-created when the language changes.
+- Recharts axis ticks, legends and tooltips use `t()` for labels and the number formatter for values.
+
+**Quality checks**
+
+- A small key-parity script (planned for Day 2/3) compares `en.json` and `bn.json` and fails if a key exists in only one file.
+- A manual checklist per page: switch language, check for leftover English, check wrapping on mobile, reload and confirm the choice is remembered.
+- All Bangla strings are drafts until reviewed by a native Bangla speaker.
+
+**Draft glossary of core terms** (to be reviewed by a native Bangla speaker; final wording also tracked as an [open question](#15-open-questions)):
+
+| Key | English | বাংলা (draft) |
+|---|---|---|
+| `status.submitted` | Submitted | জমা দেওয়া হয়েছে |
+| `status.under_review` | Under review | পর্যালোচনাধীন |
+| `status.verified` | Verified | যাচাইকৃত |
+| `status.rejected` | Rejected | বাতিল |
+| `status.needs_follow_up` | Needs follow-up | আরও যাচাই প্রয়োজন |
+| `status.action_assigned` | Action assigned | ব্যবস্থা নির্ধারিত |
+| `status.resolved` | Resolved | সমাধান হয়েছে |
+| `siteType.container` | Water container | পানি জমে থাকা পাত্র |
+| `siteType.tyre` | Tyre | টায়ার |
+| `siteType.construction` | Construction site | নির্মাণস্থল |
+| `siteType.drain` | Drain | নালা |
+| `siteType.rooftop` | Rooftop | ছাদ |
+| `siteType.other` | Other | অন্যান্য |
+| `common.potentialSite` | Potential breeding site | সম্ভাব্য প্রজননস্থল |
+| `common.sampleData` | Sample data | নমুনা ডেটা |
+| `ai.demoLabel` | Demo — not a real model output | ডেমো — প্রকৃত মডেলের ফলাফল নয় |
 
 ---
 
@@ -160,7 +226,7 @@ flowchart TB
 
 | Component | Responsibility | Status |
 |---|---|---|
-| **React SPA** | Citizen reporting, map, reviewer queue, officer dashboard (F1–F5). | 🎯 Prototype target (sample data) |
+| **React SPA** | Citizen reporting, map, reviewer queue, officer dashboard (F1–F5), in English and Bangla (F12). | 🎯 Prototype target (sample data) |
 | **REST API (FastAPI)** | Validation, JWT authentication, role-based access, CRUD for reports, reviews and actions, geospatial queries (F6, F11). | 🛠️ Planned |
 | **Background worker** | Runs image analysis and data sync jobs outside the request cycle so uploads stay fast. | 🛠️ Planned |
 | **PostgreSQL + PostGIS** | Relational data and spatial queries (reports within an area, nearby duplicates) (F6). | 🛠️ Planned |
@@ -178,6 +244,9 @@ flowchart TB
 | UI framework | **React** (with Vite) | Widely used, component-based, fast dev builds. | 🎯 Prototype target |
 | Styling | **Tailwind CSS** | Fast, consistent, responsive styling. | 🎯 Prototype target |
 | Routing | React Router | Separate pages for citizen and admin views. | 🎯 Prototype target |
+| Language state | **React Context API** + JSON translation files | Built into React; no extra i18n library needed for two languages ([D10](#14-key-design-decisions)). | 🎯 Prototype target |
+| Bangla typeface | **Noto Sans Bengali** (self-hosted via `@fontsource`) | Open licence, good Bangla coverage, no third-party font requests. | 🎯 Prototype target |
+| Icons | **Lucide React** | Open-source, consistent icons; reduces the amount of text needed on small screens. | 🎯 Prototype target |
 | Maps | **Leaflet** + **OpenStreetMap** | Open-source, lightweight, no API key needed. | 🎯 Prototype target |
 | Charts | **Recharts** | Simple declarative React charts. | 🎯 Prototype target |
 | Prototype storage | Synthetic sample JSON + browser `localStorage` | No backend needed for the demo; nothing leaves the browser. | 🎯 Prototype target |
@@ -493,7 +562,7 @@ flowchart LR
 
 | Concern | Plan | Status |
 |---|---|---|
-| Internationalisation | Bangla and English UI strings kept in translation files (F12). | 🛠️ Planned |
+| Internationalisation | English and Bangla UI strings in translation files, switchable at any time (F12; see [§3.1](#31-bilingual-interface-english-and-bangla)). Server messages and notifications become bilingual in Phase 1. | 🎯 Prototype target |
 | Accessibility | Keyboard navigation, sufficient colour contrast, labelled form fields; status never shown by colour alone. | 🎯 Prototype target (basics) |
 | Performance budget | Citizen pages usable on a low-end Android phone over a slow mobile connection; budget to be measured once the prototype exists. | 🛠️ Planned |
 | Image size | Client-side image compression before upload. | 🛠️ Planned |
@@ -512,11 +581,13 @@ DengueWatch-BD/
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── components/     # Reusable UI (Navbar, ReportCard, StatusBadge, MapView, ...)
+│   │   ├── components/     # Reusable UI (Navbar, LanguageSwitcher, ReportCard, StatusBadge, MapView, ...)
+│   │   ├── context/        # LanguageContext.jsx — current language, t(), persistence
+│   │   ├── translations/   # en.json, bn.json — every user-facing string
 │   │   ├── pages/          # Home, ReportSite, MapPage, Dashboard, About
 │   │   ├── services/       # Data access layer (sample data now, API later)
 │   │   ├── data/           # Synthetic sample JSON — clearly labelled as demo data
-│   │   ├── hooks/          # Shared React hooks
+│   │   ├── hooks/          # useTranslation and other shared hooks
 │   │   ├── utils/          # Formatting, constants (statuses, roles, site types)
 │   │   ├── App.jsx
 │   │   └── main.jsx
@@ -546,6 +617,9 @@ Placing the frontend in `frontend/` keeps room for `backend/` and `ai/` later wi
 | D7 | FastAPI for the backend. | Same language as the AI stack; auto-generated API docs. | Two languages in the project (JS + Python). |
 | D8 | The classifier abstains below a confidence threshold. | A wrong confident suggestion can mislead reviewers more than no suggestion. | More reports are reviewed without AI help. |
 | D9 | Images are blurred by default; raw access is admin-only and logged. | Photos of homes and streets can identify people and property. | Extra processing step; reviewers occasionally need to request raw access. |
+| D10 | Bilingual from the first prototype, with a small custom `LanguageContext` instead of an i18n library. | Bangla is essential for citizen adoption; two languages with simple interpolation do not need a library, and the context is easy to explain and test. | No built-in plural rules or translation-management tooling; can move to a library (e.g. i18next) later if more languages are added. |
+| D11 | Self-host Noto Sans Bengali instead of loading it from a font CDN. | No third-party request revealing visitors' IP addresses; works offline once cached. | Slightly larger build output. |
+| D12 | Store language-neutral keys in data; translate only at display time. | One data set serves both languages and the future API stays language-independent. | Every label needs a translation key. |
 
 ---
 
@@ -562,3 +636,4 @@ Architecture-specific questions are below. The full list of open research questi
 7. How should report counts be normalised to correct for reporting bias (population, active reporters, or both)?
 8. Are the proposed retention periods (30 days raw, resolved + 90 days blurred) compatible with Bangladesh law and partner requirements?
 9. How good is OpenStreetMap coverage in the specific wards considered for a pilot?
+10. Which Bangla wording for statuses and site types is clearest to citizens and health workers? (The glossary in [§3.1](#31-bilingual-interface-english-and-bangla) is a draft.)

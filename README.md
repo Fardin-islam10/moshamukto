@@ -2,7 +2,7 @@
 
 > **Turning Community Intelligence into Dengue Prevention.**
 
-An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citizens report possible mosquito breeding sites, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard.
+An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citizens report possible mosquito breeding sites, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard. The interface is **bilingual — English and বাংলা (Bangla) — from the first prototype.**
 
 **Team:** VECTORX
 
@@ -30,16 +30,17 @@ An AI-assisted dengue prevention and early-warning platform for Bangladesh. Citi
 
 1. [The problem](#the-problem)
 2. [Our solution](#our-solution)
-3. [Features: implemented vs. planned](#features-implemented-vs-planned)
-4. [How it works](#how-it-works)
-5. [Tech stack](#tech-stack)
-6. [Repository structure](#repository-structure)
-7. [Getting started](#getting-started)
-8. [Roadmap](#roadmap)
-9. [Responsible AI and privacy](#responsible-ai-and-privacy)
-10. [Contributing](#contributing)
-11. [License](#license)
-12. [Acknowledgements](#acknowledgements)
+3. [Bilingual by design (English and Bangla)](#bilingual-by-design-english-and-bangla)
+4. [Features: implemented vs. planned](#features-implemented-vs-planned)
+5. [How it works](#how-it-works)
+6. [Tech stack](#tech-stack)
+7. [Repository structure](#repository-structure)
+8. [Getting started](#getting-started)
+9. [Roadmap](#roadmap)
+10. [Responsible AI and privacy](#responsible-ai-and-privacy)
+11. [Contributing](#contributing)
+12. [License](#license)
+13. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -62,6 +63,26 @@ DengueWatch BD closes the loop between **community observation** and **official 
 3. **Verify.** A trained reviewer checks the report. **AI only suggests; humans decide.**
 4. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up).
 5. **See.** A map and dashboard show where verified sites cluster, so limited field effort goes where it is needed.
+
+## Bilingual by design (English and Bangla)
+
+**Decision:** DengueWatch BD provides a bilingual user experience in English and Bangla from its initial frontend prototype. This is a core requirement (F12), not a later add-on.
+
+**Why it matters in Bangladesh**
+
+- **Accessibility.** Bangla is the national language and the language most residents read most comfortably. A citizen-reporting tool that only works in English would exclude many of the people best placed to spot breeding sites.
+- **Adoption and trust.** People are more likely to use, and to trust, a public-health tool that speaks their language. Clear Bangla instructions also reduce incorrect or incomplete reports.
+- **Professional users.** Reviewers and officers often work with English technical and administrative terms, so they can switch to English at any time.
+
+**How it works in the prototype (Day 2 target)**
+
+- An **English / বাংলা** switcher is available on every page. English is the initial default; the choice is remembered in `localStorage` and applies to the whole interface immediately.
+- All interface text (navigation, buttons, form labels and validation, notifications, report statuses, map controls, chart labels and dashboard descriptions) comes from translation files (`en.json`, `bn.json`), not from components.
+- Bangla text uses the **Noto Sans Bengali** typeface.
+- Citizen-written notes are shown exactly as entered and are not machine-translated.
+- Bangla translations are drafts until reviewed by a native Bangla speaker before submission.
+
+Design details: [architecture §3.1](docs/architecture.md#31-bilingual-interface-english-and-bangla).
 
 ## Features: implemented vs. planned
 
@@ -86,7 +107,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research |
 | F11 | Authentication and role-based access | 🛠️ Planned |
-| F12 | Bangla-language interface | 🛠️ Planned |
+| F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Prototype target |
 | F13 | SMS / low-bandwidth reporting channel | 🔬 Research |
 | F14 | Report status feedback for citizens | 🛠️ Planned |
 | F15 | Environmental (weather) data layer | 🔬 Research |
@@ -118,7 +139,8 @@ Summary only; the full table with rationale is in [architecture §5](docs/archit
 
 | Layer | Prototype (Day 2 target) | Target (planned) |
 |---|---|---|
-| Frontend | React (Vite), Tailwind CSS, React Router | Same, plus PWA with offline report queue |
+| Frontend | React (Vite), Tailwind CSS, React Router, Lucide React icons | Same, plus PWA with offline report queue |
+| Language | English + Bangla via React Context API and JSON translation files; Noto Sans Bengali | Same, plus bilingual server messages and notifications |
 | Maps | Leaflet + OpenStreetMap tiles | Same, plus PostGIS spatial queries |
 | Charts | Recharts | Same |
 | Data | Synthetic sample JSON + `localStorage` | FastAPI + PostgreSQL/PostGIS |
@@ -129,7 +151,7 @@ Summary only; the full table with rationale is in [architecture §5](docs/archit
 
 ## Repository structure
 
-Today only `docs/`, this README, `LICENSE` and `.gitignore` exist. The `frontend/` layout below is the Day 2 plan (same as [architecture §13](docs/architecture.md#13-frontend-folder-structure)).
+The `frontend/` prototype was added on Day 2 and follows this layout (same as [architecture §13](docs/architecture.md#13-frontend-folder-structure)). `backend/` does not exist yet.
 
 ```
 DengueWatch-BD/
@@ -139,11 +161,13 @@ DengueWatch-BD/
 ├── frontend/                 # Day 2: React + Vite prototype
 │   ├── public/
 │   ├── src/
-│   │   ├── components/       # Navbar, ReportCard, StatusBadge, MapView, ...
+│   │   ├── components/       # Navbar, LanguageSwitcher, ReportCard, StatusBadge, MapView, ...
+│   │   ├── context/          # LanguageContext.jsx (current language + t())
+│   │   ├── translations/     # en.json, bn.json — all user-facing text
 │   │   ├── pages/            # Home, ReportSite, MapPage, Dashboard, About
 │   │   ├── services/         # Data access layer (sample data now, API later)
 │   │   ├── data/             # Synthetic sample JSON — not real reports
-│   │   ├── hooks/
+│   │   ├── hooks/            # useTranslation, ...
 │   │   ├── utils/
 │   │   ├── App.jsx
 │   │   └── main.jsx
@@ -158,16 +182,17 @@ DengueWatch-BD/
 
 ## Getting started
 
-> The frontend prototype is built on **Day 2**. These commands describe the intended workflow and will be confirmed once the code lands.
+> These commands were tested locally on Day 2. The prototype is not deployed yet; the live URL will be added above.
 
-**Prerequisites:** Node.js 18+ and npm.
+**Prerequisites:** Node.js 20.19+ (or 22.12+) and npm, as required by Vite.
 
 ```bash
 git clone <repository-url>
 cd DengueWatch-BD/frontend
 npm install
 npm run dev        # start local dev server
-npm run build      # production build to dist/
+npm run build      # checks translations, then builds to dist/
+npm run i18n:check # checks that en.json and bn.json have the same keys
 ```
 
 No API keys or secrets are needed for the prototype. If any are added later, they will go in a git-ignored `.env` file, with placeholders only in a committed `.env.example`.
@@ -176,11 +201,11 @@ No API keys or secrets are needed for the prototype. If any are added later, the
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5), demo | 🚧 In progress |
-| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, citizen status (F14), Bangla UI (F12) | 🛠️ Planned |
+| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12): bilingual citizen reporting, bilingual dashboard and map controls; demo | 🚧 In progress |
+| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, citizen status (F14), all kept bilingual (including server validation messages) | 🛠️ Planned |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
-| 4 | Scale and research items: Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13) | 🔬 Research |
+| 4 | Scale and research items: Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation improvements (e.g. screen-reader testing, user-tested Bangla wording) | 🔬 Research |
 
 The full roadmap, risks and sustainability plan are in [docs/project-idea.md](docs/project-idea.md#12-roadmap).
 

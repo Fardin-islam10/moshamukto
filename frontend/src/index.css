@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
+  --font-bangla: "Noto Sans Bengali", system-ui, sans-serif;
+}
+
+/* Bangla mode: Noto Sans Bengali first, and a little more line height so
+   vowel signs above and below the line stay readable (architecture §3.1). */
+html[lang="bn"] body {
+  font-family: var(--font-bangla);
+  line-height: 1.7;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* Leaflet sets its own font; use the page font so Bangla renders correctly. */
+.leaflet-container {
+  font: inherit;
+  z-index: 0;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}

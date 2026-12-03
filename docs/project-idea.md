@@ -2,8 +2,8 @@
 
 **Team:** VECTORX
 **Tagline:** *Turning Community Intelligence into Dengue Prevention.*
-**Document status:** Draft v0.2 (Hackathon Day 1, revised after internal review)
-**Last updated:** 2 December 2026
+**Document status:** Draft v0.3 (bilingual English / Bangla decision added)
+**Last updated:** 3 December 2026
 **Language:** UK English
 
 > **Reading this document.** Status markers are used throughout and match the [README](../README.md#features-implemented-vs-planned):
@@ -49,7 +49,7 @@ Dengue is a recurring public-health threat in Bangladesh. The *Aedes* mosquitoes
 
 The platform's principle is simple: **AI assists; humans decide.** Any AI output is a suggestion that a trained person checks before any action is taken.
 
-For this hackathon we are building a **frontend prototype** (🎯 Day 2 target) that demonstrates the citizen reporting flow, an interactive map, an admin dashboard, a verification workflow and action tracking, all running on clearly labelled synthetic sample data. The backend, AI model and data integrations are designed in this document and in [`architecture.md`](architecture.md), and are planned for after the hackathon.
+For this hackathon we are building a **frontend prototype** (🎯 Day 2 target) that demonstrates the citizen reporting flow, an interactive map, an admin dashboard, a verification workflow and action tracking, all running on clearly labelled synthetic sample data, with a **complete English and Bangla interface** (F12). The backend, AI model and data integrations are designed in this document and in [`architecture.md`](architecture.md), and are planned for after the hackathon.
 
 ---
 
@@ -137,11 +137,32 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
 | F11 | Authentication and role-based access | JWT with role claims. | 🛠️ Planned |
-| F12 | Bangla-language interface | Full Bangla UI. | 🛠️ Planned |
+| F12 | Bilingual interface (English and Bangla) | English / বাংলা switcher; every user-facing label, message, status, map control and chart label available in both languages. See [§5.1](#51-bilingual-by-design). | 🎯 Prototype target |
 | F13 | SMS / low-bandwidth reporting channel | For users without smartphones or reliable data. | 🔬 Research |
 | F14 | Report status feedback for citizens | Citizen checks status with a report ID and status token. | 🛠️ Planned |
 | F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
 | F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
+
+### 5.1 Bilingual by design
+
+**Decision.** DengueWatch BD provides a bilingual user experience supporting English and Bangla from its initial frontend prototype. Bilingual support is a core product requirement, not an optional future feature.
+
+**Why it matters for accessibility and adoption in Bangladesh**
+
+- **Reaching the people who see the sites.** Bangla is the national language of Bangladesh and the language most residents read most comfortably. Many of the citizens best placed to spot standing water, including older residents and people with less formal schooling, may find an English-only form hard or impossible to use.
+- **Better reports.** Instructions, site types and validation messages that people fully understand lead to more complete and more accurate reports, which saves reviewer time.
+- **Trust.** A public-health tool in the user's own language is more likely to be trusted and used again.
+- **Working professionals.** Reviewers, officers and technical staff often use English terms at work, so they can choose English at any time.
+
+**What this means in the prototype (🎯 Day 2 target)**
+
+- An **English / বাংলা** switcher on every page; English is the initial default; the choice is remembered in the browser (`localStorage`) and the whole interface changes immediately.
+- No hard-coded user-facing text in components: navigation, buttons, form labels, form validation, notifications, report statuses, map controls, chart labels and dashboard descriptions all come from translation files.
+- **Noto Sans Bengali** for Bangla text, tested on desktop and mobile, including long Bangla labels.
+- No mixed-language screens, except proper technical terms (for example *OpenStreetMap*), report IDs, and text written by citizens, which is shown as entered and never machine-translated.
+- Bangla wording is treated as a draft until a native Bangla speaker has reviewed it.
+
+Implementation details are in [architecture §3.1](architecture.md#31-bilingual-interface-english-and-bangla).
 
 ---
 
@@ -149,7 +170,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 
 ### 6.1 Citizen
 
-1. Opens DengueWatch BD on a phone browser.
+1. Opens DengueWatch BD on a phone browser and, if needed, switches the language to **বাংলা** (the choice is remembered).
 2. Taps **Report a Site** and takes or uploads a photo.
 3. Location is captured from the device (with permission) or chosen on the map.
 4. Selects a site type (*water container*, *tyre*, *construction site*, *drain*, *rooftop* or *other*) and optionally adds a note.
@@ -265,12 +286,13 @@ A pilot would also track AI-specific measures (override rate, abstention rate, m
 | Day | Focus | Deliverables |
 |---|---|---|
 | **Day 1** | Documentation and setup | Project idea document, architecture, README, GitHub repository under the MIT License. |
-| **Day 2** | Frontend prototype | F1–F5 on sample data; deployment to Vercel or Netlify. |
+| **Day 2** | Frontend prototype | F1–F5 on sample data with a complete English / Bangla interface (F12); deployment to Vercel or Netlify. See [§11.5](#115-day-2-build-order). |
 | **Day 3** | Testing and presentation | Testing, 3-minute demo video on YouTube, [What We Built](#20-what-we-built), submission checks. |
 
 ### 11.2 In scope for the hackathon
 
-- React (Vite) + Tailwind CSS + React Router frontend prototype.
+- React (Vite) + Tailwind CSS + React Router frontend prototype, with Lucide React icons.
+- Bilingual English / Bangla interface (F12) using the React Context API, JSON translation files and Noto Sans Bengali.
 - Leaflet + OpenStreetMap map.
 - Recharts dashboard charts.
 - Synthetic sample JSON, with changes kept in `localStorage` (clearly labelled).
@@ -289,6 +311,21 @@ A pilot would also track AI-specific measures (override rate, abstention rate, m
 
 The full system uses mature, widely used open-source technologies (React, FastAPI, PostgreSQL/PostGIS, PyTorch, OpenCV, Leaflet). The main challenges are not technical but **data, validation and institutional adoption**, which the roadmap and risk sections address.
 
+### 11.5 Day 2 build order
+
+Work is done in priority order, so that if time runs out the most important parts already work. The language system is set up **first** because every later screen depends on it: writing each screen bilingual once is cheaper than adding translations at the end.
+
+| Order | Work | Done when |
+|---|---|---|
+| 0 | Scaffold (Vite, Tailwind, React Router), `LanguageContext`, `en.json` / `bn.json`, language switcher, Noto Sans Bengali, synthetic sample data and service layer. | Switching language changes the app shell immediately and survives a page reload. |
+| 1 | **Citizen reporting workflow (F1).** | A report can be submitted in either language, with translated validation, and appears in the data. |
+| 2 | **Interactive map (F2).** | Reports show on the map with status filters, translated controls and translated pop-ups. |
+| 3 | **Admin dashboard (F3, F4, F5).** | Summary cards and charts with translated labels; a reviewer can verify a report and an officer can assign and complete an action. |
+| 4 | **Complete bilingual pass (F12).** | No untranslated text remains; long Bangla labels checked on mobile and desktop. |
+| 5 | **Deployment.** | Live URL on Vercel or Netlify, linked from the README. |
+
+Visual polish and animations come last and are dropped if time is short. Nothing in the prototype claims a working backend or AI model.
+
 ---
 
 ## 12. Roadmap
@@ -297,11 +334,11 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 
 | Phase | Timeline (indicative) | Scope | Status |
 |---|---|---|---|
-| **0 — Hackathon prototype** | Now (3 days) | Docs, frontend prototype on sample data (F1–F5), demo video. | 🚧 In progress |
-| **1 — Working MVP** | Following ~2–3 months | Backend and database (F6), authentication and roles (F11), real submissions and image storage, citizen status (F14), Bangla UI (F12). | 🛠️ Planned |
+| **0 — Hackathon prototype** | Now (3 days) | Docs; frontend prototype on sample data (F1–F5) with a complete **English and Bangla interface** (F12): bilingual citizen reporting, bilingual dashboard and map controls; demo video. | 🚧 In progress |
+| **1 — Working MVP** | Following ~2–3 months | Backend and database (F6), authentication and roles (F11), real submissions and image storage, citizen status (F14). Everything new stays bilingual, including server validation messages and notifications. | 🛠️ Planned |
 | **2 — AI assist** | Following ~3–6 months | Ethical image collection and labelling; quality and duplicate checks (F8), privacy blur (F9), image classification (F7) with a published model card. | 🛠️ Planned |
 | **3 — Supervised pilot** | Subject to partnerships | Small pilot in one ward with local health stakeholders, only if a partner is secured; measure the [pilot metrics](#10-expected-impact). | 🛠️ Planned |
-| **4 — Scale and research** | Subject to pilot results | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), aggregated open data export. | 🔬 Research |
+| **4 — Scale and research** | Subject to pilot results | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), aggregated open data export, further accessibility and localisation improvements (screen-reader testing, Bangla wording tested with citizens). | 🔬 Research |
 
 ---
 
@@ -317,7 +354,8 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 | Misuse and neighbour targeting | No public "shaming" of households; no exact locations or images in public views; reviewers can reject reports that target individuals; abuse reporting and rate limits. |
 | Children or bystanders in photos | Guidance to photograph the site, not people; automatic face blurring (F9); raw images admin-only and deleted after a retention period. |
 | Low adoption by authorities | Design with stakeholder input; start with a small pilot; keep the tool simple. |
-| Digital divide | Mobile-first, lightweight UI; planned Bangla UI (F12); SMS reporting researched (F13). |
+| Digital divide | Mobile-first, lightweight UI; English and Bangla interface from the first prototype (F12); SMS reporting researched (F13). |
+| Poor or inconsistent Bangla translation | One shared glossary of key terms; a check that `en.json` and `bn.json` contain the same keys; review by a native Bangla speaker before submission; citizen text never machine-translated. |
 | Over-reliance on an unvalidated indicator | F10 kept rule-based and explainable, labelled experimental until validated with domain experts. |
 
 ---
@@ -380,7 +418,7 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 | Innovation | [§9 Innovation](#9-innovation-and-differentiation): closed loop, human-in-the-loop AI. |
 | Impact | [§2 Problem](#2-problem-statement), [§10 Impact](#10-expected-impact) with measurable pilot metrics. |
 | Feasibility | [§11 Feasibility](#11-feasibility-and-hackathon-scope), [§12 Roadmap](#12-roadmap). |
-| Technical execution | Deployed prototype (F1–F5), [architecture](architecture.md), service layer ready for a real API. |
+| Technical execution | Deployed bilingual prototype (F1–F5, F12), [architecture](architecture.md), service layer ready for a real API. |
 | Responsible AI and ethics | [§7 AI limits](#7-role-of-ai-and-its-limits), [§14 Ethics](#14-ethics-privacy-and-responsible-ai), [§13 Risks](#13-risks-and-mitigations). |
 | Presentation | [§19 Demo storyboard](#19-demo-storyboard-3-minutes), README, demo video. |
 
@@ -394,11 +432,11 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 |---|---|---|
 | 0:00–0:20 | Problem | Standing water is everywhere; citizens see it before authorities do. State that 2023 was a record year per DGHS (no figures until verified). |
 | 0:20–0:40 | Idea | The closed loop: report → verify → act → see. "AI assists; humans decide." |
-| 0:40–1:15 | Citizen (F1) | Submit a report on a phone-sized screen: photo, location, site type, note; receive a report ID. |
+| 0:40–1:15 | Citizen (F1, F12) | Switch to **বাংলা**, then submit a report in Bangla on a phone-sized screen: photo, location, site type, note; receive a report ID. |
 | 1:15–1:45 | Map (F2) | The report appears on the map; filter by status; note approximate public locations. |
 | 1:45–2:15 | Reviewer (F4) | Open the queue, see the mock AI suggestion labelled *"Demo — not a real model output"*, mark Verified. |
-| 2:15–2:40 | Officer (F3, F5) | Dashboard charts; assign an action; mark it done so the report becomes Resolved. |
-| 2:40–3:00 | Honesty and next steps | What is prototype vs. planned (backend, real AI, Bangla, pilot); MIT open source; call to action. |
+| 2:15–2:40 | Officer (F3, F5) | Dashboard charts (briefly shown in both languages); assign an action; mark it done so the report becomes Resolved. |
+| 2:40–3:00 | Honesty and next steps | What is prototype vs. planned (backend, real AI, pilot); MIT open source; call to action. |
 
 ---
 
@@ -410,7 +448,7 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 |---|---|
 | Live prototype URL | *To be added* |
 | Demo video URL | *To be added* |
-| Features delivered (F1–F5) | *To be confirmed on Day 3* |
+| Features delivered (F1–F5, F12) | *To be confirmed on Day 3* |
 | Known limitations | *To be listed on Day 3* |
 
 ---
@@ -427,3 +465,4 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 8. Are the proposed retention periods (30 days raw, resolved + 90 days blurred) appropriate for partners and law?
 9. Is OpenStreetMap coverage adequate in candidate pilot wards?
 10. Can SMS reporting (F13) capture enough location information to be useful?
+11. Which Bangla terms for site types and report statuses do citizens and health workers understand most easily? (To be tested with users; the current wording is a draft.)

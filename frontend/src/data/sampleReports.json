@@ -1,0 +1,544 @@
+{
+  "_notice": "SYNTHETIC SAMPLE DATA created by Team VECTORX for the hackathon prototype. Not real reports, people, locations of real breeding sites or dengue cases. Coordinates are random points near area centres.",
+  "areas": [
+    {
+      "id": "mirpur",
+      "name": {
+        "en": "Mirpur",
+        "bn": "মিরপুর"
+      },
+      "centre": [
+        23.8069,
+        90.3687
+      ]
+    },
+    {
+      "id": "dhanmondi",
+      "name": {
+        "en": "Dhanmondi",
+        "bn": "ধানমন্ডি"
+      },
+      "centre": [
+        23.7461,
+        90.3742
+      ]
+    },
+    {
+      "id": "mohammadpur",
+      "name": {
+        "en": "Mohammadpur",
+        "bn": "মোহাম্মদপুর"
+      },
+      "centre": [
+        23.7662,
+        90.3589
+      ]
+    },
+    {
+      "id": "uttara",
+      "name": {
+        "en": "Uttara",
+        "bn": "উত্তরা"
+      },
+      "centre": [
+        23.8759,
+        90.3795
+      ]
+    },
+    {
+      "id": "gulshan",
+      "name": {
+        "en": "Gulshan",
+        "bn": "গুলশান"
+      },
+      "centre": [
+        23.7925,
+        90.4078
+      ]
+    },
+    {
+      "id": "lalbagh",
+      "name": {
+        "en": "Lalbagh",
+        "bn": "লালবাগ"
+      },
+      "centre": [
+        23.7189,
+        90.3881
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "id": "DW-1001",
+      "lat": 23.81161,
+      "lng": 90.36397,
+      "siteType": "container",
+      "description": "বাড়ির পাশে খোলা ড্রামে পানি জমে আছে।",
+      "status": "submitted",
+      "area": "mirpur",
+      "createdAt": "2026-11-25T11:15:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "container",
+        "confidence": 0.94,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1002",
+      "lat": 23.74124,
+      "lng": 90.36634,
+      "siteType": "drain",
+      "description": "Drain beside the school is not flowing.",
+      "status": "submitted",
+      "area": "dhanmondi",
+      "createdAt": "2026-11-25T13:13:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "drain",
+        "confidence": 0.76,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1003",
+      "lat": 23.75997,
+      "lng": 90.35537,
+      "siteType": "tyre",
+      "description": "Old tyres stacked on an empty plot, water inside.",
+      "status": "submitted",
+      "area": "mohammadpur",
+      "createdAt": "2026-11-21T14:07:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "tyre",
+        "confidence": 0.79,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1004",
+      "lat": 23.86747,
+      "lng": 90.38028,
+      "siteType": "other",
+      "description": "Broken fridge dumped in a lane, holding water.",
+      "status": "submitted",
+      "area": "uttara",
+      "createdAt": "2026-11-28T10:38:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "other",
+        "confidence": 0.76,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1005",
+      "lat": 23.78717,
+      "lng": 90.39805,
+      "siteType": "construction",
+      "description": "Water in the foundation pit of a construction site.",
+      "status": "submitted",
+      "area": "gulshan",
+      "createdAt": "2026-11-24T10:12:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "construction",
+        "confidence": 0.92,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1006",
+      "lat": 23.72428,
+      "lng": 90.39057,
+      "siteType": "rooftop",
+      "description": "Water pooled on the roof next door.",
+      "status": "under_review",
+      "area": "lalbagh",
+      "createdAt": "2026-11-26T02:47:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "rooftop",
+        "confidence": 0.69,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1007",
+      "lat": 23.80418,
+      "lng": 90.35976,
+      "siteType": "construction",
+      "description": "নির্মাণাধীন ভবনের বেসমেন্টে পানি জমেছে।",
+      "status": "under_review",
+      "area": "mirpur",
+      "createdAt": "2026-11-27T02:21:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "construction",
+        "confidence": 0.76,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1008",
+      "lat": 23.73739,
+      "lng": 90.38393,
+      "siteType": "tyre",
+      "description": "Tyres left beside the garage after the rain.",
+      "status": "under_review",
+      "area": "dhanmondi",
+      "createdAt": "2026-11-20T19:46:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": null,
+        "confidence": 0.5,
+        "abstained": true
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1009",
+      "lat": 23.75993,
+      "lng": 90.35977,
+      "siteType": "construction",
+      "description": "নির্মাণাধীন ভবনের বেসমেন্টে পানি জমেছে।",
+      "status": "under_review",
+      "area": "mohammadpur",
+      "createdAt": "2026-11-27T22:43:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "construction",
+        "confidence": 0.84,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1010",
+      "lat": 23.88084,
+      "lng": 90.37306,
+      "siteType": "construction",
+      "description": "নির্মাণাধীন ভবনের বেসমেন্টে পানি জমেছে।",
+      "status": "needs_follow_up",
+      "area": "uttara",
+      "createdAt": "2026-11-24T06:29:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "construction",
+        "confidence": 0.63,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1011",
+      "lat": 23.79525,
+      "lng": 90.40541,
+      "siteType": "container",
+      "description": "Several plastic buckets collecting rainwater behind the market.",
+      "status": "needs_follow_up",
+      "area": "gulshan",
+      "createdAt": "2026-11-20T00:00:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "container",
+        "confidence": 0.78,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1012",
+      "lat": 23.71587,
+      "lng": 90.39347,
+      "siteType": "container",
+      "description": "Several plastic buckets collecting rainwater behind the market.",
+      "status": "verified",
+      "area": "lalbagh",
+      "createdAt": "2026-12-01T21:29:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "container",
+        "confidence": 0.92,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1013",
+      "lat": 23.81533,
+      "lng": 90.36805,
+      "siteType": "construction",
+      "description": "নির্মাণাধীন ভবনের বেসমেন্টে পানি জমেছে।",
+      "status": "verified",
+      "area": "mirpur",
+      "createdAt": "2026-11-24T07:07:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "construction",
+        "confidence": 0.88,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1014",
+      "lat": 23.74725,
+      "lng": 90.38074,
+      "siteType": "other",
+      "description": "",
+      "status": "verified",
+      "area": "dhanmondi",
+      "createdAt": "2026-11-28T12:31:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "other",
+        "confidence": 0.72,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1015",
+      "lat": 23.76754,
+      "lng": 90.36195,
+      "siteType": "tyre",
+      "description": "Old tyres stacked on an empty plot, water inside.",
+      "status": "verified",
+      "area": "mohammadpur",
+      "createdAt": "2026-11-24T09:02:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "tyre",
+        "confidence": 0.76,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1016",
+      "lat": 23.87367,
+      "lng": 90.37844,
+      "siteType": "container",
+      "description": "Coconut shells and cups with water near a tea stall.",
+      "status": "action_assigned",
+      "area": "uttara",
+      "createdAt": "2026-11-27T22:32:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": null,
+        "confidence": 0.39,
+        "abstained": true
+      },
+      "actions": [
+        {
+          "id": "A-1016",
+          "actionType": "clean_up",
+          "assignedTo": "officer-1",
+          "status": "in_progress",
+          "createdAt": "2026-11-29T22:32:00.000Z",
+          "completedAt": null
+        }
+      ]
+    },
+    {
+      "id": "DW-1017",
+      "lat": 23.78737,
+      "lng": 90.40511,
+      "siteType": "tyre",
+      "description": "Tyres left beside the garage after the rain.",
+      "status": "action_assigned",
+      "area": "gulshan",
+      "createdAt": "2026-11-23T21:05:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "tyre",
+        "confidence": 0.61,
+        "abstained": false
+      },
+      "actions": [
+        {
+          "id": "A-1017",
+          "actionType": "larvicide",
+          "assignedTo": "officer-2",
+          "status": "assigned",
+          "createdAt": "2026-11-25T21:05:00.000Z",
+          "completedAt": null
+        }
+      ]
+    },
+    {
+      "id": "DW-1018",
+      "lat": 23.71955,
+      "lng": 90.38062,
+      "siteType": "construction",
+      "description": "Water in the foundation pit of a construction site.",
+      "status": "action_assigned",
+      "area": "lalbagh",
+      "createdAt": "2026-11-29T15:03:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": null,
+        "confidence": 0.46,
+        "abstained": true
+      },
+      "actions": [
+        {
+          "id": "A-1018",
+          "actionType": "follow_up",
+          "assignedTo": "officer-3",
+          "status": "in_progress",
+          "createdAt": "2026-12-01T15:03:00.000Z",
+          "completedAt": null
+        }
+      ]
+    },
+    {
+      "id": "DW-1019",
+      "lat": 23.80885,
+      "lng": 90.36543,
+      "siteType": "construction",
+      "description": "Water in the foundation pit of a construction site.",
+      "status": "rejected",
+      "area": "mirpur",
+      "createdAt": "2026-11-19T04:37:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "unclear_image",
+        "confidence": 0.66,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1020",
+      "lat": 23.74179,
+      "lng": 90.38398,
+      "siteType": "drain",
+      "description": "Blocked drain with standing water for about a week.",
+      "status": "rejected",
+      "area": "dhanmondi",
+      "createdAt": "2026-11-20T23:37:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "not_a_breeding_site",
+        "confidence": 0.7,
+        "abstained": false
+      },
+      "actions": []
+    },
+    {
+      "id": "DW-1021",
+      "lat": 23.76336,
+      "lng": 90.35335,
+      "siteType": "rooftop",
+      "description": "Water pooled on the roof next door.",
+      "status": "resolved",
+      "area": "mohammadpur",
+      "createdAt": "2026-11-19T21:43:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "rooftop",
+        "confidence": 0.93,
+        "abstained": false
+      },
+      "actions": [
+        {
+          "id": "A-1021",
+          "actionType": "follow_up",
+          "assignedTo": "officer-3",
+          "status": "done",
+          "createdAt": "2026-11-21T21:43:00.000Z",
+          "completedAt": "2026-11-22T21:43:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "DW-1022",
+      "lat": 23.87625,
+      "lng": 90.37929,
+      "siteType": "rooftop",
+      "description": "Water pooled on the roof next door.",
+      "status": "resolved",
+      "area": "uttara",
+      "createdAt": "2026-11-26T09:00:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "rooftop",
+        "confidence": 0.74,
+        "abstained": false
+      },
+      "actions": [
+        {
+          "id": "A-1022",
+          "actionType": "clean_up",
+          "assignedTo": "officer-1",
+          "status": "done",
+          "createdAt": "2026-11-28T09:00:00.000Z",
+          "completedAt": "2026-11-29T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "DW-1023",
+      "lat": 23.78894,
+      "lng": 90.40485,
+      "siteType": "construction",
+      "description": "Water in the foundation pit of a construction site.",
+      "status": "resolved",
+      "area": "gulshan",
+      "createdAt": "2026-11-24T03:14:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "construction",
+        "confidence": 0.74,
+        "abstained": false
+      },
+      "actions": [
+        {
+          "id": "A-1023",
+          "actionType": "larvicide",
+          "assignedTo": "officer-2",
+          "status": "done",
+          "createdAt": "2026-11-26T03:14:00.000Z",
+          "completedAt": "2026-11-27T03:14:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "DW-1024",
+      "lat": 23.71963,
+      "lng": 90.38194,
+      "siteType": "container",
+      "description": "Coconut shells and cups with water near a tea stall.",
+      "status": "resolved",
+      "area": "lalbagh",
+      "createdAt": "2026-11-23T01:00:00.000Z",
+      "hasPhoto": true,
+      "aiSuggestion": {
+        "label": "container",
+        "confidence": 0.94,
+        "abstained": false
+      },
+      "actions": [
+        {
+          "id": "A-1024",
+          "actionType": "follow_up",
+          "assignedTo": "officer-3",
+          "status": "done",
+          "createdAt": "2026-11-25T01:00:00.000Z",
+          "completedAt": "2026-11-26T01:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}
