@@ -17,7 +17,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 | Link | |
 |---|---|
 | Live prototype | **[frontend-fardin-2d35.vercel.app](https://frontend-fardin-2d35.vercel.app/)**, or open [`?tour=1`](https://frontend-fardin-2d35.vercel.app/?tour=1) for the 60-second guided demo |
-| Demo video (YouTube, ~3 min) | _To be added_ |
+| Video pitch (YouTube, 2:24) | [youtu.be/qtDiv4YVvZw](https://youtu.be/qtDiv4YVvZw) |
 | Pitch deck (PDF, 7 slides) | [Google Drive](https://drive.google.com/file/d/1QSb0dDKMmXgIc3208op075uVckndebMa/view?usp=sharing) |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
@@ -258,7 +258,7 @@ A `backend/` folder will be added when the planned FastAPI service is built; it 
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | 🚧 In progress (prototype deployed; demo video pending) |
+| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | ✅ Round 1 deliverables ready: prototype deployed, deck and video published |
 | 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | 🛠️ Planned |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
@@ -282,6 +282,7 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 | Tool | What it was used for |
 |---|---|
 | **Claude (Anthropic), via Claude Code** | An AI coding assistant, working under the direction of Team VECTORX. It drafted and edited the documentation (`README.md`, `docs/project-idea.md`, `docs/architecture.md`), wrote most of the frontend code, drafted the Bangla translations, generated the synthetic sample data script, ran the build and the in-browser tests, and captured the screenshots. |
+| **ElevenLabs** | AI-generated narration voice for the video pitch. The script was written by the team with Claude; the screen recording is a real capture of the prototype, not AI-generated video. |
 
 The Bangla text is an AI-assisted draft and has not yet been reviewed by a native speaker. Team VECTORX is responsible for the project's content and decisions.
 
