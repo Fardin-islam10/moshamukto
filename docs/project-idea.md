@@ -126,20 +126,20 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 
 | # | Feature | Description | Status |
 |---|---|---|---|
-| F1 | Citizen report form | Photo, location (map pin or device GPS), site type, note. Stored in the browser only in the prototype. | 🎯 Prototype target |
-| F2 | Interactive map of reports | Leaflet + OpenStreetMap, markers with status filters. | 🎯 Prototype target |
-| F3 | Admin dashboard | Summary cards, Recharts charts, report table. | 🎯 Prototype target |
-| F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | 🎯 Prototype target |
-| F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | 🎯 Prototype target |
+| F1 | Citizen report form | Photo, location (map pin or device GPS), site type, note. Stored in the browser only in the prototype. | ✅ Prototype (deployed) |
+| F2 | Interactive map of reports | Leaflet + OpenStreetMap, markers with status filters. | ✅ Prototype (deployed) |
+| F3 | Admin dashboard | Summary cards, Recharts charts, report table. | ✅ Prototype (deployed) |
+| F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | ✅ Prototype (deployed) |
+| F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | ✅ Prototype (deployed) |
 | F6 | Backend API and persistent database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
 | F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. Mock output only in the prototype, labelled *"Demo — not a real model output"*. | 🛠️ Planned |
 | F8 | Image quality and duplicate detection | Blur/darkness checks; near-duplicate detection. | 🛠️ Planned |
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
 | F11 | Authentication and role-based access | JWT with role claims. | 🛠️ Planned |
-| F12 | Bilingual interface (English and Bangla) | English / বাংলা switcher; every user-facing label, message, status, map control and chart label available in both languages. See [§5.1](#51-bilingual-by-design). | 🎯 Prototype target |
+| F12 | Bilingual interface (English and Bangla) | English / বাংলা switcher; every user-facing label, message, status, map control and chart label available in both languages. See [§5.1](#51-bilingual-by-design). | ✅ Prototype (deployed) |
 | F13 | SMS / low-bandwidth reporting channel | For users without smartphones or reliable data. | 🔬 Research |
-| F14 | Report status feedback for citizens | Citizen checks status with a report ID. The prototype has a *Track your report* page that uses the ID alone; the planned system adds a private status token. | 🎯 Prototype target (token: 🛠️ Planned) |
+| F14 | Report status feedback for citizens | Citizen checks status with a report ID. The prototype has a *Track your report* page that uses the ID alone; the planned system adds a private status token. | ✅ Prototype (deployed; token: 🛠️ Planned) |
 | F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
 | F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
 
@@ -446,9 +446,9 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 
 | Item | Status |
 |---|---|
-| Live prototype URL | *To be added once the deployment is confirmed* |
+| Live prototype URL | [frontend-fardin-2d35.vercel.app](https://frontend-fardin-2d35.vercel.app/) (public; checked 5 December 2026) |
 | Demo video URL | *To be added* |
-| Features delivered (F1–F5, F12) | Built and tested locally on the production build (3 December 2026); not yet publicly deployed, so still 🎯. See the [README feature table](../README.md#features-implemented-vs-planned). |
+| Features delivered (F1–F5, F12) | Built, tested and publicly deployed on Vercel (5 December 2026), so ✅. See the [README feature table](../README.md#features-implemented-vs-planned). |
 | Added during testing | Dashboard table of raw report counts per area (explicitly not a risk score; F10 remains 🔬 research). |
 | Known limitations | Listed in the [README](../README.md#known-limitations): browser-only storage, photos not stored, mock AI values, no sign-in, no risk scoring, Bangla wording not yet reviewed by a native speaker. |
 

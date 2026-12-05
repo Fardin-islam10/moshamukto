@@ -99,20 +99,20 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 
 | # | Feature | Status | What exists today |
 |---|---|---|---|
-| F1 | Citizen report form | 🎯 Built, not yet deployed | Four-step form: photo with preview and upload feedback (photo stays on the device), category, optional description, location from the device or by tapping the map; translated validation; confirmation with report ID. No contact details are collected. |
-| F2 | Intelligence map | 🎯 Built, not yet deployed | Leaflet + OpenStreetMap; markers coloured by status; area, category and status filters with legend; zoom to the selected area; a details panel for the selected report; locations rounded to about 100 m. |
-| F3 | Admin dashboard | 🎯 Built, not yet deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
-| F4 | Report verification workflow | 🎯 Built, not yet deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
-| F5 | Action assignment and tracking | 🎯 Built, not yet deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
+| F1 | Citizen report form | ✅ Deployed | Four-step form: photo with preview and upload feedback (photo stays on the device), category, optional description, location from the device or by tapping the map; translated validation; confirmation with report ID. No contact details are collected. |
+| F2 | Intelligence map | ✅ Deployed | Leaflet + OpenStreetMap; markers coloured by status; area, category and status filters with legend; zoom to the selected area; a details panel for the selected report; locations rounded to about 100 m. |
+| F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
+| F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
+| F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
 | F6 | Backend API and persistent database | 🛠️ Planned | — (browser `localStorage` only) |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
 | F11 | Authentication and role-based access | 🛠️ Planned | — (reviewer and officer tools are open and labelled as a demo) |
-| F12 | Bilingual interface: English and বাংলা (Bangla) | 🎯 Built, not yet deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates; light and dark themes. |
+| F12 | Bilingual interface: English and বাংলা (Bangla) | ✅ Deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates; light and dark themes. |
 | F13 | SMS / low-bandwidth reporting channel | 🔬 Research | — |
-| F14 | Report status feedback for citizens | 🎯 Built, not yet deployed | *Track your report* page: enter a report ID to see Received → Under review → Verified → Action taken (or Not confirmed). Prototype only: the ID is enough; the planned system uses a private status code. |
+| F14 | Report status feedback for citizens | ✅ Deployed | *Track your report* page: enter a report ID to see Received → Under review → Verified → Action taken (or Not confirmed). Prototype only: the ID is enough; the planned system uses a private status code. |
 | F15 | Environmental (weather) data layer | 🔬 Research | — |
 | F16 | Historical dengue case data layer | 🔬 Research | — |
 
@@ -257,7 +257,7 @@ A `backend/` folder will be added when the planned FastAPI service is built; it 
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | 🚧 In progress (built; deployment and demo video pending) |
+| 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | 🚧 In progress (prototype deployed; demo video pending) |
 | 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | 🛠️ Planned |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
