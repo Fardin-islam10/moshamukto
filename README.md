@@ -16,7 +16,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 | Link | |
 |---|---|
-| Live prototype | _Not deployed yet — URL to be added after deployment (see [Deployment](#deployment))_ |
+| Live prototype | **[frontend-fardin-2d35.vercel.app](https://frontend-fardin-2d35.vercel.app/)**, or open [`?tour=1`](https://frontend-fardin-2d35.vercel.app/?tour=1) for the 60-second guided demo |
 | Demo video (YouTube, ~3 min) | _To be added_ |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
