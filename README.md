@@ -4,7 +4,7 @@
 
 MoshaMukto is a community reporting and response tool for dengue prevention in Bangladesh. Citizens report possible mosquito breeding sites with a photo and location, trained reviewers verify them, and officers plan and track preventive action on a shared map and dashboard. The whole interface works in **English and বাংলা (Bangla)**.
 
-**Team:** VECTORX · **Country:** Bangladesh · **Licence:** MIT
+**Team:** CODEVANCE · **Country:** Bangladesh · **Licence:** MIT
 
 *MoshaMukto* (মশামুক্ত) means "mosquito-free". The project was called *DengueWatch BD* until 3 December 2026 and was renamed to avoid confusion with Dhaka North City Corporation's "Dengue Watch" dashboard.
 
@@ -12,7 +12,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype.**
-> This repository contains a **frontend prototype that runs entirely in the browser on synthetic sample data**. There is **no backend, no database, no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
+> The live app is a **frontend prototype that runs entirely in the browser on synthetic sample data**. A [backend](backend/README.md) is being built, but it currently has only a database schema, health checks and an areas list, and **the live app does not use it yet**. There is **no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
 | Link | |
 |---|---|
@@ -105,7 +105,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
-| F6 | Backend API and persistent database | 🛠️ Planned | — (browser `localStorage` only) |
+| F6 | Backend API and persistent database | 🛠️ Planned | Started in [`backend/`](backend/README.md): schema and API skeleton only. Not deployed; the app still uses browser `localStorage`. |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
@@ -239,11 +239,11 @@ moshamukto/
 └── README.md
 ```
 
-A `backend/` folder will be added when the planned FastAPI service is built; it does not exist yet.
+The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md) for its structure and how to run it.
 
 ## Known limitations
 
-- **No backend.** Reports and status changes are stored only in the current browser (`localStorage`). Other people cannot see your reports, and clearing browser data removes them.
+- **No backend connected.** Reports and status changes are stored only in the current browser (`localStorage`). Other people cannot see your reports, and clearing browser data removes them.
 - **Photos are not stored.** The photo is previewed and then discarded; the dashboard only records that one was attached. No blurring is applied because no image leaves the device.
 - **No AI model.** AI suggestions on sample reports are fixed mock values; new reports never get one.
 - **No sign-in or roles.** Reviewer and officer tools are open to anyone and labelled as a demo.
@@ -281,10 +281,10 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 
 | Tool | What it was used for |
 |---|---|
-| **Claude (Anthropic), via Claude Code** | An AI coding assistant, working under the direction of Team VECTORX. It drafted and edited the documentation (`README.md`, `docs/project-idea.md`, `docs/architecture.md`), wrote most of the frontend code, drafted the Bangla translations, generated the synthetic sample data script, ran the build and the in-browser tests, and captured the screenshots. |
+| **Claude (Anthropic), via Claude Code** | An AI coding assistant, working under the direction of Team CODEVANCE. It drafted and edited the documentation (`README.md`, `docs/project-idea.md`, `docs/architecture.md`), wrote most of the frontend code, wrote the backend code and its tests, drafted the Bangla translations, generated the synthetic sample data script, ran the build and the in-browser tests, and captured the screenshots. |
 | **ElevenLabs** | AI-generated narration voice for the video pitch. The script was written by the team with Claude; the screen recording is a real capture of the prototype, not AI-generated video. |
 
-The Bangla text is an AI-assisted draft and has not yet been reviewed by a native speaker. Team VECTORX is responsible for the project's content and decisions.
+The Bangla text is an AI-assisted draft and has not yet been reviewed by a native speaker. Team CODEVANCE is responsible for the project's content and decisions.
 
 **AI and external services used by the running app**
 
@@ -320,7 +320,7 @@ Exact versions are pinned in `frontend/package-lock.json`.
 
 ## Team
 
-**Team VECTORX**
+**Team CODEVANCE**
 
 | Name | Role |
 |---|---|

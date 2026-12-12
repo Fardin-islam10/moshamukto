@@ -76,7 +76,7 @@ const reports = plan.map((status, i) => {
 })
 
 const out = {
-  _notice: 'SYNTHETIC SAMPLE DATA created by Team VECTORX for the hackathon prototype. Not real reports, people, locations of real breeding sites or dengue cases. Coordinates are random points near area centres.',
+  _notice: 'SYNTHETIC SAMPLE DATA created by Team CODEVANCE for the hackathon prototype. Not real reports, people, locations of real breeding sites or dengue cases. Coordinates are random points near area centres.',
   areas: areas.map(({ id, name, lat, lng }) => ({ id, name, centre: [lat, lng] })),
   reports,
 }

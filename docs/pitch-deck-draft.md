@@ -1,6 +1,6 @@
 # MoshaMukto — Pitch Deck Draft (Round 1, Aethermind 2026)
 
-**Team:** VECTORX · **Category:** 2.2 Medical and Healthcare · **Status:** Draft for the team to edit (3 December 2026)
+**Team:** CODEVANCE · **Category:** 2.2 Medical and Healthcare · **Status:** Draft for the team to edit (3 December 2026)
 
 > **How to use this draft.** This is the content for the 7-slide Lean Canvas / pitch deck PDF due on **5 December 2026**, written against the official Round 1 rubric. Before submitting:
 >
@@ -189,7 +189,7 @@ State clearly that these are **intended outcomes to be measured in a pilot**, no
 
 | Time | Section | Content |
 |---|---|---|
-| 0:00–0:30 | Introduction | Team VECTORX, MoshaMukto, the problem (slide 1 in one sentence) |
+| 0:00–0:30 | Introduction | Team CODEVANCE, MoshaMukto, the problem (slide 1 in one sentence) |
 | 0:30–2:25 | How it works and the tech | Live walk-through of the prototype: **report in Bangla** → map → Action Center (verify → assign → resolved) → dashboard. Then the architecture diagram and the AI plan (slide 6). Say once that it runs on **synthetic sample data**. |
 | 2:25–2:45 | UN SDG target | Targets 3.3 and 3.d, with the measurable indicators |
 | 2:45–3:00 | Future plan | Pilot → city corporation → pourashavas; the revenue model in one sentence |

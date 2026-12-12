@@ -1,8 +1,8 @@
 # MoshaMukto — System Architecture
 
-**Team:** VECTORX
-**Document status:** Draft v0.3 (bilingual English / Bangla decision added)
-**Last updated:** 3 December 2026
+**Team:** CODEVANCE
+**Document status:** Draft v0.4 (backend build decisions added)
+**Last updated:** 12 December 2026
 
 > **Scope note.** This document describes both the **hackathon prototype** (frontend only, synthetic sample data) and the **target architecture** (full system). Every component is marked:
 > 🎯 **Prototype target (Day 2)** — being built for the hackathon frontend; changes to ✅ only once deployed ·
@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Nothing in this document is built yet.** At the time of writing, the repository contains documentation only.
+> **Build status, 12 December 2026.** The frontend prototype is deployed. The backend has been started (schema, health checks, areas list) and is not deployed. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -234,6 +234,21 @@ flowchart TB
 | **Image quality, duplicates and blurring** | Quality flags, duplicate flags, face and number-plate blurring (F8, F9). | 🛠️ Planned |
 | **AI classifier** | Suggests a site type, or abstains (F7). | 🛠️ Planned |
 | **External data sync** | Weather data and DGHS statistics, stored per area per period (F15, F16). | 🔬 Research |
+
+### 4.2 Build-phase decisions
+
+Made on 12 December 2026 for a ten-day build with free hosting. Where they differ from the target design in this document, these apply to the build.
+
+| Target design | What we are building | Why |
+|---|---|---|
+| PostGIS geometry columns | Plain `lat` / `lng` columns in PostgreSQL | Finding nearby reports at this scale needs only a distance formula. PostGIS can be added later for ward boundaries. |
+| Separate worker and AI service | One FastAPI service that runs AI steps in the background | One thing to deploy and debug. |
+| `REVIEW` and `AUDIT_LOG` tables | One `status_history` table | Records who changed a status, when and why, and gives real response times. |
+| Citizen accounts | Anonymous reports with a private tracking code | Less personal data and fewer steps for residents. |
+| S3-compatible storage and own JWT sign-in | Supabase Storage and Supabase Auth (staff only) | Ready-made and free at this scale. |
+| PyTorch on the server | Train with PyTorch, run a small exported model | Free servers have about 512 MB of memory. |
+
+The schema that actually runs is [`backend/migrations/0001_initial.sql`](../backend/migrations/0001_initial.sql).
 
 ---
 
@@ -594,7 +609,7 @@ moshamukto/
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
-├── backend/                # Planned — not created during the hackathon
+├── backend/                # FastAPI service (see backend/README.md)
 ├── .gitignore
 ├── LICENSE
 └── README.md

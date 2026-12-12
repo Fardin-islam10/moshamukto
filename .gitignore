@@ -25,8 +25,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Python (planned backend)
+# Python (backend)
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/

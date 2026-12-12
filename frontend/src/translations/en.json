@@ -27,7 +27,7 @@
     "prototype": "Hackathon prototype with synthetic sample data. There is no live server and no trained AI model, and nothing you enter leaves this browser."
   },
   "footer": {
-    "team": "Built by Team VECTORX.",
+    "team": "Built by Team CODEVANCE.",
     "mapData": "Map data",
     "osm": "© OpenStreetMap contributors",
     "about": "Community reporting for dengue prevention in Bangladesh: citizens report, reviewers verify, officers act.",
@@ -35,7 +35,7 @@
     "explore": "Explore",
     "teamTitle": "Team",
     "hackathon": "Hackathon project · Bangladesh · Open source",
-    "copyright": "© {year} Team VECTORX · MIT License"
+    "copyright": "© {year} Team CODEVANCE · MIT License"
   },
   "common": {
     "close": "Close",
@@ -425,7 +425,7 @@
   },
   "about": {
     "title": "About this prototype",
-    "intro": "MoshaMukto is a hackathon project by Team VECTORX. This page lists what this prototype does and what is still planned.",
+    "intro": "MoshaMukto is a hackathon project by Team CODEVANCE. This page lists what this prototype does and what is still planned.",
     "inPrototype": "In this prototype",
     "planned": "Planned",
     "research": "Needs research first",
@@ -469,8 +469,8 @@
     "languageTitle": "English and Bangla",
     "languageText": "The whole interface is available in English and Bangla. Use the language switch at the top of any page; your choice is remembered in this browser. Notes written by citizens are shown as written and are not translated.",
     "eyebrow": "About the project",
-    "teamTitle": "Team VECTORX",
-    "teamText": "MoshaMukto is built by Team VECTORX for a hackathon in Bangladesh. Team member names and roles will be added by the team."
+    "teamTitle": "Team CODEVANCE",
+    "teamText": "MoshaMukto is built by Team CODEVANCE for a hackathon in Bangladesh. Team member names and roles will be added by the team."
   },
   "notFound": {
     "title": "Page not found",

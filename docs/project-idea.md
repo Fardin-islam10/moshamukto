@@ -1,6 +1,6 @@
 # MoshaMukto — Project Idea Document
 
-**Team:** VECTORX
+**Team:** CODEVANCE
 **Tagline:** *Turning Community Intelligence into Dengue Prevention.*
 **Document status:** Draft v0.3 (bilingual English / Bangla decision added)
 **Last updated:** 3 December 2026
@@ -386,7 +386,7 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 
 ## 16. Team
 
-**Team VECTORX**
+**Team CODEVANCE**
 
 | Name | Role |
 |---|---|
