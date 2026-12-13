@@ -12,11 +12,11 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype.**
-> The live app is a **frontend prototype that runs entirely in the browser on synthetic sample data**. A [backend](backend/README.md) is being built, but it currently has only a database schema, health checks and an areas list, and **the live app does not use it yet**. There is **no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
+> The live app is a **frontend prototype that runs entirely in the browser on synthetic sample data**. A [backend](backend/README.md) is being built. It can already receive reports with photos, but it is not online and **the live app does not use it yet**. There is **no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
 | Link | |
 |---|---|
-| Live prototype | **[frontend-fardin-2d35.vercel.app](https://frontend-fardin-2d35.vercel.app/)**, or open [`?tour=1`](https://frontend-fardin-2d35.vercel.app/?tour=1) for the 60-second guided demo |
+| Live prototype | **[moshamukto-fardin-2d35.vercel.app](https://moshamukto-fardin-2d35.vercel.app/)**, or open [`?tour=1`](https://moshamukto-fardin-2d35.vercel.app/?tour=1) for the 60-second guided demo |
 | Video pitch (YouTube, 2:24) | [youtu.be/qtDiv4YVvZw](https://youtu.be/qtDiv4YVvZw) |
 | Pitch deck (PDF, 7 slides) | [Google Drive](https://drive.google.com/file/d/1QSb0dDKMmXgIc3208op075uVckndebMa/view?usp=sharing) |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
@@ -105,7 +105,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
-| F6 | Backend API and persistent database | 🛠️ Planned | Started in [`backend/`](backend/README.md): schema and API skeleton only. Not deployed; the app still uses browser `localStorage`. |
+| F6 | Backend API and persistent database | 🛠️ Planned | In progress in [`backend/`](backend/README.md): reports with photos, private tracking codes and a public map API work locally. Not deployed; the app still uses browser `localStorage`. |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
@@ -213,6 +213,7 @@ moshamukto/
 │   ├── pitch-deck-draft.md    # Round 1 deck content (draft)
 │   ├── user-survey.md         # Quick user survey for market evidence
 │   └── images/                # README screenshots
+├── backend/                   # FastAPI service, database migrations, tests
 ├── frontend/
 │   ├── public/                # favicon, Netlify _redirects
 │   ├── scripts/
@@ -236,7 +237,8 @@ moshamukto/
 │   └── vite.config.js
 ├── .gitignore
 ├── LICENSE
-└── README.md
+├── README.md
+└── render.yaml                # API deployment settings
 ```
 
 The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md) for its structure and how to run it.
@@ -315,8 +317,16 @@ No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter
 | [Fontsource: Inter](https://fontsource.org/fonts/inter) | 5.3 | SIL Open Font License 1.1 | English typeface |
 | [Fontsource: Noto Sans Bengali](https://fontsource.org/fonts/noto-sans-bengali) | 5.3 | SIL Open Font License 1.1 | Bangla typeface |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data and tiles | — | ODbL (data) | Map background |
+| [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) | 0.168 / 0.56 | MIT / BSD-3-Clause | Backend API and server |
+| [Psycopg](https://www.psycopg.org) | 3.3 | LGPL-3.0 | PostgreSQL connection |
+| [Pillow](https://python-pillow.org) | 13.0 | MIT-CMU | Checking, shrinking and cleaning photos |
+| [HTTPX](https://www.python-httpx.org) | 0.29 | BSD-3-Clause | Calls to photo storage |
+| [pydantic-settings](https://github.com/pydantic/pydantic-settings), [python-multipart](https://github.com/Kludex/python-multipart) | 2.16 / 0.0.34 | MIT / Apache-2.0 | Settings and form uploads |
+| [pytest](https://pytest.org) | 9.2 | MIT | Backend tests |
 
-Exact versions are pinned in `frontend/package-lock.json`.
+The backend uses [Supabase](https://supabase.com) as its hosted PostgreSQL database and private photo storage.
+
+Exact versions are pinned in `frontend/package-lock.json` and `backend/requirements.txt`.
 
 ## Team
 

@@ -2,7 +2,7 @@
 
 **Team:** CODEVANCE
 **Document status:** Draft v0.4 (backend build decisions added)
-**Last updated:** 12 December 2026
+**Last updated:** 13 December 2026
 
 > **Scope note.** This document describes both the **hackathon prototype** (frontend only, synthetic sample data) and the **target architecture** (full system). Every component is marked:
 > 🎯 **Prototype target (Day 2)** — being built for the hackathon frontend; changes to ✅ only once deployed ·
@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 12 December 2026.** The frontend prototype is deployed. The backend has been started (schema, health checks, areas list) and is not deployed. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 13 December 2026.** The frontend prototype is deployed. The backend can receive, track and map reports; it is not deployed and the frontend does not use it yet. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -30,7 +30,7 @@
 10. [API Design (Planned)](#10-api-design-planned)
 11. [Security and Privacy](#11-security-and-privacy)
 12. [Deployment](#12-deployment)
-13. [Frontend Folder Structure](#13-frontend-folder-structure)
+13. [Folder Structure](#13-folder-structure)
 14. [Key Design Decisions](#14-key-design-decisions)
 15. [Open Questions](#15-open-questions)
 
@@ -501,6 +501,8 @@ The goal is a simple, **explainable** indicator that helps officers decide where
 
 🛠️ *Planned REST endpoints (FastAPI, F6). Indicative; may change.*
 
+**Built so far (13 December 2026, not deployed):** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` and `GET /api/v1/areas`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m.
+
 | Method | Endpoint | Role | Purpose |
 |---|---|---|---|
 | `POST` | `/api/v1/reports` | citizen (or anonymous) | Submit a report (multipart: image + JSON). Returns a one-time **status token** for anonymous citizens. |
@@ -584,38 +586,37 @@ flowchart LR
 
 ---
 
-## 13. Frontend Folder Structure
-
-Proposed structure for the Day 2 prototype (to be created after approval):
+## 13. Folder Structure
 
 ```
 moshamukto/
+├── backend/
+│   ├── app/
+│   │   ├── routers/        # API endpoints
+│   │   ├── services/       # Photo cleaning, private storage, tracking codes
+│   │   ├── domain.py       # Allowed values and status rules
+│   │   └── ...             # Settings, database, limits, request and response shapes
+│   ├── migrations/         # Database schema, applied in order
+│   └── tests/
 ├── docs/
-│   ├── project-idea.md
-│   └── architecture.md
 ├── frontend/
 │   ├── public/
-│   ├── src/
-│   │   ├── components/     # Reusable UI (Navbar, LanguageSwitcher, ReportCard, StatusBadge, MapView, ...)
-│   │   ├── context/        # LanguageContext.jsx — current language, t(), persistence
-│   │   ├── translations/   # en.json, bn.json — every user-facing string
-│   │   ├── pages/          # Home, ReportSite, MapPage, Dashboard, About
-│   │   ├── services/       # Data access layer (sample data now, API later)
-│   │   ├── data/           # Synthetic sample JSON — clearly labelled as demo data
-│   │   ├── hooks/          # useTranslation and other shared hooks
-│   │   ├── utils/          # Formatting, constants (statuses, roles, site types)
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── backend/                # FastAPI service (see backend/README.md)
-├── .gitignore
+│   ├── scripts/            # Translation check, sample-data generator
+│   └── src/
+│       ├── components/     # Reusable UI
+│       ├── context/        # Language, theme, reports, toasts
+│       ├── data/           # Synthetic sample data
+│       ├── hooks/
+│       ├── pages/
+│       ├── services/       # The only place that reads or writes report data
+│       ├── translations/   # en.json, bn.json
+│       └── utils/          # Constants and the priority rule
+├── render.yaml             # API deployment settings
 ├── LICENSE
 └── README.md
 ```
 
-Placing the frontend in `frontend/` keeps room for `backend/` and `ai/` later without restructuring. Status, role and site-type values live in one constants file so they match this document exactly.
+Status and site-type values exist in the frontend constants, `domain.py` and the database. `backend/tests/test_domain.py` fails if they ever disagree.
 
 ---
 

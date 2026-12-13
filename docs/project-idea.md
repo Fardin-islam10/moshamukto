@@ -446,7 +446,7 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 
 | Item | Status |
 |---|---|
-| Live prototype URL | [frontend-fardin-2d35.vercel.app](https://frontend-fardin-2d35.vercel.app/) (public; checked 5 December 2026) |
+| Live prototype URL | [moshamukto-fardin-2d35.vercel.app](https://moshamukto-fardin-2d35.vercel.app/) (public; checked 13 December 2026) |
 | Demo video URL | *To be added* |
 | Features delivered (F1–F5, F12) | Built, tested and publicly deployed on Vercel (5 December 2026), so ✅. See the [README feature table](../README.md#features-implemented-vs-planned). |
 | Added during testing | Dashboard table of raw report counts per area (explicitly not a risk score; F10 remains 🔬 research). |
