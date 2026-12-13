@@ -1,0 +1,25 @@
+# Render deployment for the API. Values marked "sync: false" are secrets that
+# are typed into Render's dashboard and never stored in this repository.
+services:
+  - type: web
+    name: moshamukto-api
+    runtime: python
+    plan: free
+    region: singapore # next to the Supabase database
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.migrate && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.12
+      - key: ALLOWED_ORIGINS
+        value: https://moshamukto-fardin-2d35.vercel.app
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
