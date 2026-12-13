@@ -58,3 +58,9 @@ export const roundForPublic = (value) => Math.round(value * 1000) / 1000
 
 export const MAX_NOTE_LENGTH = 500
 export const MAX_PHOTO_MB = 10
+
+// A box around Bangladesh, matching the API's limits.
+export const BANGLADESH_BOUNDS = { south: 20.3, north: 26.8, west: 87.9, east: 92.8 }
+
+// Confirmed by a reviewer, so shown on the public map (backend/app/domain.py).
+export const PUBLIC_STATUSES = ['verified', 'action_assigned', 'resolved']

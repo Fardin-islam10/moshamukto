@@ -1,32 +1,34 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleMarker, MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
-import {
-  AlertCircle,
-  CheckCircle2,
-  ImagePlus,
-  Info,
-  LocateFixed,
-  Lock,
-  MapPin,
-  ScanSearch,
-  Send,
-  Trash2,
-  Upload,
-} from 'lucide-react'
+import { AlertCircle, CheckCircle2, Info, LoaderCircle, LocateFixed, Lock, MapPin, Send } from 'lucide-react'
+import FormStep from '../components/FormStep.jsx'
 import { MapAttribution, TranslatedZoomControl, OSM_ATTRIBUTION, OSM_TILE_URL, nearestArea } from '../components/MapControls.jsx'
+import PhotoStep from '../components/PhotoStep.jsx'
+import ReportSent from '../components/ReportSent.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
-import { useToast } from '../context/ToastContext.jsx'
-import { MAP_CENTRE, MAP_ZOOM, MAX_NOTE_LENGTH, MAX_PHOTO_MB, SITE_TYPES } from '../utils/constants.js'
+import { submitReport, wakeServer } from '../services/api.js'
+import { rememberReport } from '../utils/savedReports.js'
+import { BANGLADESH_BOUNDS, MAP_CENTRE, MAP_ZOOM, MAX_NOTE_LENGTH, SITE_TYPES } from '../utils/constants.js'
 
-// F1 — Citizen report form. In the prototype the photo stays on the device
-// (preview only) and the report is saved in this browser only.
-// Contact details are deliberately not collected: nothing in the prototype
-// could use them, and the design minimises personal data (docs §14).
+// F1 — Citizen report form. Sends the photo and details to the API.
+// Contact details are deliberately not collected, to keep personal data to a
+// minimum: residents follow their report with a private code instead.
 
 const EMPTY_FORM = { photo: null, location: null, siteType: '', note: '' }
+
+// What to tell the resident for each API error code. Anything else is 'unexpected'.
+const SEND_ERRORS = {
+  unreachable: 'report.sendError.unreachable',
+  photo_invalid: 'report.sendError.photoInvalid',
+  photo_too_large: 'report.sendError.photoInvalid',
+  too_many_requests: 'report.sendError.tooMany',
+}
+
+const insideBangladesh = ({ lat, lng }) =>
+  lat >= BANGLADESH_BOUNDS.south && lat <= BANGLADESH_BOUNDS.north && lng >= BANGLADESH_BOUNDS.west && lng <= BANGLADESH_BOUNDS.east
 
 function validate(form) {
   // Errors are translation keys, so they re-render if the language changes.
@@ -36,6 +38,7 @@ function validate(form) {
   if (!form.siteType) errors.siteType = 'validation.siteTypeRequired'
   if (form.note.length > MAX_NOTE_LENGTH) errors.note = 'validation.noteTooLong'
   if (!form.location) errors.location = 'validation.locationRequired'
+  else if (!insideBangladesh(form.location)) errors.location = 'validation.locationOutside'
   return errors
 }
 
@@ -44,60 +47,35 @@ function ClickToPick({ onPick }) {
   return null
 }
 
-function Step({ n, title, required, children }) {
-  const { t, formatNumber } = useTranslation()
-  return (
-    <fieldset className="card p-5 sm:p-6">
-      <legend className="sr-only">{title}</legend>
-      <div className="mb-4 flex items-center gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-950 text-sm font-semibold text-white dark:bg-teal-500 dark:text-navy-950">
-          {formatNumber(n)}
-        </span>
-        <h2 className="font-semibold">
-          {title}{' '}
-          {required ? (
-            <span className="text-coral-600 dark:text-coral-400">*</span>
-          ) : (
-            <span className="text-sm font-normal text-slate-500 dark:text-slate-400">({t('common.optional')})</span>
-          )}
-        </h2>
-      </div>
-      {children}
-    </fieldset>
-  )
-}
-
 export default function ReportSite() {
   const { t, formatNumber, pick } = useTranslation()
-  const { areas, createReport } = useReports()
-  const notify = useToast()
+  const { areas } = useReports()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
-  const [photoError, setPhotoError] = useState(null)
   const [locating, setLocating] = useState(false)
   const [geoError, setGeoError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [slow, setSlow] = useState(false)
+  const [sendError, setSendError] = useState(null)
   const [submitted, setSubmitted] = useState(null)
   const [map, setMap] = useState(null)
-  const fileInput = useRef(null)
   const ids = { photo: useId(), location: useId(), siteType: useId(), note: useId() }
 
-  // Release the preview URL when the photo changes or the page closes.
-  useEffect(() => () => form.photo && URL.revokeObjectURL(form.photo.url), [form.photo])
+  useEffect(wakeServer, [])
+
+  // After a few seconds, explain why sending is taking a while.
+  useEffect(() => {
+    if (!submitting) return
+    const timer = setTimeout(() => setSlow(true), 5000)
+    return () => {
+      clearTimeout(timer)
+      setSlow(false)
+    }
+  }, [submitting])
 
   const update = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
-  }
-
-  const onPhotoChange = (event) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    if (!file.type.startsWith('image/')) return setPhotoError('validation.photoType')
-    if (file.size > MAX_PHOTO_MB * 1024 * 1024) return setPhotoError('validation.photoTooLarge')
-    setPhotoError(null)
-    update('photo', { name: file.name, size: file.size, url: URL.createObjectURL(file) })
   }
 
   const setLocation = (location) => {
@@ -133,21 +111,21 @@ export default function ReportSite() {
       return
     }
     setSubmitting(true)
+    setSendError(null)
     try {
-      const area = nearestArea(areas, form.location.lat, form.location.lng)
-      const report = await createReport({
+      const details = {
         lat: form.location.lat,
         lng: form.location.lng,
         siteType: form.siteType,
-        description: form.note,
-        hasPhoto: true,
-        area: area?.id,
-      })
-      setSubmitted(report)
-      notify('notify.reportSubmitted', { id: report.id })
+        area: nearestArea(areas, form.location.lat, form.location.lng)?.id,
+      }
+      const saved = await submitReport({ ...details, photo: form.photo.blob, description: form.note })
+      const remembered = rememberReport({ ...details, ...saved })
+      setSubmitted({ ...details, ...saved, remembered })
       window.scrollTo({ top: 0 })
-    } catch {
-      notify('notify.error', null, 'info')
+    } catch (error) {
+      // The form keeps everything, so the resident can simply try again.
+      setSendError(SEND_ERRORS[error.code] ?? 'report.sendError.unexpected')
     } finally {
       setSubmitting(false)
     }
@@ -156,58 +134,12 @@ export default function ReportSite() {
   const reset = () => {
     setForm(EMPTY_FORM)
     setErrors({})
+    setSendError(null)
     setSubmitted(null)
   }
 
-  const sizeLabel = (bytes) =>
-    bytes >= 1024 * 1024
-      ? t('report.photo.sizeMb', { size: formatNumber(Math.round((bytes / 1024 / 1024) * 10) / 10) })
-      : t('report.photo.sizeKb', { size: formatNumber(Math.max(1, Math.round(bytes / 1024))) })
-
   if (submitted) {
-    const area = nearestArea(areas, submitted.lat, submitted.lng)
-    return (
-      <div className="mx-auto max-w-xl px-4 py-12 sm:py-16">
-        <div className="card p-6 text-center sm:p-10">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-500/15 text-teal-700 dark:text-teal-400">
-            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight">{t('report.success.title')}</h1>
-          <p className="muted mt-2">{t('report.success.text')}</p>
-          <dl className="mt-6 grid gap-4 rounded-xl bg-canvas p-4 text-left text-sm sm:grid-cols-2 dark:bg-navy-950">
-            <div>
-              <dt className="text-slate-500 dark:text-slate-400">{t('report.success.id')}</dt>
-              <dd className="font-mono text-lg font-semibold">{submitted.id}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500 dark:text-slate-400">{t('report.success.status')}</dt>
-              <dd className="font-semibold">{t('citizenStatus.submitted')}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500 dark:text-slate-400">{t('report.siteType.label')}</dt>
-              <dd className="font-semibold">{t(`siteType.${submitted.siteType}`)}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500 dark:text-slate-400">{t('report.success.area')}</dt>
-              <dd className="font-semibold">{area ? pick(area.name) : t('common.unknownArea')}</dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t('report.success.statusNote')}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/map" className="btn-primary">
-              <MapPin className="h-4 w-4" aria-hidden="true" />
-              {t('report.success.viewMap')}
-            </Link>
-            <Link to={`/track?id=${submitted.id}`} className="btn-secondary">
-              {t('report.success.track')}
-            </Link>
-            <button type="button" onClick={reset} className="btn-ghost">
-              {t('report.success.another')}
-            </button>
-          </div>
-        </div>
-      </div>
-    )
+    return <ReportSent report={submitted} area={areas.find((a) => a.id === submitted.area)} onAnother={reset} />
   }
 
   const errorCount = Object.values(errors).filter(Boolean).length
@@ -236,64 +168,10 @@ export default function ReportSite() {
             </div>
           )}
 
-          {/* 1. Photo */}
-          <Step n={1} title={t('report.photo.label')} required>
-            <p className="muted text-sm">{t('report.photo.help')}</p>
-            {form.photo ? (
-              <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center dark:border-navy-700">
-                <img src={form.photo.url} alt={t('report.photo.previewAlt')} className="h-44 w-full rounded-lg object-cover sm:h-28 sm:w-40" />
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-teal-700 dark:text-teal-400">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {t('report.photo.ready')}
-                  </p>
-                  <p className="mt-1 truncate text-sm">{form.photo.name}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{sizeLabel(form.photo.size)}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => fileInput.current?.click()} className="btn-secondary min-h-9 px-3 py-1.5">
-                      <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                      {t('report.photo.change')}
-                    </button>
-                    <button type="button" onClick={() => update('photo', null)} className="btn-ghost min-h-9 px-3 py-1.5 text-coral-600 dark:text-coral-400">
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      {t('report.photo.remove')}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <button
-                id={ids.photo}
-                type="button"
-                onClick={() => fileInput.current?.click()}
-                aria-describedby={errors.photo ? `${ids.photo}-error` : undefined}
-                className={`mt-4 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-10 transition-colors hover:border-teal-500 hover:bg-teal-500/5 ${
-                  errors.photo ? 'border-coral-600/60' : 'border-slate-300 dark:border-navy-700'
-                }`}
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-700 dark:text-teal-400">
-                  <Upload className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span className="font-semibold">{t('report.photo.add')}</span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{t('report.photo.formats', { max: formatNumber(MAX_PHOTO_MB) })}</span>
-              </button>
-            )}
-            <input ref={fileInput} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onPhotoChange} />
-            {photoError && (
-              <p role="alert" className="mt-3 flex items-start gap-1.5 text-sm font-medium text-coral-600 dark:text-coral-400">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                {t(photoError, { max: formatNumber(MAX_PHOTO_MB) })}
-              </p>
-            )}
-            {fieldError('photo')}
-            <p className="mt-4 flex items-start gap-2 rounded-xl bg-canvas p-3 text-xs text-slate-600 dark:bg-navy-950 dark:text-slate-400">
-              <ScanSearch className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              {t('report.photo.analysisNote')}
-            </p>
-          </Step>
+          <PhotoStep id={ids.photo} photo={form.photo} error={fieldError('photo')} onChange={(photo) => update('photo', photo)} />
 
           {/* 2. Category */}
-          <Step n={2} title={t('report.siteType.label')} required>
+          <FormStep n={2} title={t('report.siteType.label')} required>
             <div
               id={ids.siteType}
               tabIndex={-1}
@@ -329,10 +207,10 @@ export default function ReportSite() {
               })}
             </div>
             {fieldError('siteType')}
-          </Step>
+          </FormStep>
 
           {/* 3. Description */}
-          <Step n={3} title={t('report.note.label')}>
+          <FormStep n={3} title={t('report.note.label')}>
             <label htmlFor={ids.note} className="sr-only">
               {t('report.note.label')}
             </label>
@@ -352,10 +230,10 @@ export default function ReportSite() {
               {t('report.note.count', { count: formatNumber(form.note.length), max: formatNumber(MAX_NOTE_LENGTH) })}
             </p>
             {fieldError('note')}
-          </Step>
+          </FormStep>
 
           {/* 4. Location */}
-          <Step n={4} title={t('report.location.label')} required>
+          <FormStep n={4} title={t('report.location.label')} required>
             <p className="muted text-sm">{t('report.location.help')}</p>
             <button
               id={ids.location}
@@ -394,14 +272,36 @@ export default function ReportSite() {
               {form.location ? t(form.location.source === 'gps' ? 'report.location.fromGps' : 'report.location.fromMap') : t('report.location.none')}
             </p>
             {fieldError('location')}
-          </Step>
+          </FormStep>
 
-          <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <p className="muted text-sm sm:max-w-md">{t('report.consent')}</p>
-            <button type="submit" disabled={submitting} className="btn-primary h-12 shrink-0 px-6 text-base">
-              <Send className="h-5 w-5" aria-hidden="true" />
-              {submitting ? t('report.submitting') : t('report.submit')}
-            </button>
+          <div className="card p-5 sm:p-6">
+            {sendError && (
+              <p role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-coral-600/30 bg-coral-600/10 p-4 text-sm font-medium text-coral-600 dark:text-coral-400">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {t(sendError)}
+              </p>
+            )}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-2 text-sm sm:max-w-md">
+                <p className="muted">{t('report.consent')}</p>
+                <p className="font-medium">{t('report.consentOfficial')}</p>
+                {/* A new tab, so a half-finished form is not lost. */}
+                <Link to="/about#privacy" target="_blank" className="inline-block font-medium text-teal-700 underline dark:text-teal-400">
+                  {t('report.privacyLink')}
+                </Link>
+              </div>
+              <button type="submit" disabled={submitting} className="btn-primary h-12 shrink-0 px-6 text-base">
+                {submitting ? (
+                  <LoaderCircle className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="h-5 w-5" aria-hidden="true" />
+                )}
+                {submitting ? t('report.submitting') : t('report.submit')}
+              </button>
+            </div>
+            <p role="status" className={slow ? 'mt-4 text-sm font-medium' : 'sr-only'}>
+              {slow && t('report.slow')}
+            </p>
           </div>
         </form>
 

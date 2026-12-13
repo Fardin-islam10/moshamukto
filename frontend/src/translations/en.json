@@ -24,14 +24,14 @@
     "track": "Track a report"
   },
   "banner": {
-    "prototype": "Hackathon prototype with synthetic sample data. There is no live server and no trained AI model, and nothing you enter leaves this browser."
+    "prototype": "Hackathon prototype. Reports you send are real and stored online. The admin area uses sample data."
   },
   "footer": {
     "team": "Built by Team CODEVANCE.",
     "mapData": "Map data",
     "osm": "© OpenStreetMap contributors",
     "about": "Community reporting for dengue prevention in Bangladesh: citizens report, reviewers verify, officers act.",
-    "dataNotice": "Prototype with synthetic sample data. It is not a source of real dengue surveillance information.",
+    "dataNotice": "Hackathon prototype. The admin area, home page figures and sample map use made-up data. It is not a source of dengue surveillance information.",
     "explore": "Explore",
     "teamTitle": "Team",
     "hackathon": "Hackathon project · Bangladesh · Open source",
@@ -158,7 +158,7 @@
     },
     "cta": {
       "title": "Seen standing water in your neighbourhood?",
-      "text": "Reporting takes about a minute. In this prototype, your report stays in your browser.",
+      "text": "Reporting takes about a minute. You get a private code to follow what happens next.",
       "admin": "Open the admin demo"
     }
   },
@@ -175,8 +175,9 @@
       "ready": "Photo ready",
       "sizeMb": "{size} MB",
       "sizeKb": "{size} KB",
-      "formats": "Image files up to {max} MB",
-      "analysisNote": "A photo can only show a potential water-holding environment; it cannot confirm that mosquitoes are breeding. No image analysis runs in this prototype. A trained reviewer looks at every report."
+      "formats": "JPEG, PNG or WebP",
+      "analysisNote": "A photo can only show a potential water-holding environment; it cannot confirm that mosquitoes are breeding. No image analysis runs yet. A person looks at every report.",
+      "preparing": "Preparing your photo…"
     },
     "location": {
       "label": "Location",
@@ -198,37 +199,48 @@
       "placeholder": "For example: water has been standing here for a week.",
       "count": "{count} / {max} characters"
     },
-    "consent": "By submitting, you agree that this report is used to plan dengue prevention. In this prototype it is saved only in this browser and is not sent anywhere.",
+    "consent": "By submitting, you agree that we store your photo, location and note online so that our review team can plan dengue prevention. If your report is verified, the public map shows only its type, status and approximate location.",
     "submit": "Submit report",
-    "submitting": "Submitting…",
+    "submitting": "Sending…",
     "success": {
       "title": "Thank you, your report was received",
-      "text": "A trained reviewer will check it. Reports describe possible breeding sites, not dengue cases.",
+      "text": "A member of our team will check it. Reports describe possible breeding sites, not dengue cases.",
       "id": "Report ID",
-      "status": "Status",
       "area": "Area",
-      "statusNote": "Checking your report's status later is planned for a future version. In this prototype you can follow it on the map and dashboard.",
-      "viewMap": "View on the map",
       "another": "Report another site",
-      "track": "Track this report"
+      "track": "Track this report",
+      "code": "Your private tracking code",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "codeNote": "Save this code now. It is the only way to check your report from another device, and we cannot recover it.",
+      "remembered": "We also saved it on this device, on the Track page."
     },
     "eyebrow": "Citizen report",
     "aside": {
       "nextTitle": "What happens next",
       "next": {
-        "review": "A trained reviewer checks your report.",
-        "action": "If it is verified, an officer assigns a clean-up or treatment.",
-        "map": "Progress appears on the map and dashboard."
+        "review": "A member of our team checks your report.",
+        "action": "In a full rollout, the city corporation would then assign a clean-up. That does not happen in this prototype.",
+        "map": "If it is verified, it appears on the public map. You can follow its progress with your code."
       },
       "privacyTitle": "Your privacy",
       "privacy": {
-        "local": "In this prototype, your report and photo stay in this browser.",
+        "local": "Your photo and exact location are visible only to our review team. Hidden details such as GPS data are removed from the photo.",
         "noContact": "We do not ask for your name, phone number or email.",
         "rounded": "Public views show the location only approximately (about 100 m)."
       },
       "notCasesTitle": "Observations, not cases",
       "notCasesText": "A report describes a possible breeding site. It is not a dengue case and does not mean that anyone is ill."
-    }
+    },
+    "slow": "Still sending. This can take up to a minute. Please keep this page open.",
+    "sendError": {
+      "unreachable": "We could not confirm that your report was sent. Check your internet connection and try again. Everything you entered is still here.",
+      "photoInvalid": "We could not read this photo. Please choose a different one.",
+      "tooMany": "Too many reports were sent from this connection. Please try again in an hour.",
+      "unexpected": "Something went wrong on our side and your report was not saved. Please try again in a moment."
+    },
+    "consentOfficial": "MoshaMukto is a student project, not a government service. City corporations do not receive these reports.",
+    "privacyLink": "How we handle your data"
   },
   "validation": {
     "summary": "Please fix {count} problems below before submitting.",
@@ -238,7 +250,8 @@
     "locationRequired": "Please set the location: use your current location or tap the map.",
     "siteTypeRequired": "Please choose what you saw.",
     "noteTooLong": "The note can be at most {max} characters.",
-    "summaryOne": "Please fix 1 problem below before submitting."
+    "summaryOne": "Please fix 1 problem below before submitting.",
+    "locationOutside": "This location is outside Bangladesh. Please choose a place in Bangladesh."
   },
   "siteType": {
     "container": "Water container",
@@ -264,9 +277,6 @@
     "needs_follow_up": "Needs follow-up",
     "action_assigned": "Action assigned",
     "resolved": "Resolved"
-  },
-  "citizenStatus": {
-    "submitted": "Received"
   },
   "aiLabel": {
     "container": "Water container",
@@ -298,7 +308,7 @@
       "area": "Area",
       "reported": "Reported"
     },
-    "disclaimer": "These are observations reported by citizens, not dengue cases. Locations are shown approximately (to about 100 m) to protect privacy. All data here is synthetic sample data.",
+    "disclaimer": "These are observations reported by citizens, not dengue cases. Locations are shown approximately (to about 100 m) to protect privacy.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "eyebrow": "Geospatial view",
@@ -316,7 +326,21 @@
     "empty": {
       "title": "No reports match these filters",
       "text": "Try another area, category or status."
-    }
+    },
+    "view": {
+      "label": "Choose which reports to show",
+      "real": "Real reports",
+      "sample": "Sample data",
+      "loading": "Looking for real reports… The server may need up to a minute to start.",
+      "failed": "We could not load real reports just now, so please try again later.",
+      "none": "No real reports have been verified yet. The samples show how the map will look.",
+      "sampleNote": "These reports are made up to show how the map works.",
+      "realNote": "Only reports checked by a reviewer are shown.",
+      "noneTitle": "No verified reports yet",
+      "waitingTitle": "Real reports are not available yet",
+      "showSample": "Show sample data"
+    },
+    "disclaimerSample": "All data here is synthetic sample data."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -408,7 +432,6 @@
     "done": "Done"
   },
   "notify": {
-    "reportSubmitted": "Report {id} submitted.",
     "statusUpdated": "{id} is now: {status}.",
     "actionAssigned": "Action assigned for {id}.",
     "actionUpdated": "Action for {id} updated.",
@@ -428,7 +451,7 @@
       "f3": "Dashboard with summary charts",
       "f4": "Report verification workflow",
       "f5": "Action assignment and tracking",
-      "f6": "Backend server and database",
+      "f6": "Online reporting server and database (the admin area is not connected yet)",
       "f7": "AI image classification (suggestion only)",
       "f8": "Image quality and duplicate checks",
       "f9": "Automatic face and number-plate blurring",
@@ -452,18 +475,31 @@
       },
       "privacy": {
         "title": "Privacy first",
-        "text": "Public views show approximate locations only. In the planned system, photos are blurred by default and raw photos are deleted after a short period."
+        "text": "Public views show approximate locations only, and never your photo or note. In the planned system, faces in photos are blurred before reviewers see them."
       },
       "sample": {
         "title": "Honest about the data",
-        "text": "Everything in this prototype is synthetic sample data, and any AI output is marked as a demo."
+        "text": "Reports sent through the form are real. The admin area, home page figures and sample map use made-up data, and any AI output is marked as a demo."
       }
     },
     "languageTitle": "English and Bangla",
     "languageText": "The whole interface is available in English and Bangla. Use the language switch at the top of any page; your choice is remembered in this browser. Notes written by citizens are shown as written and are not translated.",
     "eyebrow": "About the project",
     "teamTitle": "Team CODEVANCE",
-    "teamText": "MoshaMukto is built by Team CODEVANCE for a hackathon in Bangladesh. Team member names and roles will be added by the team."
+    "teamText": "MoshaMukto is built by Team CODEVANCE for a hackathon in Bangladesh. Team member names and roles will be added by the team.",
+    "data": {
+      "title": "How we handle your data",
+      "what": "What we store",
+      "whatText": "Your photo, the location, what you saw, your note and the time. We do not ask for your name, phone number or email.",
+      "clean": "What we remove",
+      "cleanText": "Hidden details in the photo, such as GPS position and phone model. Faces are not blurred yet, so please keep people out of the picture.",
+      "who": "Who can see it",
+      "whoText": "Only the MoshaMukto project team can see your photo, note and exact location. The public map shows verified reports only: their type, status, area and a location rounded to about 100 m.",
+      "where": "Where it is kept",
+      "whereText": "With the hosting services Supabase and Render, on servers in Singapore. Reports are not deleted automatically yet.",
+      "code": "Your tracking code",
+      "codeText": "It is also saved on your device so that you do not lose it. You can remove it on the Track page."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -559,7 +595,7 @@
       },
       "tracking": {
         "title": "3 · The resident can track it",
-        "text": "With the report ID, the resident sees \"Received\". Feedback like this is what keeps people reporting."
+        "text": "After submitting, the resident can see each step, starting with \"Received\". Real reports need a private code. Feedback like this is what keeps people reporting."
       },
       "review": {
         "title": "4 · A reviewer checks it",
@@ -590,17 +626,11 @@
   "track": {
     "eyebrow": "Report status",
     "title": "Track your report",
-    "intro": "Enter the report ID you received after submitting, to see what has happened since.",
-    "inputLabel": "Report ID",
-    "placeholder": "e.g. DW-1003",
+    "intro": "Enter the private code you received after submitting, to see what has happened since.",
+    "inputLabel": "Private tracking code",
     "submit": "Check status",
-    "hint": "Tip: sample report IDs run from DW-1001 to DW-1024.",
-    "notFound": {
-      "title": "No report found with ID {id}",
-      "text": "Check the ID and try again. In this prototype, reports exist only in this browser."
-    },
     "current": "Current",
-    "privacyNote": "In this prototype anyone with the ID can see the status. The planned system will use a private status code given only to the person who reported.",
+    "privacyNote": "Only people with the private code can open this page. It never shows your photo, note or exact location.",
     "reportNew": "Report another site →",
     "stages": {
       "received": {
@@ -623,6 +653,26 @@
         "title": "Not confirmed",
         "text": "The reviewer could not confirm a potential breeding site from this report."
       }
+    },
+    "checking": "Checking… This can take up to a minute if the server was resting.",
+    "seeSample": "See a sample report",
+    "sampleNote": "This is a sample report, not a real one. Real reports need the private code given to the person who reported.",
+    "error": {
+      "format": "The code has 12 letters and numbers, like 7KQ4-9XHM-2TRB. A report ID such as DW-1003 will not work here.",
+      "notFound": "No report matches this code. Check each letter and number and try again.",
+      "tooMany": "Too many checks in a short time. Please wait a minute and try again.",
+      "unreachable": "We could not reach the server. Check your internet connection and try again.",
+      "unexpected": "Something went wrong on our side. Please try again in a moment."
+    },
+    "saved": {
+      "title": "Reports sent from this device",
+      "text": "Saved only on this device. Remove them if you share it with others.",
+      "remove": "Remove {id} from this device",
+      "confirm": "Remove {id} from this device? Without its code you cannot check this report again. The report itself is not deleted."
+    },
+    "sampleMissing": {
+      "title": "No sample report with ID {id}",
+      "text": "Enter the private code from your own report, or open the sample report."
     }
   },
   "cities": {
@@ -709,7 +759,7 @@
         "partial": "Partly or varies",
         "no": "Not typically"
       },
-      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto features shown run in this prototype on sample data."
+      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto's reporting and tracking run online; its review and dashboard features run on sample data."
     },
     "plans": {
       "eyebrow": "Proposed plans",

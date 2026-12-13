@@ -1,9 +1,8 @@
-// Data access layer (architecture §3).
+// Sample data for the admin area, the sample map and the guided demo.
 //
-// In the prototype every function reads and writes synthetic sample data in
-// the browser (localStorage). Nothing is sent to a server. When the planned
-// FastAPI backend exists, only this file changes: each function becomes an
-// HTTP call with the same name and return shape, and the UI stays the same.
+// Every function reads and writes synthetic data in this browser only
+// (localStorage). Real reports go through api.js instead. The admin area
+// moves to the API once staff sign-in exists.
 //
 // Functions are async on purpose, so callers already handle the delays and
 // failures a real API will have.
