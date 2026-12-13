@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 13 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track and map reports; the frontend does not use it yet. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 13 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track and map reports; the report form, tracking page and public map use it. The admin area still uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -109,7 +109,7 @@ flowchart TB
 | Aspect | Prototype behaviour |
 |---|---|
 | Data | Synthetic sample reports and area data in JSON files, created by the team and labelled **"Sample data"** in the UI. No real reports, people or case data. |
-| New reports (F1) | Added to in-browser state and persisted in `localStorage`. Not sent anywhere. |
+| New reports (F1) | Sent to the API since 13 December 2026. The guided demo still adds its sample report to `localStorage`. |
 | Photos | Previewed locally in the browser; not uploaded and not stored. |
 | Map (F2) | Leaflet + OpenStreetMap tiles; markers from sample data, labelled as observations, not cases. |
 | Dashboard (F3) | Summary charts computed from sample data with Recharts. |
@@ -535,7 +535,7 @@ Public endpoints return **aggregated or generalised** data only (ward level, or 
 | Image privacy | n/a | Faces and number plates blurred; **blurred image is the default** for reviewers. Raw image is admin-only and every view is logged. |
 | Retention | n/a | Raw images deleted after **30 days**; blurred images kept until the report is resolved **+ 90 days**. Proposed values, subject to legal review. |
 | Citizen control | n/a | Citizens can correct or delete their own reports (account or status token). |
-| Consent | Demo notice that data stays in the browser. | Clear consent notice at submission: what is collected, who sees it, how long it is kept. |
+| Consent | Short notice beside the Submit button, with details on the About page. | Clear consent notice at submission: what is collected, who sees it, how long it is kept. |
 | Abuse prevention | n/a | Rate limiting, file type/size validation, duplicate detection. |
 | Auditability | n/a | `AUDIT_LOG` for status changes, raw-image views, deletions and corrections. |
 | Legal | n/a | Review against Bangladesh data-protection law and guidance before any pilot. |

@@ -180,7 +180,7 @@ export default function ForCities() {
       {/* Comparison */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-labelledby="compare-title">
         <SectionHeading eyebrow={t('cities.compare.eyebrow')} title={<span id="compare-title">{t('cities.compare.title')}</span>} intro={t('cities.compare.intro')} />
-        <div className="card overflow-x-auto">
+        <div className="card relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-canvas text-xs text-slate-500 dark:border-navy-700 dark:bg-navy-950 dark:text-slate-400">
               <tr>

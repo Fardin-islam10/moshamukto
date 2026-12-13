@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Camera, FlaskConical, LayoutDashboard, Menu, X } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
@@ -29,11 +29,15 @@ export function PrototypeBanner() {
 // Scroll to #anchors after navigation, otherwise to the top of the page.
 function useScrollManagement() {
   const { pathname, hash } = useLocation()
+  const lastPath = useRef(null)
   useEffect(() => {
+    const samePage = pathname === lastPath.current
+    lastPath.current = pathname
     if (hash) {
       const el = document.getElementById(hash.slice(1))
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        // Glide within a page, but jump when a link opens another page.
+        el.scrollIntoView({ behavior: samePage ? 'smooth' : 'auto', block: 'start' })
         return
       }
     }

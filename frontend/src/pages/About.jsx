@@ -1,13 +1,14 @@
-import { CheckCircle2, Clock, FlaskConical, Globe, HeartPulse, Users } from 'lucide-react'
+import { CheckCircle2, Clock, FlaskConical, Globe, HeartPulse, Lock, Users } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
 
 // What the prototype does and does not do. Mirrors the feature table in the
 // README; statuses here describe this build, not the planned system.
 
-const BUILT = ['f1', 'f2', 'f3', 'f4', 'f5', 'f12', 'f14']
-const PLANNED = ['f6', 'f7', 'f8', 'f9', 'f11']
+const BUILT = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f12', 'f14']
+const PLANNED = ['f7', 'f8', 'f9', 'f11']
 const RESEARCH = ['f10', 'f13', 'f15', 'f16']
 const PRINCIPLES = ['human', 'observations', 'privacy', 'sample']
+const DATA_TOPICS = ['what', 'clean', 'who', 'where', 'code']
 
 function FeatureList({ title, items, Icon, tone }) {
   const { t } = useTranslation()
@@ -58,6 +59,22 @@ export default function About() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* The report form links here */}
+      <section id="privacy" className="card scroll-mt-24 p-6 sm:p-8">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <Lock className="h-5 w-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          {t('about.data.title')}
+        </h2>
+        <dl className="mt-5 grid gap-5 md:grid-cols-2">
+          {DATA_TOPICS.map((key) => (
+            <div key={key}>
+              <dt className="font-semibold">{t(`about.data.${key}`)}</dt>
+              <dd className="muted mt-1 text-sm">{t(`about.data.${key}Text`)}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
