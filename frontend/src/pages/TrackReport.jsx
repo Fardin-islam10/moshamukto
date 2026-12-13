@@ -1,52 +1,94 @@
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Check, Circle, Info, MapPin, Search, SearchX, X } from 'lucide-react'
-import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
-import { EmptyState, SampleBadge } from '../components/ui.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { AlertCircle, LoaderCircle, Search, SearchX, Smartphone, Trash2 } from 'lucide-react'
+import ReportTimeline from '../components/ReportTimeline.jsx'
+import { EmptyState } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
+import { trackReport, wakeServer } from '../services/api.js'
+import { forgetReport, loadSavedReports } from '../utils/savedReports.js'
 
-// Citizen status tracking (F14, prototype). A resident enters a report ID and
-// sees what happened to it — the feedback loop that keeps people reporting.
-// In the planned system this needs the private status code given at
-// submission; in this browser-only prototype the ID alone is enough.
+// Citizen status tracking (F14): the feedback loop that keeps people reporting.
+// Real reports need the private code given at submission. `?id=DW-1021` shows a
+// report from the sample data instead, for the guided demo.
 
-// Citizen-facing stages (architecture §7). Internal statuses map onto them.
-const STAGES = ['received', 'under_review', 'verified', 'action_taken']
-const STAGE_INDEX = {
-  submitted: 0,
-  under_review: 1,
-  needs_follow_up: 1,
-  verified: 2,
-  action_assigned: 2,
-  resolved: 3,
+const CODE_LENGTH = 12
+const EXAMPLE_ID = 'DW-1021'
+const clean = (code) => code.toUpperCase().replace(/[^A-Z0-9]/g, '')
+
+const ERRORS = {
+  report_not_found: 'track.error.notFound',
+  too_many_requests: 'track.error.tooMany',
+  unreachable: 'track.error.unreachable',
 }
 
-function normaliseId(value) {
-  const digits = value.trim().toUpperCase().replace(/^DW-?/, '')
-  return /^\d+$/.test(digits) ? `DW-${digits}` : value.trim().toUpperCase()
+// Sample reports have no full history, so use the dates they do have.
+function sampleAsTracked(sample) {
+  const finished = sample.actions.at(-1)?.completedAt
+  return {
+    ...sample,
+    reference: sample.id,
+    history: [
+      { status: 'submitted', changedAt: sample.createdAt },
+      ...(finished ? [{ status: 'resolved', changedAt: finished }] : []),
+    ],
+  }
 }
 
 export default function TrackReport() {
   const { t, formatDate, pick } = useTranslation()
   const { reports, areaById, loading } = useReports()
   const [searchParams, setSearchParams] = useSearchParams()
-  const queryId = searchParams.get('id') ?? ''
-  const [input, setInput] = useState(queryId)
+  const { state } = useLocation()
+  const [input, setInput] = useState(state?.trackingCode ?? '')
+  const [checking, setChecking] = useState(false)
+  const [error, setError] = useState(null)
+  const [result, setResult] = useState(null)
+  const [saved, setSaved] = useState(loadSavedReports)
+  const latest = useRef(0)
 
-  const report = queryId ? reports.find((r) => r.id === normaliseId(queryId)) : null
-  const submit = (event) => {
-    event.preventDefault()
-    if (input.trim()) setSearchParams({ id: normaliseId(input) })
+  const sampleId = searchParams.get('id')
+  const sample = sampleId && reports.find((r) => r.id === sampleId)
+  const areaName = (id) => areaById[id] && pick(areaById[id].name)
+
+  const check = async (code) => {
+    // Ignore an answer that arrives after a newer question.
+    const turn = ++latest.current
+    if (sampleId) setSearchParams({}, { replace: true })
+    setResult(null)
+    setError(null)
+    if (clean(code).length !== CODE_LENGTH) return setError('track.error.format')
+    setChecking(true)
+    try {
+      const report = await trackReport(code)
+      if (turn === latest.current) setResult(report)
+    } catch (problem) {
+      if (turn === latest.current) setError(ERRORS[problem.code] ?? 'track.error.unexpected')
+    } finally {
+      if (turn === latest.current) setChecking(false)
+    }
   }
 
-  const action = report?.actions?.[report.actions.length - 1]
-  const rejected = report?.status === 'rejected'
-  const current = report ? STAGE_INDEX[report.status] ?? 1 : -1
-  const dates = report
-    ? // Only dates the prototype actually records (no per-status history yet).
-      { received: report.createdAt, action_taken: action?.completedAt ?? null }
-    : {}
+  // Arriving from "Track this report" checks that code straight away.
+  useEffect(() => {
+    if (state?.trackingCode) check(state.trackingCode)
+    else if (!sampleId) wakeServer()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page opens
+  }, [])
+
+  const submit = (event) => {
+    event.preventDefault()
+    check(input)
+  }
+
+  const open = (code) => {
+    setInput(code)
+    check(code)
+  }
+
+  const forget = (report) => {
+    if (window.confirm(t('track.saved.confirm', { id: report.reference }))) setSaved(forgetReport(report.trackingCode))
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
@@ -60,93 +102,93 @@ export default function TrackReport() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={t('track.placeholder')}
-            className="field font-mono"
+            placeholder="7KQ4-9XHM-2TRB"
+            className="field font-mono uppercase placeholder:opacity-60"
             autoComplete="off"
-            inputMode="text"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={40}
           />
         </label>
-        <button type="submit" className="btn-primary h-11">
-          <Search className="h-4 w-4" aria-hidden="true" />
+        <button type="submit" disabled={checking} className="btn-primary h-11">
+          {checking ? <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
           {t('track.submit')}
         </button>
       </form>
 
       <div className="mt-6" aria-live="polite">
-        {!queryId ? (
-          <p className="muted text-sm">{t('track.hint')}</p>
-        ) : loading ? null : !report ? (
+        {checking ? (
+          <p className="muted text-sm">{t('track.checking')}</p>
+        ) : error ? (
+          <p className="flex items-start gap-2 rounded-xl border border-coral-600/30 bg-coral-600/10 p-4 text-sm font-medium text-coral-600 dark:text-coral-400">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {t(error)}
+          </p>
+        ) : result ? (
+          <ReportTimeline report={result} areaName={areaName(result.area)} />
+        ) : sample ? (
+          <ReportTimeline report={sampleAsTracked(sample)} areaName={areaName(sample.area)} isSample />
+        ) : sampleId && !loading ? (
           <div className="card">
-            <EmptyState Icon={SearchX} title={t('track.notFound.title', { id: normaliseId(queryId) })} text={t('track.notFound.text')} />
+            <EmptyState Icon={SearchX} title={t('track.sampleMissing.title', { id: sampleId })} text={t('track.sampleMissing.text')} />
           </div>
-        ) : (
-          <div className="card overflow-hidden" data-tour="track-timeline">
-            <div className="flex items-start gap-3 border-b border-slate-200 p-5 dark:border-navy-700">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-400">
-                <SiteTypeIcon type={report.siteType} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-sm text-slate-500 dark:text-slate-400">{report.id}</p>
-                <p className="font-semibold">{t(`siteType.${report.siteType}`)}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  {report.area && areaById[report.area] ? pick(areaById[report.area].name) : t('common.unknownArea')}
-                </p>
-              </div>
-              <SampleBadge />
-            </div>
-
-            <ol className="p-5">
-              {(rejected ? ['received', 'under_review', 'not_confirmed'] : STAGES).map((stage, i, list) => {
-                const done = rejected ? true : i <= current
-                const isCurrent = rejected ? i === list.length - 1 : i === current
-                const date = dates[stage]
-                return (
-                  <li key={stage} className="relative flex gap-4 pb-6 last:pb-0">
-                    {i < list.length - 1 && (
-                      <span
-                        className={`absolute left-[15px] top-8 h-[calc(100%-2rem)] w-0.5 ${done && i < (rejected ? 2 : current) ? 'bg-teal-500' : 'bg-slate-200 dark:bg-navy-700'}`}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span
-                      className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                        stage === 'not_confirmed'
-                          ? 'bg-slate-500 text-white'
-                          : done
-                            ? 'bg-teal-500 text-navy-950'
-                            : 'border-2 border-slate-300 bg-white text-slate-300 dark:border-navy-700 dark:bg-navy-900'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {stage === 'not_confirmed' ? <X className="h-4 w-4" /> : done ? <Check className="h-4 w-4" /> : <Circle className="h-3 w-3" />}
-                    </span>
-                    <div className="min-w-0 pt-1">
-                      <p className={`font-semibold ${done ? '' : 'text-slate-400 dark:text-slate-500'}`}>
-                        {t(`track.stages.${stage}.title`)}
-                        {isCurrent && <span className="ml-2 rounded-full bg-teal-500/15 px-2 py-0.5 text-xs font-medium text-teal-800 dark:text-teal-300">{t('track.current')}</span>}
-                      </p>
-                      <p className="muted text-sm">{t(`track.stages.${stage}.text`)}</p>
-                      {date && done && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatDate(date)}</p>}
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-
-            <p className="flex items-start gap-2 border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-navy-700 dark:text-slate-400">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {t('track.privacyNote')}
-            </p>
-          </div>
-        )}
+        ) : null}
       </div>
 
-      <p className="mt-8 text-sm">
+      {saved.length > 0 && (
+        <section className="card mt-6 p-5" aria-labelledby="saved-reports">
+          <h2 id="saved-reports" className="flex items-center gap-2 font-semibold">
+            <Smartphone className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            {t('track.saved.title')}
+          </h2>
+          <p className="muted mt-1 text-sm">{t('track.saved.text')}</p>
+          <ul className="mt-3 divide-y divide-slate-200 dark:divide-navy-700">
+            {saved.map((report) => (
+              <li key={report.trackingCode} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{t(`siteType.${report.siteType}`)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="font-mono">{report.reference}</span> · {formatDate(report.createdAt)}
+                  </p>
+                </div>
+                <button type="button" onClick={() => open(report.trackingCode)} className="btn-secondary min-h-9 px-3 py-1.5">
+                  {t('track.submit')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => forget(report)}
+                  aria-label={t('track.saved.remove', { id: report.reference })}
+                  title={t('track.saved.remove', { id: report.reference })}
+                  className="btn-ghost min-h-9 px-2.5 py-1.5 text-coral-600 dark:text-coral-400"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <Link to="/report" className="font-medium text-teal-700 hover:underline dark:text-teal-400">
           {t('track.reportNew')}
         </Link>
-      </p>
+        {!sampleId && (
+          <button
+            type="button"
+            onClick={() => {
+              latest.current++
+              setChecking(false)
+              setError(null)
+              setResult(null)
+              setSearchParams({ id: EXAMPLE_ID })
+            }}
+            className="font-medium text-slate-600 hover:underline dark:text-slate-400"
+          >
+            {t('track.seeSample')}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

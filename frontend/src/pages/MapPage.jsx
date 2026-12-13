@@ -8,14 +8,40 @@ import { MapAttribution, TranslatedZoomControl, OSM_ATTRIBUTION, OSM_TILE_URL } 
 import { EmptyState, SampleBadge } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
-import { MAP_CENTRE, MAP_ZOOM, REPORT_STATUSES, SITE_TYPES, STATUS_COLOURS, roundForPublic } from '../utils/constants.js'
+import { getVerifiedReports } from '../services/api.js'
+import { MAP_CENTRE, MAP_ZOOM, PUBLIC_STATUSES, REPORT_STATUSES, SITE_TYPES, STATUS_COLOURS, roundForPublic } from '../utils/constants.js'
 
 // F2 — Intelligence map. A public-style view: locations are rounded to about
 // 100 m, and no photos, notes or citizen details are shown (architecture §11).
-// All points are synthetic sample data. Clustering is not used: with a few
-// dozen points it would hide more than it helps.
+// Real reports (verified ones only, from the API) and sample reports are
+// separate views, so sample data can never be mistaken for real reports.
+// Clustering is not used: with a few dozen points it would hide more than it helps.
 
 const DEFAULT_STATUSES = REPORT_STATUSES.filter((s) => s !== 'rejected')
+
+// If real reports arrive later than this (the server was asleep), the map does
+// not switch by itself, because the visitor may already be using it.
+const AUTO_SWITCH_MS = 4000
+
+// state: 'loading' | 'ready' | 'failed'. prompt: arrived soon enough to switch.
+function useVerifiedReports() {
+  const [result, setResult] = useState({ state: 'loading', reports: [], prompt: false })
+  useEffect(() => {
+    let cancelled = false
+    const started = Date.now()
+    getVerifiedReports()
+      .then((rows) => {
+        if (cancelled) return
+        const reports = rows.filter((r) => !r.isSample).map((r, i) => ({ ...r, id: `real-${i}` }))
+        setResult({ state: 'ready', reports, prompt: Date.now() - started < AUTO_SWITCH_MS })
+      })
+      .catch(() => !cancelled && setResult({ state: 'failed', reports: [], prompt: false }))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return result
+}
 
 // Zooms the map to the visible markers when the area filter changes.
 function FitToReports({ points, trigger }) {
@@ -34,13 +60,20 @@ function FitToReports({ points, trigger }) {
 
 export default function MapPage() {
   const { t, formatNumber, formatDate, pick } = useTranslation()
-  const { reports, areas, areaById } = useReports()
+  const { reports: sampleReports, areas, areaById } = useReports()
+  const real = useVerifiedReports()
   const [statuses, setStatuses] = useState(DEFAULT_STATUSES)
   const [siteType, setSiteType] = useState('all')
   const [area, setArea] = useState('all')
   const [searchParams] = useSearchParams()
   // /map?report=DW-1025 opens with that report selected (used by the guided tour).
   const [selectedId, setSelectedId] = useState(searchParams.get('report'))
+  // The visitor's own choice wins. Otherwise: real reports if there are any, else samples.
+  const [chosenView, setChosenView] = useState(searchParams.get('report') ? 'sample' : null)
+  const view = chosenView ?? (real.prompt && real.reports.length > 0 ? 'real' : 'sample')
+  const isSample = view === 'sample'
+  const reports = isSample ? sampleReports : real.reports
+  const shownStatuses = isSample ? REPORT_STATUSES : PUBLIC_STATUSES
 
   const visible = useMemo(
     () =>
@@ -58,11 +91,25 @@ export default function MapPage() {
   const toggleStatus = (status) =>
     setStatuses((list) => (list.includes(status) ? list.filter((s) => s !== status) : [...list, status]))
   const areaName = (r) => (r.area && areaById[r.area] ? pick(areaById[r.area].name) : t('common.unknownArea'))
+  const chooseView = (next) => {
+    setChosenView(next)
+    setSelectedId(null)
+    resetFilters()
+  }
   const resetFilters = () => {
     setStatuses(DEFAULT_STATUSES)
     setSiteType('all')
     setArea('all')
   }
+
+  const viewNote =
+    real.state === 'loading'
+      ? t('map.view.loading')
+      : real.state === 'failed'
+        ? t('map.view.failed')
+        : real.reports.length === 0
+          ? t('map.view.none')
+          : t(isSample ? 'map.view.sampleNote' : 'map.view.realNote')
 
   const panel = selected ? (
     <div className="card p-5" aria-live="polite">
@@ -73,7 +120,7 @@ export default function MapPage() {
           </span>
           <div className="min-w-0">
             <p className="font-semibold">{t(`siteType.${selected.siteType}`)}</p>
-            <p className="font-mono text-xs text-slate-500 dark:text-slate-400">{selected.id}</p>
+            {isSample && <p className="font-mono text-xs text-slate-500 dark:text-slate-400">{selected.id}</p>}
           </div>
         </div>
         <button type="button" onClick={() => setSelectedId(null)} className="btn-ghost min-h-8 px-2" aria-label={t('common.close')}>
@@ -89,17 +136,21 @@ export default function MapPage() {
           <dt className="sr-only">{t('map.popup.area')}</dt>
           <dd>{areaName(selected)}</dd>
         </div>
-        <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-          <dt className="sr-only">{t('map.popup.reported')}</dt>
-          <dd>{t('map.panel.reportedOn', { date: formatDate(selected.createdAt) })}</dd>
-        </div>
+        {isSample && (
+          <div className="flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <dt className="sr-only">{t('map.popup.reported')}</dt>
+            <dd>{t('map.panel.reportedOn', { date: formatDate(selected.createdAt) })}</dd>
+          </div>
+        )}
       </dl>
       <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t('map.panel.privacy')}</p>
-      <Link to={`/admin/actions?report=${selected.id}`} className="btn-secondary mt-4 w-full">
-        {t('map.panel.open')}
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
+      {isSample && (
+        <Link to={`/admin/actions?report=${selected.id}`} className="btn-secondary mt-4 w-full">
+          {t('map.panel.open')}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
     </div>
   ) : (
     <div className="card hidden p-5 text-sm lg:block">
@@ -119,7 +170,31 @@ export default function MapPage() {
           <h1 className="mt-2 text-3xl font-bold tracking-tight">{t('map.title')}</h1>
           <p className="muted mt-2">{t('map.intro')}</p>
         </div>
-        <SampleBadge className="self-start sm:self-auto" />
+        {isSample && <SampleBadge className="self-start sm:self-auto" />}
+      </div>
+
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="inline-flex shrink-0 self-start rounded-xl border border-slate-200 bg-white p-1 dark:border-navy-700 dark:bg-navy-900" role="group" aria-label={t('map.view.label')}>
+          {['real', 'sample'].map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={view === option}
+              onClick={() => chooseView(option)}
+              className={`min-h-9 rounded-lg px-3 text-sm font-medium transition-colors ${
+                view === option
+                  ? 'bg-navy-950 text-white dark:bg-teal-500 dark:text-navy-950'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-800'
+              }`}
+            >
+              {t(`map.view.${option}`)}
+              {option === 'real' && real.state === 'ready' && ` (${formatNumber(real.reports.length)})`}
+            </button>
+          ))}
+        </div>
+        <p className="muted text-sm" role="status">
+          {viewNote}
+        </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
@@ -159,7 +234,7 @@ export default function MapPage() {
             <fieldset>
               <legend className="label">{t('map.legend')}</legend>
               <div className="mt-2 space-y-1">
-                {REPORT_STATUSES.map((status) => (
+                {shownStatuses.map((status) => (
                   <label key={status} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 text-sm hover:bg-slate-50 dark:hover:bg-navy-800">
                     <input type="checkbox" checked={statuses.includes(status)} onChange={() => toggleStatus(status)} className="h-4 w-4 accent-teal-600" />
                     <span className="h-3 w-3 shrink-0 rounded-full ring-2 ring-white dark:ring-navy-900" style={{ backgroundColor: STATUS_COLOURS[status] }} aria-hidden="true" />
@@ -184,7 +259,9 @@ export default function MapPage() {
 
           <div className="flex items-start gap-2 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-200">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p>{t('map.disclaimer')}</p>
+            <p>
+              {t('map.disclaimer')} {isSample && t('map.disclaimerSample')}
+            </p>
           </div>
         </aside>
 
@@ -219,7 +296,16 @@ export default function MapPage() {
                   )
                 })}
               </MapContainer>
-              {visible.length === 0 && (
+              {!isSample && reports.length === 0 && (
+                <div className="absolute inset-0 z-[500] flex items-center justify-center bg-white/70 backdrop-blur-sm dark:bg-navy-950/70">
+                  <EmptyState title={t(real.state === 'ready' ? 'map.view.noneTitle' : 'map.view.waitingTitle')} text={viewNote}>
+                    <button type="button" onClick={() => chooseView('sample')} className="btn-primary">
+                      {t('map.view.showSample')}
+                    </button>
+                  </EmptyState>
+                </div>
+              )}
+              {visible.length === 0 && reports.length > 0 && (
                 <div className="absolute inset-0 z-[500] flex items-center justify-center bg-white/70 backdrop-blur-sm dark:bg-navy-950/70">
                   <EmptyState title={t('map.empty.title')} text={t('map.empty.text')}>
                     <button type="button" onClick={resetFilters} className="btn-primary">
