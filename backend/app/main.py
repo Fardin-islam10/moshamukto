@@ -8,7 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db import create_pool
-from app.routers import areas, health
+from app.limits import RateLimiter, limit_body_size
+from app.routers import areas, health, reports
+from app.services.storage import PhotoStorage
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -16,15 +18,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.pool = create_pool(settings)
         if app.state.pool:
             # Connects in the background, so /health answers even if the database is down.
             app.state.pool.open()
         yield
         if app.state.pool:
             app.state.pool.close()
+        app.state.storage.close()
 
-    app = FastAPI(title="MoshaMukto API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="MoshaMukto API", version="0.2.0", lifespan=lifespan)
+    app.state.settings = settings
+    app.state.pool = create_pool(settings)
+    app.state.storage = PhotoStorage(settings)
+    # Generous enough for people sharing one network, such as a campus.
+    app.state.report_limiter = RateLimiter(limit=20, seconds=3600)
+    app.state.track_limiter = RateLimiter(limit=30, seconds=60)
+
+    app.middleware("http")(limit_body_size)
+    # Added last so it runs first, and refused requests also get CORS headers.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,
@@ -33,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(health.router)
     app.include_router(areas.router, prefix="/api/v1")
+    app.include_router(reports.router, prefix="/api/v1")
     return app
 
 

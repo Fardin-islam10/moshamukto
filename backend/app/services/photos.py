@@ -1,0 +1,48 @@
+"""Turn an uploaded file into a clean photo that is safe to store."""
+
+from io import BytesIO
+from threading import Lock
+
+from PIL import Image, ImageOps
+
+MAX_PHOTO_BYTES = 10 * 1024 * 1024  # the same limit as the report form
+MAX_PIXELS = 50_000_000  # a small file can unpack into a huge image and exhaust memory
+MAX_SIDE = 1600  # enough detail to review, small enough for slow connections
+FORMATS = ("JPEG", "PNG", "WEBP")
+
+# Unpacked photos are large, so handle one at a time on a small server.
+_one_at_a_time = Lock()
+
+
+class PhotoError(ValueError):
+    """The upload cannot be used. The message is a code the frontend translates."""
+
+
+def clean_photo(data: bytes) -> bytes:
+    """Check, rotate, shrink and re-encode a photo as JPEG.
+
+    Only the pixels are copied into the new file. Hidden details such as GPS
+    position, phone model and capture time are left behind.
+    """
+    if len(data) > MAX_PHOTO_BYTES:
+        raise PhotoError("photo_too_large")
+    try:
+        with _one_at_a_time, Image.open(BytesIO(data), formats=FORMATS) as image:
+            # The size comes from the file header, before any pixels are unpacked.
+            if image.width * image.height > MAX_PIXELS:
+                raise PhotoError("photo_too_large")
+            # Lets JPEGs unpack at a reduced size, which saves a lot of memory.
+            image.draft("RGB", (MAX_SIDE, MAX_SIDE))
+            # Phones store rotation as hidden data, so apply it before removing that.
+            image = ImageOps.exif_transpose(image)
+            image.thumbnail((MAX_SIDE, MAX_SIDE))
+            clean = Image.new("RGB", image.size, "white")
+            rgba = image.convert("RGBA")
+            clean.paste(rgba, mask=rgba.getchannel("A"))
+    except PhotoError:
+        raise
+    except Exception as error:  # Pillow raises many different errors for damaged files
+        raise PhotoError("photo_invalid") from error
+    output = BytesIO()
+    clean.save(output, "JPEG", quality=85)
+    return output.getvalue()

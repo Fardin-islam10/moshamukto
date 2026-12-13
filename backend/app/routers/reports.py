@@ -1,0 +1,118 @@
+"""What residents can do: send a report, follow it, and see the public map.
+
+Error details are codes such as "photo_invalid". The frontend translates them
+into English or Bangla.
+"""
+
+import logging
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from psycopg.errors import ForeignKeyViolation
+
+from app.db import Database, transaction
+from app.domain import PUBLIC_STATUSES
+from app.limits import visitor_address
+from app.schemas import MapReport, ReportCreated, SiteType, StatusChange, TrackedReport, TrackRequest
+from app.services.photos import MAX_PHOTO_BYTES, PhotoError, clean_photo
+from app.services.storage import PhotoStorage, StorageError
+from app.services.tracking import hash_code, new_code
+
+logger = logging.getLogger(__name__)
+router = APIRouter(tags=["residents"])
+
+MAX_NOTE_LENGTH = 500
+
+
+@router.post("/reports", status_code=201)
+def create_report(
+    request: Request,
+    photo: Annotated[UploadFile, File()],
+    site_type: Annotated[SiteType, Form(alias="siteType")],
+    # A box around Bangladesh, so obviously wrong positions are refused.
+    lat: Annotated[float, Form(ge=20.3, le=26.8)],
+    lng: Annotated[float, Form(ge=87.9, le=92.8)],
+    area: Annotated[str | None, Form()] = None,
+    description: Annotated[str, Form()] = "",
+) -> ReportCreated:
+    """Save a new report and return its private tracking code."""
+    request.app.state.report_limiter.check(visitor_address(request))
+
+    # Browsers send line breaks as two characters, but the form counts them as one.
+    note = description.replace("\r\n", "\n").replace("\x00", "").strip()
+    if len(note) > MAX_NOTE_LENGTH:
+        raise HTTPException(422, "note_too_long")
+    try:
+        cleaned = clean_photo(photo.file.read(MAX_PHOTO_BYTES + 1))
+    except PhotoError as error:
+        raise HTTPException(422, str(error)) from error
+
+    storage: PhotoStorage = request.app.state.storage
+    report_id = uuid.uuid4()
+    photo_key = f"{report_id}.jpg"
+    try:
+        storage.save(photo_key, cleaned)
+    except StorageError as error:
+        logger.error("Photo not saved: %s", error)
+        raise HTTPException(503, "photo_storage_unavailable") from error
+
+    # The slow upload is finished, so a database connection is needed only briefly.
+    code = new_code()
+    try:
+        with transaction(request.app.state.pool) as db:
+            report = db.execute(
+                """
+                insert into reports (id, tracking_hash, lat, lng, site_type, description, area_id, photo_key)
+                values (%s, %s, %s, %s, %s, %s, %s, %s)
+                returning reference, status, created_at
+                """,
+                (report_id, hash_code(code), lat, lng, site_type, note, area or None, photo_key),
+            ).fetchone()
+            db.execute(
+                "insert into status_history (report_id, to_status, changed_at) values (%s, %s, %s)",
+                (report_id, report["status"], report["created_at"]),
+            )
+    except Exception as error:
+        # The report was not saved, so do not keep a photo nobody can find.
+        try:
+            storage.delete(photo_key)
+        except StorageError:
+            logger.error("Unused photo %s could not be deleted", photo_key)
+        if isinstance(error, ForeignKeyViolation):
+            raise HTTPException(422, "area_unknown") from error
+        raise
+    return ReportCreated(tracking_code=code, **report)
+
+
+# POST rather than GET, so the private code never appears in a web address,
+# where browser history and server logs would keep it.
+@router.post("/track")
+def track_report(request: Request, body: TrackRequest, db: Database) -> TrackedReport:
+    """Show the progress of one report. Never returns the photo, note or position."""
+    request.app.state.track_limiter.check(visitor_address(request))
+    report = db.execute(
+        "select id, reference, site_type, area_id as area, status, created_at from reports where tracking_hash = %s",
+        (hash_code(body.tracking_code),),
+    ).fetchone()
+    if report is None:
+        raise HTTPException(404, "report_not_found")
+    history = db.execute(
+        "select to_status as status, changed_at from status_history where report_id = %s order by changed_at, id",
+        (report.pop("id"),),
+    ).fetchall()
+    return TrackedReport(**report, history=[StatusChange(**change) for change in history])
+
+
+@router.get("/map")
+def public_map(db: Database) -> list[MapReport]:
+    """Verified reports only, with positions rounded to about 100 m."""
+    rows = db.execute(
+        """
+        select round(lat::numeric, 3)::float8 as lat, round(lng::numeric, 3)::float8 as lng,
+               site_type, area_id as area, status, is_sample
+        from reports where status = any(%s) order by created_at desc limit 1000
+        """,
+        (list(PUBLIC_STATUSES),),
+    )
+    return [MapReport(**row) for row in rows]

@@ -1,11 +1,13 @@
 """PostgreSQL access: one connection pool shared by the whole app."""
 
 from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Annotated
 
-from fastapi import HTTPException, Request
-from psycopg import Connection
+from fastapi import Depends, HTTPException, Request
+from psycopg import Connection, OperationalError
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool, PoolTimeout
+from psycopg_pool import ConnectionPool
 
 from app.config import Settings
 
@@ -26,21 +28,26 @@ def create_pool(settings: Settings) -> ConnectionPool | None:
     )
 
 
-def get_db(request: Request) -> Iterator[Connection]:
-    """Give a route one connection inside a transaction.
+@contextmanager
+def transaction(pool: ConnectionPool | None) -> Iterator[Connection]:
+    """One connection in a transaction: commits on success, rolls back on error.
 
-    The transaction commits when the route succeeds and rolls back when it
-    raises, so a status change and its history row are always saved together.
+    A status change and its history row are therefore always saved together.
     """
-    pool: ConnectionPool | None = request.app.state.pool
     if pool is None:
-        raise HTTPException(503, "Database is not configured")
+        raise HTTPException(503, "database_unavailable")
     try:
-        conn = pool.getconn()
-    except PoolTimeout as error:
-        raise HTTPException(503, "Database is not available") from error
-    try:
-        with conn.transaction():
+        with pool.connection() as conn:
             yield conn
-    finally:
-        pool.putconn(conn)
+    except OperationalError as error:  # includes waiting too long for a connection
+        raise HTTPException(503, "database_unavailable") from error
+
+
+def get_db(request: Request) -> Iterator[Connection]:
+    with transaction(request.app.state.pool) as conn:
+        yield conn
+
+
+# scope="function" commits before the response is sent, so a client is never
+# told that something was saved when the commit then fails.
+Database = Annotated[Connection, Depends(get_db, scope="function")]

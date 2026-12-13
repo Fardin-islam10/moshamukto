@@ -30,5 +30,9 @@ STATUS_TRANSITIONS: dict[str, tuple[str, ...]] = {
 }
 
 
+# A reviewer has confirmed these, so they may appear on the public map.
+PUBLIC_STATUSES = ("verified", "action_assigned", "resolved")
+
+
 def can_transition(current: str, following: str) -> bool:
     return following in STATUS_TRANSITIONS.get(current, ())
