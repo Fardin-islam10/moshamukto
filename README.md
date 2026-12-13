@@ -19,7 +19,6 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 | Live prototype | **[moshamukto-fardin-2d35.vercel.app](https://moshamukto-fardin-2d35.vercel.app/)**, or open [`?tour=1`](https://moshamukto-fardin-2d35.vercel.app/?tour=1) for the 60-second guided demo |
 | API documentation | [moshamukto-api.onrender.com/docs](https://moshamukto-api.onrender.com/docs) (free hosting: the first visit can take about a minute) |
 | Video pitch (YouTube, 2:24) | [youtu.be/qtDiv4YVvZw](https://youtu.be/qtDiv4YVvZw) |
-| Pitch deck (PDF, 7 slides) | [Google Drive](https://drive.google.com/file/d/1QSb0dDKMmXgIc3208op075uVckndebMa/view?usp=sharing) |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Pitch deck draft and user survey | [docs/pitch-deck-draft.md](docs/pitch-deck-draft.md) · [docs/user-survey.md](docs/user-survey.md) |
