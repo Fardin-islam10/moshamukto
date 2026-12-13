@@ -3,7 +3,9 @@
 The FastAPI backend, started on 12 December 2026 during the Aethermind build phase.
 
 **Working now:** sending a report with a photo, private tracking codes, the public map and the list of areas.
-**Not built yet:** staff sign-in, reviews, actions, AI. The API is not deployed and the live website does not use it yet.
+**Not built yet:** staff sign-in, reviews, actions, AI. The live website does not use the API yet.
+
+**Online:** [moshamukto-api.onrender.com/docs](https://moshamukto-api.onrender.com/docs). It runs on Render's free plan, which sleeps after 15 idle minutes, so the first request can take about a minute. The settings are in [`render.yaml`](../render.yaml), and every push to `main` deploys again.
 
 ## Run locally
 

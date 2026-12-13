@@ -12,11 +12,12 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype.**
-> The live app is a **frontend prototype that runs entirely in the browser on synthetic sample data**. A [backend](backend/README.md) is being built. It can already receive reports with photos, but it is not online and **the live app does not use it yet**. There is **no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
+> The live app is a **frontend prototype that runs entirely in the browser on synthetic sample data**. A [backend](backend/README.md) is being built. It is online and can receive reports with photos, but **the live app does not use it yet**. There is **no sign-in and no trained AI model**, and no official partnership. Reports you submit are saved only in your own browser. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
 | Link | |
 |---|---|
 | Live prototype | **[moshamukto-fardin-2d35.vercel.app](https://moshamukto-fardin-2d35.vercel.app/)**, or open [`?tour=1`](https://moshamukto-fardin-2d35.vercel.app/?tour=1) for the 60-second guided demo |
+| API documentation | [moshamukto-api.onrender.com/docs](https://moshamukto-api.onrender.com/docs) (free hosting: the first visit can take about a minute) |
 | Video pitch (YouTube, 2:24) | [youtu.be/qtDiv4YVvZw](https://youtu.be/qtDiv4YVvZw) |
 | Pitch deck (PDF, 7 slides) | [Google Drive](https://drive.google.com/file/d/1QSb0dDKMmXgIc3208op075uVckndebMa/view?usp=sharing) |
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
@@ -105,7 +106,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
-| F6 | Backend API and persistent database | 🛠️ Planned | In progress in [`backend/`](backend/README.md): reports with photos, private tracking codes and a public map API work locally. Not deployed; the app still uses browser `localStorage`. |
+| F6 | Backend API and persistent database | 🛠️ Planned | In progress in [`backend/`](backend/README.md): reports with photos, private tracking codes and a public map API are online. The app does not use them yet and still keeps data in browser `localStorage`. |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
@@ -324,7 +325,7 @@ No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter
 | [pydantic-settings](https://github.com/pydantic/pydantic-settings), [python-multipart](https://github.com/Kludex/python-multipart) | 2.16 / 0.0.34 | MIT / Apache-2.0 | Settings and form uploads |
 | [pytest](https://pytest.org) | 9.2 | MIT | Backend tests |
 
-The backend uses [Supabase](https://supabase.com) as its hosted PostgreSQL database and private photo storage.
+The backend uses [Supabase](https://supabase.com) as its hosted PostgreSQL database and private photo storage, and runs on [Render](https://render.com).
 
 Exact versions are pinned in `frontend/package-lock.json` and `backend/requirements.txt`.
 

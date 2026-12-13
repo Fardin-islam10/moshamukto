@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 13 December 2026.** The frontend prototype is deployed. The backend can receive, track and map reports; it is not deployed and the frontend does not use it yet. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 13 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track and map reports; the frontend does not use it yet. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -501,7 +501,7 @@ The goal is a simple, **explainable** indicator that helps officers decide where
 
 🛠️ *Planned REST endpoints (FastAPI, F6). Indicative; may change.*
 
-**Built so far (13 December 2026, not deployed):** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` and `GET /api/v1/areas`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m.
+**Built so far (online since 13 December 2026):** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` and `GET /api/v1/areas`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m.
 
 | Method | Endpoint | Role | Purpose |
 |---|---|---|---|
