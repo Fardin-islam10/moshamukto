@@ -55,10 +55,6 @@ export async function getReports() {
   return structuredClone(reports)
 }
 
-export async function getReportById(id) {
-  return structuredClone(findReport(id))
-}
-
 // F1: a citizen submits a report. The photo itself is not stored in the
 // prototype; only the fact that one was attached.
 export async function createReport({ lat, lng, siteType, description, hasPhoto, area }) {

@@ -266,11 +266,7 @@
     "resolved": "Resolved"
   },
   "citizenStatus": {
-    "submitted": "Received",
-    "under_review": "Under review",
-    "verified": "Verified",
-    "rejected": "Not confirmed",
-    "resolved": "Action taken"
+    "submitted": "Received"
   },
   "aiLabel": {
     "container": "Water container",
@@ -340,8 +336,6 @@
       "reports": "Reports",
       "byStatus": "Reports by status",
       "byStatusText": "Where each report is in the review and action process.",
-      "bySiteType": "Reports by site type",
-      "bySiteTypeText": "What citizens reported, as chosen in the form.",
       "overTime": "Reports over time",
       "overTimeText": "Reports submitted and actions completed each day.",
       "submittedSeries": "Submitted",
@@ -354,7 +348,6 @@
       "empty": "No reports match these filters."
     },
     "detail": {
-      "siteType": "Site type",
       "area": "Area",
       "location": "Exact location",
       "reported": "Reported",

@@ -171,7 +171,7 @@ Full table with rationale: [architecture §5](docs/architecture.md#5-technology-
 | AI | Mock values only, labelled as a demo | PyTorch + OpenCV (transfer learning) |
 | Images | Previewed in the browser only; not uploaded or stored | S3-compatible object storage |
 | Auth | None (demo views labelled) | JWT with role-based access |
-| Hosting | Static site (Vercel or Netlify config included) | Docker, GitHub Actions CI |
+| Hosting | Vercel (website), Render (API) | Docker, GitHub Actions CI |
 
 ## Getting started
 
@@ -195,14 +195,12 @@ npm run i18n:check   # checks that en.json and bn.json have the same keys
 
 ## Deployment
 
-The app is a static single-page application. Configuration for both hosts is already in the repository:
+The website runs on Vercel and the API on Render:
 
 | Host | Settings |
 |---|---|
 | **Vercel** | Import the repository → Root directory `frontend` → Framework preset *Vite* → Build command `npm run build` → Output directory `dist`. `frontend/vercel.json` makes page links work after a reload. |
-| **Netlify** | Base directory `frontend` → Build command `npm run build` → Publish directory `frontend/dist`. `frontend/public/_redirects` makes page links work after a reload. |
-
-The live URL will be added at the top of this README once the deployment is confirmed.
+| **Render** (API) | **New → Blueprint** → choose the repository. `render.yaml` holds the settings; enter the database address and Supabase values when asked. |
 
 ## Repository structure
 
@@ -216,7 +214,7 @@ moshamukto/
 │   └── images/                # README screenshots
 ├── backend/                   # FastAPI service, database migrations, tests
 ├── frontend/
-│   ├── public/                # favicon, Netlify _redirects
+│   ├── public/                # favicon
 │   ├── scripts/
 │   │   ├── check-i18n.mjs            # en/bn key-parity check (runs before every build)
 │   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
