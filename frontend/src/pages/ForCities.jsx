@@ -47,15 +47,16 @@ const FEATURES = [
   { key: 'briefs', Icon: Clock, planned: true },
 ]
 
-// yes / partial / no, based on public descriptions of each approach.
+// yes / partial / no, based on public descriptions of each approach
+// (docs/market-evidence.md for the city complaint app).
 const COMPARISON = {
-  columns: ['drives', 'science', 'dashboards', 'us'],
+  columns: ['drives', 'cityApps', 'science', 'dashboards', 'us'],
   rows: [
-    { key: 'photoReports', values: ['no', 'yes', 'no', 'yes'] },
-    { key: 'verification', values: ['yes', 'yes', 'no', 'yes'] },
-    { key: 'assignTrack', values: ['partial', 'no', 'no', 'yes'] },
-    { key: 'feedback', values: ['no', 'yes', 'no', 'yes'] },
-    { key: 'bangla', values: ['yes', 'partial', 'partial', 'yes'] },
+    { key: 'photoReports', values: ['no', 'yes', 'yes', 'no', 'yes'] },
+    { key: 'verification', values: ['yes', 'partial', 'yes', 'no', 'yes'] },
+    { key: 'assignTrack', values: ['partial', 'partial', 'no', 'no', 'yes'] },
+    { key: 'feedback', values: ['no', 'partial', 'yes', 'no', 'yes'] },
+    { key: 'bangla', values: ['yes', 'partial', 'partial', 'partial', 'yes'] },
   ],
 }
 
@@ -177,7 +178,7 @@ export default function ForCities() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-labelledby="compare-title">
         <SectionHeading title={<span id="compare-title">{t('cities.compare.title')}</span>} intro={t('cities.compare.intro')} />
         <div className="card relative overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-canvas text-xs text-slate-500 dark:border-navy-700 dark:bg-navy-950 dark:text-slate-400">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">{t('cities.compare.capability')}</th>

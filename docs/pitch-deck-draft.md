@@ -36,12 +36,12 @@ Decided on 3 December 2026. The project was previously called *DengueWatch BD*. 
 
 ## Slide 1 — The problem
 
-**Headline:** *Residents see mosquito breeding sites first. There is no simple way to get those sites cleared.*
+**Headline:** *Residents see mosquito breeding sites first. Getting those sites cleared is still slow and hard to follow.*
 
 - *Aedes* mosquitoes breed in small pockets of standing water near homes: containers, tyres, construction sites, rooftops and drains.
 - **Dengue is now a national problem, not only a Dhaka problem.** In mid-2025, more than 75% of reported dengue cases were outside Dhaka (DGHS data reported by The Daily Star) 🔎.
 - **Finding sites by inspection is slow and costly.** In one DNCC drive, inspectors checked about 1.31 lakh establishments and found larvae at 691 (TBS) 🔎 *(confirm the date of this drive)*.
-- **Root cause:** there is no structured channel that turns a resident's observation into a verified, assigned and tracked clean-up, with feedback to the resident.
+- **Root cause:** we found no public service in Bangladesh that takes a resident's report of a breeding site all the way through checking, assignment and tracked clean-up, with feedback to the resident. General complaint apps exist; see [market-evidence.md](market-evidence.md).
 - Optional context line, using **DGHS figures only**: `[TEAM: 2025 dengue cases and deaths from the DGHS dashboard]` 🔎. News sources disagree on the totals.
 
 **Visual:** a photo of standing water (your own photo, not AI-generated), with a simple "seen → nothing happens" loop.
@@ -87,6 +87,7 @@ Suggested framing (prices are on slide 5):
 | **DNCC "Dengue Watch" dashboard** (with UNDP, September 2025) 🔎 | City-level data dashboard | Not a citizen-reporting or action-tracking tool, as far as we found. *Confirm its features before claiming this.* |
 | **Stop Dengue app** (e-CAB, 2019) | Citizen reporting of breeding places | Current status unclear |
 | **Inspection drives, mobile courts and fines** | Manual, periodic | Expensive search; no citizen input between drives |
+| **Shobar Dhaka** (Dhaka North, 2021) | General complaint app with photo and location; mosquitoes were its most common complaint in 2023 (TBS) | One city only and covers every city service; phone login; no public map mentioned. *Try the current app before claiming this.* |
 | **Phone hotlines** | Advice and complaints | No location, photo, status or map |
 
 **Our position:** *the closed loop:* report → human verification → assigned action → resolved → visible on a map, in Bangla and English, for the local government that has to act.

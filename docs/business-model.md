@@ -105,6 +105,7 @@ Bangladesh has about 13 city corporations and 324–330 pourashavas [S]; sources
 | Payment arrives late | Ask for setup and the first half-year in advance |
 | Few residents report | Begin in 1–3 wards with local volunteers, in Bangla |
 | False or repeated reports | A person checks every report before it becomes public |
+| A city already has a complaint app, as Dhaka North does | Offer to connect to it, and begin with cities that have none (see [market-evidence.md](market-evidence.md)) |
 | The city wants its own system | The code is open source; we earn from hosting, training and support |
 
 ## What the team must confirm

@@ -722,6 +722,7 @@
       "capability": "Capability",
       "columns": {
         "drives": "Inspection drives and hotlines",
+        "cityApps": "City complaint apps",
         "science": "Citizen-science apps",
         "dashboards": "City data dashboards",
         "us": "MoshaMukto"
