@@ -43,7 +43,7 @@ const FEATURES = [
   { key: 'citizenApp', Icon: Globe, status: 'prototype' },
   { key: 'tracking', Icon: ClipboardList, status: 'prototype' },
   { key: 'ai', Icon: Sparkles, status: 'planned' },
-  { key: 'roles', Icon: ShieldCheck, status: 'planned' },
+  { key: 'roles', Icon: ShieldCheck, status: 'prototype' },
   { key: 'briefs', Icon: Clock, status: 'planned' },
 ]
 

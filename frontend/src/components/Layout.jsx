@@ -175,6 +175,7 @@ function Footer() {
     { to: '/map', key: 'nav.map' },
     { to: '/for-cities', key: 'nav.forCities' },
     { to: '/admin', key: 'nav.adminDemo' },
+    { to: '/staff', key: 'nav.staff' },
     { to: '/about', key: 'nav.about' },
   ]
   return (

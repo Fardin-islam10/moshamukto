@@ -21,17 +21,18 @@
     "adminDemo": "Admin demo",
     "homeAria": "MoshaMukto home page",
     "forCities": "For Cities",
-    "track": "Track a report"
+    "track": "Track a report",
+    "staff": "Staff sign-in"
   },
   "banner": {
-    "prototype": "Hackathon prototype. Reports you send are real and stored online. The admin area uses sample data."
+    "prototype": "Hackathon prototype. Reports you send are real and stored online. The admin demo uses sample data."
   },
   "footer": {
     "team": "Built by Team CODEVANCE.",
     "mapData": "Map data",
     "osm": "© OpenStreetMap contributors",
     "about": "Community reporting for dengue prevention in Bangladesh: citizens report, reviewers verify, officers act.",
-    "dataNotice": "Hackathon prototype. The admin area, home page figures and sample map use made-up data. It is not a source of dengue surveillance information.",
+    "dataNotice": "Hackathon prototype. The admin demo, home page figures and sample map use made-up data. It is not a source of dengue surveillance information.",
     "explore": "Explore",
     "teamTitle": "Team",
     "hackathon": "Hackathon project · Bangladesh · Open source",
@@ -346,7 +347,7 @@
     "title": "Dashboard",
     "intro": "Overview of citizen reports, verification and preventive action.",
     "reset": "Reset sample data",
-    "demoNotice": "Demo: there is no sign-in in this prototype, so reviewer and officer tools are open to anyone.",
+    "demoNotice": "Open demo on sample data: anyone can use the reviewer and officer tools here. Real reports need a staff sign-in.",
     "cards": {
       "total": "Total reports",
       "awaiting": "Awaiting review",
@@ -407,7 +408,9 @@
       "verified": "Verify",
       "rejected": "Reject",
       "needs_follow_up": "Needs follow-up"
-    }
+    },
+    "helpReal": "Decide from the photo and details, or after a field visit.",
+    "note": "Note for the team (optional, not shown to the resident)"
   },
   "actions": {
     "assignTitle": "Assign an action",
@@ -437,7 +440,9 @@
     "actionUpdated": "Action for {id} updated.",
     "resolved": "Action done. {id} is resolved.",
     "dataReset": "Sample data restored.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "conflict": "Someone else has already changed this report. Here is its current state.",
+    "unreachable": "The server could not be reached, so the change may not have been saved. Please refresh and check."
   },
   "about": {
     "title": "About this prototype",
@@ -451,12 +456,12 @@
       "f3": "Dashboard with summary charts",
       "f4": "Report verification workflow",
       "f5": "Action assignment and tracking",
-      "f6": "Online reporting server and database (the admin area is not connected yet)",
+      "f6": "Online reporting server and database",
       "f7": "AI image classification (suggestion only)",
       "f8": "Image quality and duplicate checks",
       "f9": "Automatic face and number-plate blurring",
       "f10": "Area Attention Indicator (explainable)",
-      "f11": "Sign-in and role-based access",
+      "f11": "Staff sign-in with separate roles",
       "f12": "English and Bangla interface",
       "f13": "SMS reporting",
       "f14": "Report status for citizens",
@@ -479,7 +484,7 @@
       },
       "sample": {
         "title": "Honest about the data",
-        "text": "Reports sent through the form are real. The admin area, home page figures and sample map use made-up data, and any AI output is marked as a demo."
+        "text": "Reports sent through the form are real. The admin demo, home page figures and sample map use made-up data, and any AI output is marked as a demo."
       }
     },
     "languageTitle": "English and Bangla",
@@ -523,7 +528,7 @@
       "actions": "Action Center",
       "map": "Intelligence Map"
     },
-    "noSignIn": "Demo only: there is no sign-in. In the planned system each role sees only its own tools.",
+    "noSignIn": "Open demo on sample data. Staff sign in separately to work with real reports.",
     "backToSite": "Back to public site",
     "demoChip": "Demo · no sign-in"
   },
@@ -759,7 +764,7 @@
         "partial": "Partly or varies",
         "no": "Not typically"
       },
-      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto's reporting and tracking run online; its review and dashboard features run on sample data."
+      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto's reporting, tracking, review and clean-up tools run online; its dashboard runs on sample data."
     },
     "plans": {
       "eyebrow": "Proposed plans",
@@ -828,6 +833,46 @@
       "formulaReports": "Citizen reports: (reports × minutes ÷ 60) ÷ (reports × share that find a site).",
       "formulaCost": "Cost per site: hours per site × staff cost per hour.",
       "disclaimer": "A planning aid only. It ignores travel, the cost of running MoshaMukto, and sites that reports may miss. Real benefits can only be measured in a pilot."
+    }
+  },
+  "staff": {
+    "consoleLabel": "Staff area",
+    "realData": "Real reports",
+    "role": {
+      "reviewer": "Reviewer",
+      "officer": "Officer",
+      "admin": "Admin"
+    },
+    "privacyNotice": "Real reports with exact locations and photos. Do not share them outside the team.",
+    "refresh": "Refresh",
+    "signOut": "Sign out",
+    "waking": "Opening the staff area… The server may need up to a minute to start.",
+    "loadFailed": "Reports could not be loaded",
+    "retry": "Try again",
+    "noReports": "No reports yet",
+    "noReportsText": "Reports sent by residents will appear here.",
+    "history": "History",
+    "resident": "Resident",
+    "photoLoading": "Loading photo…",
+    "photoFailed": "The photo could not be loaded.",
+    "photoOpen": "Open the photo in a new tab",
+    "photoAlt": "Photo sent with report {id}",
+    "signIn": {
+      "title": "Staff sign-in",
+      "intro": "For the MoshaMukto team. Residents do not need an account to report a site.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "busy": "Signing in…",
+      "note": "You are signed out when you close this tab.",
+      "demo": "Open the admin demo",
+      "error": {
+        "invalid": "The email or password is not correct.",
+        "tooMany": "Too many attempts. Please wait a few minutes and try again.",
+        "unreachable": "Sign-in is not available right now. Check your internet connection and try again.",
+        "notStaff": "This account is not on the staff list. Please ask an admin.",
+        "ended": "Your session has ended. Please sign in again."
+      }
     }
   }
 }

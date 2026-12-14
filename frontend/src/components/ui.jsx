@@ -34,6 +34,16 @@ export function SampleBadge({ className = '' }) {
   )
 }
 
+export function RealBadge({ className = '' }) {
+  const { t } = useTranslation()
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-2 py-0.5 text-xs font-medium text-teal-800 dark:text-teal-300 ${className}`}>
+      <Database className="h-3 w-3 shrink-0" aria-hidden="true" />
+      {t('staff.realData')}
+    </span>
+  )
+}
+
 export function SectionHeading({ eyebrow, title, intro, align = 'left', children }) {
   const centred = align === 'center'
   return (

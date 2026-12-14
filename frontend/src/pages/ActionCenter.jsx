@@ -4,7 +4,7 @@ import { Search, SearchX } from 'lucide-react'
 import ReportDetail from '../components/ReportDetail.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
-import { EmptyState, PageTitle, PriorityBadge, SampleBadge } from '../components/ui.jsx'
+import { EmptyState, PageTitle, PriorityBadge, RealBadge, SampleBadge } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
@@ -13,6 +13,12 @@ import { REVIEW_STATUSES } from '../utils/constants.js'
 
 // Action Center — report management (F4, F5). Lists every report with its
 // status and work priority; selecting one opens review and action tools.
+// Used by the open demo (sample data) and by the staff area (real reports).
+
+const ERRORS = {
+  status_not_allowed: 'notify.conflict',
+  unreachable: 'notify.unreachable',
+}
 
 const TABS = [
   { key: 'all', match: () => true },
@@ -26,7 +32,7 @@ const PRIORITY_RANK = { high: 0, medium: 1, low: 2 }
 
 export default function ActionCenter() {
   const { t, formatNumber, formatDate, pick } = useTranslation()
-  const { reports, areaById, updateReportStatus, assignAction, updateActionStatus } = useReports()
+  const { isSample, reports, areaById, updateReportStatus, assignAction, updateActionStatus } = useReports()
   const notify = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   // Links from the dashboard (?priority= or ?report=) start on "All" so the
@@ -70,19 +76,22 @@ export default function ActionCenter() {
 
   const selected = reports.find((r) => r.id === selectedId) ?? null
 
+  // Resolves to true when the change was saved.
   const run = async (fn, messageKey, params) => {
     try {
       await fn()
       notify(messageKey, params)
-    } catch {
-      notify('notify.error', null, 'info')
+      return true
+    } catch (error) {
+      notify(ERRORS[error.code] ?? 'notify.error', null, 'info')
+      return false
     }
   }
 
   return (
     <div className="mx-auto max-w-[1400px]">
       <PageTitle title={t('actionCenter.title')} intro={t('actionCenter.intro')}>
-        <SampleBadge />
+        {isSample ? <SampleBadge /> : <RealBadge />}
       </PageTitle>
 
       {/* Status tabs */}
@@ -134,10 +143,14 @@ export default function ActionCenter() {
         </label>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_420px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
         <div className="card min-w-0 overflow-hidden">
           {rows.length === 0 ? (
-            <EmptyState Icon={SearchX} title={t('dashboard.table.empty')} text={t('actionCenter.emptyText')} />
+            <EmptyState
+              Icon={SearchX}
+              title={t(reports.length === 0 ? 'staff.noReports' : 'dashboard.table.empty')}
+              text={t(reports.length === 0 ? 'staff.noReportsText' : 'actionCenter.emptyText')}
+            />
           ) : (
             <>
               {/* Table (tablet and desktop) */}
@@ -231,8 +244,8 @@ export default function ActionCenter() {
               report={selected}
               areaName={areaName(selected)}
               onClose={() => select(null)}
-              onStatus={(status) =>
-                run(() => updateReportStatus(selected.id, status), 'notify.statusUpdated', { id: selected.id, status: t(`status.${status}`) })
+              onStatus={(status, note) =>
+                run(() => updateReportStatus(selected.id, status, note), 'notify.statusUpdated', { id: selected.id, status: t(`status.${status}`) })
               }
               onAssign={(action) => run(() => assignAction(selected.id, action), 'notify.actionAssigned', { id: selected.id })}
               onActionStatus={(actionId, status) =>

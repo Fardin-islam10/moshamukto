@@ -12,7 +12,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype.**
-> Residents can send **real reports** with a photo, follow them with a private code and see verified reports on the map, using our [API](backend/README.md). The **admin area still runs in the browser on synthetic sample data**, so real reports cannot be reviewed in it yet. There is **no sign-in and no trained AI model**, and no official partnership: city corporations do not receive these reports. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
+> Residents can send **real reports** with a photo, follow them with a private code and see verified reports on the map, using our [API](backend/README.md). Signed-in staff review them and track clean-ups. A separate **open admin demo runs on synthetic sample data**, so anyone can explore it without a password. There is **no trained AI model** and no official partnership: city corporations do not receive these reports. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
 | Link | |
 |---|---|
@@ -104,14 +104,14 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F1 | Citizen report form | ✅ Deployed | Four-step form: photo from the camera or gallery (shrunk on the device, then uploaded), category, optional description, location from the device or by tapping the map; translated validation; clear messages when sending is slow or fails; a private tracking code on success. No contact details are collected. |
 | F2 | Intelligence map | ✅ Deployed | Leaflet + OpenStreetMap; markers coloured by status; area, category and status filters with legend; zoom to the selected area; a details panel for the selected report; locations rounded to about 100 m. **Real reports** (verified only, from the API) and **sample data** are separate views. |
 | F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
-| F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, following the planned status rules. |
-| F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to a demo officer → In progress → Done, which resolves the report; progress bar per report. |
-| F6 | Backend API and persistent database | ✅ Deployed (in part) | [`backend/`](backend/README.md): reports with photos, private tracking codes and the public map use the API. Review, actions and the dashboard are not connected yet. |
+| F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
+| F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. |
+| F6 | Backend API and persistent database | ✅ Deployed (in part) | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews and actions use the API. The dashboard is not connected yet. |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
-| F11 | Authentication and role-based access | 🛠️ Planned | — (reviewer and officer tools are open and labelled as a demo) |
+| F11 | Authentication and role-based access | ✅ Deployed | Staff sign in through Supabase Auth. The API checks every request against its own staff list and one of three roles: reviewer, officer or admin. |
 | F12 | Bilingual interface: English and বাংলা (Bangla) | ✅ Deployed | Full English / Bangla switch, remembered per browser; Bangla digits and dates; light and dark themes. |
 | F13 | SMS / low-bandwidth reporting channel | 🔬 Research | — |
 | F14 | Report status feedback for citizens | ✅ Deployed | *Track your report* page: enter the private code to see Received → Under review → Verified → Action taken (or Not confirmed), with dates. Codes are also remembered on the device that sent the report. |
@@ -188,7 +188,7 @@ npm run i18n:check   # checks that en.json and bn.json have the same keys
 ```
 
 - **The website needs no API keys or secrets.** In development it expects the API at `http://localhost:8000` ([how to run it](backend/README.md)); set `VITE_API_URL` to use another address. The admin area and guided demo work without it.
-- Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/admin` dashboard · `/admin/actions` Action Center. The admin console has no sign-in and says so on every page.
+- Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/staff` staff sign-in and real reports · `/admin` and `/admin/actions` open admin demo on sample data.
 - To restore the original sample data, use **Reset sample data** in the admin console.
 - Add `?lang=bn` to any address to open it in Bangla.
 - `node scripts/generate-sample-data.mjs src/data/sampleReports.json` regenerates the synthetic data (fixed seed, so the output is identical).
@@ -224,7 +224,7 @@ moshamukto/
 │   │   ├── context/           # LanguageContext (language + t()), ThemeContext, ReportsContext, ToastContext
 │   │   ├── translations/      # en.json, bn.json — all user-facing text
 │   │   ├── pages/             # Home, ReportSite, MapPage, About, Dashboard, ActionCenter, NotFound
-│   │   ├── services/          # api.js (real reports), reportService.js (sample data)
+│   │   ├── services/          # api.js, staffApi.js and auth.js (real reports), reportService.js (sample data)
 │   │   ├── data/              # sampleReports.json — synthetic, not real reports
 │   │   ├── hooks/             # useTranslation
 │   │   ├── utils/             # constants (statuses, site types, colours), priority rule
@@ -244,12 +244,12 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 
 ## Known limitations
 
-- **The admin area is not connected.** It works on sample data in the current browser (`localStorage`), so real reports wait until staff sign-in is built.
+- **The dashboard is not connected.** Its charts use sample data only; staff work with real reports in the Action Center.
+- **No self-service staff accounts.** An admin creates each account in Supabase and adds it to the staff list with a command.
 - **Photos are not blurred yet.** Hidden details such as GPS are removed and photos are private, but faces are not blurred. The form asks people to avoid them.
 - **No automatic deletion.** Reports and photos are kept until the team removes them.
 - **The free server sleeps** after 15 idle minutes, so the first request can take about a minute.
 - **No AI model.** AI suggestions on sample reports are fixed mock values; new reports never get one.
-- **No sign-in or roles.** Reviewer and officer tools are open to anyone and labelled as a demo.
 - **No risk scoring.** The dashboard shows raw counts per area and a work-priority rule only; area counts can reflect how many people report, not how many breeding sites exist.
 - **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
 - **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
@@ -262,7 +262,7 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | ✅ Round 1 deliverables ready: prototype deployed, deck and video published |
-| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | 🚧 In progress: submissions, tracking and the public map are online |
+| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | 🚧 In progress: only the dashboard is not connected yet |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
 | 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |
@@ -276,7 +276,7 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 - **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only in the reviewer view.
 - **Image privacy (planned).** Reviewers will see blurred images by default; raw images will be admin-only, logged, and deleted after a retention period.
 - **Observations are not cases.** Reports describe *possible breeding environments*. They are not dengue cases or a measure of incidence, and the map and dashboard say so.
-- **Real reports, kept small.** The form stores a photo, location, category and note, and asks for no names or contact details. Everything in the admin area is synthetic, and there is no real case data.
+- **Real reports, kept small.** The form stores a photo, location, category and note, and asks for no names or contact details. Everything in the open admin demo is synthetic, and there is no real case data.
 
 ## AI tools and APIs disclosure
 
@@ -322,10 +322,11 @@ No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter
 | [Psycopg](https://www.psycopg.org) | 3.3 | LGPL-3.0 | PostgreSQL connection |
 | [Pillow](https://python-pillow.org) | 13.0 | MIT-CMU | Checking, shrinking and cleaning photos |
 | [HTTPX](https://www.python-httpx.org) | 0.29 | BSD-3-Clause | Calls to photo storage |
+| [PyJWT](https://pyjwt.readthedocs.io) with [cryptography](https://cryptography.io) | 2.15 / 51.0 | MIT / Apache-2.0 or BSD-3-Clause | Checking staff sign-in tokens |
 | [pydantic-settings](https://github.com/pydantic/pydantic-settings), [python-multipart](https://github.com/Kludex/python-multipart) | 2.16 / 0.0.34 | MIT / Apache-2.0 | Settings and form uploads |
 | [pytest](https://pytest.org) | 9.2 | MIT | Backend tests |
 
-The backend uses [Supabase](https://supabase.com) as its hosted PostgreSQL database and private photo storage, and runs on [Render](https://render.com).
+The backend uses [Supabase](https://supabase.com) as its hosted PostgreSQL database, private photo storage and staff sign-in, and runs on [Render](https://render.com).
 
 Exact versions are pinned in `frontend/package-lock.json` and `backend/requirements.txt`.
 

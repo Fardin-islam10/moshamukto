@@ -7,8 +7,8 @@ import { TourProvider } from './components/GuidedTour.jsx'
 import Home from './pages/Home.jsx'
 import NotFound from './pages/NotFound.jsx'
 
-// Public pages use <Layout>; the admin console (demo, no sign-in) uses
-// <AdminLayout>. Map (Leaflet) and charts (Recharts) are large, so those
+// Public pages use <Layout>; the open admin demo uses <AdminLayout>; real
+// reports need a sign-in and use <StaffArea>. Map (Leaflet) and charts (Recharts) are large, so those
 // pages load on demand and are then preloaded in the background.
 const loaders = {
   report: () => import('./pages/ReportSite.jsx'),
@@ -19,6 +19,7 @@ const loaders = {
   admin: () => import('./components/AdminLayout.jsx'),
   dashboard: () => import('./pages/Dashboard.jsx'),
   actions: () => import('./pages/ActionCenter.jsx'),
+  staff: () => import('./components/StaffArea.jsx'),
 }
 const ReportSite = lazy(loaders.report)
 const MapPage = lazy(loaders.map)
@@ -28,6 +29,7 @@ const ForCities = lazy(loaders.cities)
 const AdminLayout = lazy(loaders.admin)
 const Dashboard = lazy(loaders.dashboard)
 const ActionCenter = lazy(loaders.actions)
+const StaffArea = lazy(loaders.staff)
 
 export default function App() {
   useEffect(() => {
@@ -55,6 +57,9 @@ export default function App() {
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="actions" element={<ActionCenter />} />
+          </Route>
+          <Route path="staff" element={<StaffArea />}>
+            <Route index element={<ActionCenter />} />
           </Route>
         </Routes>
       </Suspense>

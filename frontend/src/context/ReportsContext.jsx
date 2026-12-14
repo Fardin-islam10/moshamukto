@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import * as service from '../services/reportService.js'
 
-// Shares the report list across pages. All reads and writes go through the
-// service layer, so swapping sample data for the real API changes nothing here.
+// Shares the sample reports across pages. In the staff area,
+// StaffReportsProvider replaces them with real ones for the same screens.
 
-const ReportsContext = createContext(null)
+const DEMO_OFFICERS = ['officer-1', 'officer-2', 'officer-3'].map((id) => ({ id }))
+
+export const ReportsContext = createContext(null)
 
 export function ReportsProvider({ children }) {
   const [reports, setReports] = useState([])
@@ -52,6 +54,10 @@ export function ReportsProvider({ children }) {
   const areaById = useMemo(() => Object.fromEntries(areas.map((a) => [a.id, a])), [areas])
 
   const value = {
+    isSample: true,
+    officers: DEMO_OFFICERS,
+    canReview: true,
+    canAssign: true,
     reports,
     areas,
     areaById,

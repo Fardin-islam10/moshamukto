@@ -2,10 +2,10 @@
 
 The FastAPI backend, started on 12 December 2026 during the Aethermind build phase.
 
-**Working now:** sending a report with a photo, private tracking codes, the public map and the list of areas.
-**Not built yet:** staff sign-in, reviews, actions, AI.
+**Working now:** sending a report with a photo, private tracking codes, the public map, staff sign-in, reviews and clean-up actions.
+**Not built yet:** dashboard figures, AI.
 
-The website's report form, tracking page and public map use this API.
+The website's report form, tracking page, public map and staff area use this API.
 
 **Online:** [moshamukto-api.onrender.com/docs](https://moshamukto-api.onrender.com/docs). It runs on Render's free plan, which sleeps after 15 idle minutes, so the first request can take about a minute. The settings are in [`render.yaml`](../render.yaml), and every push to `main` deploys again.
 
@@ -34,12 +34,33 @@ Interactive API docs: <http://localhost:8000/docs>
 | `POST /api/v1/track` | Status and dates of one report, given `{"trackingCode": "..."}` |
 | `GET /api/v1/map` | Verified reports only, rounded to about 100 m |
 
+Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
+
+| Endpoint | Role | Purpose |
+|---|---|---|
+| `GET /api/v1/staff/me` | any | Who is signed in |
+| `GET /api/v1/staff/reports` | any | The newest 500 reports, with exact positions, actions and history |
+| `GET /api/v1/staff/reports/{id}/photo` | any | The private photo |
+| `GET /api/v1/staff/officers` | any | People an action can be assigned to |
+| `POST /api/v1/staff/reports/{id}/reviews` | reviewer | Start a review, verify, reject or ask for a follow-up |
+| `POST /api/v1/staff/reports/{id}/actions` | officer | Assign an action |
+| `PATCH /api/v1/staff/actions/{id}` | officer | Mark it in progress or done; done resolves the report |
+
+Admins can do everything.
+
 Errors return a code such as `photo_invalid`, which the frontend translates.
+
+## Staff accounts
+
+1. Create the account in Supabase: **Authentication → Users → Add user**. Public sign-up is turned off.
+2. Add it to the staff list: `.venv\Scripts\python -m app.add_staff EMAIL ROLE "Display name"`, where the role is `reviewer`, `officer` or `admin`.
+
+A Supabase account that is not on the staff list gets no access. To remove someone, set `is_active` to false in the `staff` table; it takes effect at their next request.
 
 ## Privacy
 
 - Photos are re-encoded before storage, which removes GPS position, phone model and other hidden details.
-- Photos are kept in a private bucket. No endpoint shows them until face blurring is built.
+- Photos are kept in a private bucket. Only signed-in staff can see them. Faces are not blurred yet.
 - Only a hash of each tracking code is stored, so a lost code cannot be recovered.
 - Visitor addresses are used only in memory, to limit spam.
 
@@ -49,6 +70,7 @@ Errors return a code such as `photo_invalid`, which the frontend translates.
 |---|---|
 | `app/main.py` | Creates the app |
 | `app/config.py` | Settings from environment variables |
+| `app/auth.py` | Checks sign-in tokens and roles |
 | `app/db.py` | Connection pool; one transaction per request |
 | `app/domain.py` | Allowed values and report status rules |
 | `app/migrate.py`, `migrations/` | Database schema, applied in order and only once |

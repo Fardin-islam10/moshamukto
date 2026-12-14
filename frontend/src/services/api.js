@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+export async function request(path, { asBlob, ...options } = {}) {
   let response
   try {
     response = await fetch(API_URL + path, { signal: AbortSignal.timeout(TIMEOUT_MS), ...options })
@@ -24,6 +24,7 @@ async function request(path, options = {}) {
     // No connection, or the server did not answer in time.
     throw new ApiError('unreachable')
   }
+  if (asBlob && response.ok) return response.blob()
   const body = await response.json().catch(() => null)
   if (response.ok && body !== null) return body
   throw new ApiError(typeof body?.detail === 'string' ? body.detail : 'unexpected')

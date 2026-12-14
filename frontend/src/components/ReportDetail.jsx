@@ -1,17 +1,19 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, MapPin, Wrench, X } from 'lucide-react'
 import AiSuggestion from './AiSuggestion.jsx'
+import ReportPhoto from './ReportPhoto.jsx'
 import SiteTypeIcon from './SiteTypeIcon.jsx'
 import StatusBadge from './StatusBadge.jsx'
 import { PriorityBadge } from './ui.jsx'
+import { useReports } from '../context/ReportsContext.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { priorityOf, daysWaiting } from '../utils/priority.js'
-import { ACTION_TYPES, REVIEW_STATUSES, STATUS_COLOURS, STATUS_TRANSITIONS } from '../utils/constants.js'
+import { ACTION_TYPES, MAX_NOTE_LENGTH, REVIEW_STATUSES, STATUS_COLOURS, STATUS_TRANSITIONS } from '../utils/constants.js'
 
 // Review details, reviewer decisions (F4) and action tracking (F5) for one
-// report. Every button changes the prototype state through the service layer.
+// report. What the buttons change (sample data or real reports) depends on
+// where the reports come from: see ReportsContext and StaffReportsProvider.
 
-const DEMO_OFFICERS = ['officer-1', 'officer-2', 'officer-3']
 const PROGRESS = ['submitted', 'under_review', 'verified', 'action_assigned', 'resolved']
 
 function progressIndex(status) {
@@ -22,11 +24,26 @@ function progressIndex(status) {
 
 export default function ReportDetail({ report, areaName, onStatus, onAssign, onActionStatus, onClose }) {
   const { t, formatNumber, formatDateTime } = useTranslation()
+  const { isSample, officers, canReview, canAssign, loadPhoto } = useReports()
   const [actionType, setActionType] = useState(ACTION_TYPES[0])
-  const [assignedTo, setAssignedTo] = useState(DEMO_OFFICERS[0])
+  const [chosenOfficer, setChosenOfficer] = useState(null)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
+  const assignedTo = chosenOfficer ?? officers[0]?.id ?? ''
   const reviewChoices = STATUS_TRANSITIONS[report.status].filter((s) => s !== 'action_assigned' && s !== 'resolved')
   const step = progressIndex(report.status)
-  const officerLabel = (id) => t('actions.demoOfficer', { n: formatNumber(Number(id.split('-')[1])) })
+  const demoOfficer = (id) => t('actions.demoOfficer', { n: formatNumber(Number(id.split('-')[1])) })
+
+  // One change at a time, so a double click cannot send it twice.
+  const once = async (change) => {
+    if (sending.current) return
+    sending.current = true
+    setBusy(true)
+    await change()
+    sending.current = false
+    setBusy(false)
+  }
 
   return (
     <div className="card overflow-hidden">
@@ -67,6 +84,7 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
       </div>
 
       <div className="space-y-5 p-5 text-sm">
+        {!isSample && report.hasPhoto && <ReportPhoto report={report} load={loadPhoto} />}
         {/* Review details */}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
           <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.area')}</dt>
@@ -83,25 +101,40 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
             {formatDateTime(report.createdAt)}{' '}
             <span className="text-slate-500 dark:text-slate-400">({t('actionCenter.daysAgo', { days: formatNumber(daysWaiting(report)) })})</span>
           </dd>
-          <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.photo')}</dt>
-          <dd>{report.hasPhoto ? t('dashboard.detail.photoNotStored') : t('common.none')}</dd>
+          {isSample && (
+            <>
+              <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.photo')}</dt>
+              <dd>{report.hasPhoto ? t('dashboard.detail.photoNotStored') : t('common.none')}</dd>
+            </>
+          )}
           <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.note')}</dt>
-          <dd className="break-words">{report.description || t('common.none')}</dd>
+          <dd className="whitespace-pre-line break-words">{report.description || t('common.none')}</dd>
         </dl>
         <p className="text-xs text-slate-500 dark:text-slate-400">{t('dashboard.detail.exactLocationNote')}</p>
-        <AiSuggestion suggestion={report.aiSuggestion} />
+        {isSample && <AiSuggestion suggestion={report.aiSuggestion} />}
 
         {/* Reviewer decision */}
-        {REVIEW_STATUSES.includes(report.status) && (
+        {canReview && REVIEW_STATUSES.includes(report.status) && (
           <section className="rounded-xl border border-slate-200 p-4 dark:border-navy-700" data-tour="review">
             <h3 className="font-semibold">{t('review.title')}</h3>
-            <p className="muted mt-1">{t('review.help')}</p>
+            <p className="muted mt-1">{t(isSample ? 'review.help' : 'review.helpReal')}</p>
+            {!isSample && (
+              <label className="mt-3 block">
+                <span className="label">{t('review.note')}</span>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={MAX_NOTE_LENGTH} rows={2} className="field mt-1" />
+              </label>
+            )}
             <div className="mt-3 flex flex-wrap gap-2">
               {reviewChoices.map((status) => (
                 <button
                   key={status}
                   type="button"
-                  onClick={() => onStatus(status)}
+                  disabled={busy}
+                  onClick={() =>
+                    once(async () => {
+                      if (await onStatus(status, note)) setNote('')
+                    })
+                  }
                   className="btn min-h-9 px-3 text-white hover:opacity-90"
                   style={{ backgroundColor: STATUS_COLOURS[status] }}
                 >
@@ -114,13 +147,13 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
         )}
 
         {/* Assign action */}
-        {report.status === 'verified' && (
+        {canAssign && report.status === 'verified' && (
           <form
             className="rounded-xl border border-slate-200 p-4 dark:border-navy-700"
             data-tour="assign"
             onSubmit={(e) => {
               e.preventDefault()
-              onAssign({ actionType, assignedTo })
+              once(() => onAssign({ actionType, assignedTo }))
             }}
           >
             <h3 className="flex items-center gap-2 font-semibold">
@@ -138,14 +171,14 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
               </label>
               <label className="block">
                 <span className="label">{t('actions.assignee')}</span>
-                <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="field mt-1">
-                  {DEMO_OFFICERS.map((officer) => (
-                    <option key={officer} value={officer}>{officerLabel(officer)}</option>
+                <select value={assignedTo} onChange={(e) => setChosenOfficer(e.target.value)} className="field mt-1">
+                  {officers.map(({ id, name }) => (
+                    <option key={id} value={id}>{name ?? demoOfficer(id)}</option>
                   ))}
                 </select>
               </label>
             </div>
-            <button type="submit" className="btn-primary mt-3">
+            <button type="submit" disabled={busy || !assignedTo} className="btn-primary mt-3">
               {t('actions.assign')}
             </button>
           </form>
@@ -159,20 +192,20 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
               {report.actions.map((action) => (
                 <li key={action.id} className="rounded-lg bg-canvas p-3 dark:bg-navy-950">
                   <p className="font-medium">
-                    {t(`actionType.${action.actionType}`)} · {officerLabel(action.assignedTo)}
+                    {t(`actionType.${action.actionType}`)} · {isSample ? demoOfficer(action.assignedTo) : action.assignedTo}
                   </p>
                   <p className="muted mt-0.5 text-xs">
                     {t('actions.statusLabel')}: <span className="font-semibold">{t(`actionStatus.${action.status}`)}</span>
                     {action.completedAt && <> · {formatDateTime(action.completedAt)}</>}
                   </p>
-                  {action.status !== 'done' && (
+                  {canAssign && action.status !== 'done' && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {action.status === 'assigned' && (
-                        <button type="button" onClick={() => onActionStatus(action.id, 'in_progress')} className="btn-secondary min-h-9 px-3">
+                        <button type="button" disabled={busy} onClick={() => once(() => onActionStatus(action.id, 'in_progress'))} className="btn-secondary min-h-9 px-3">
                           {t('actions.start')}
                         </button>
                       )}
-                      <button type="button" onClick={() => onActionStatus(action.id, 'done')} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
+                      <button type="button" disabled={busy} onClick={() => once(() => onActionStatus(action.id, 'done'))} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
                         <Check className="h-4 w-4" aria-hidden="true" />
                         {t('actions.markDone')}
                       </button>
@@ -181,6 +214,23 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {report.history && (
+          <section>
+            <h3 className="font-semibold">{t('staff.history')}</h3>
+            <ol className="mt-2 space-y-2 border-l-2 border-slate-200 pl-4 dark:border-navy-700">
+              {report.history.map((change) => (
+                <li key={change.status + change.changedAt}>
+                  <p className="font-medium">{t(`status.${change.status}`)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {change.changedBy ?? t('staff.resident')} · {formatDateTime(change.changedAt)}
+                  </p>
+                  {change.note && <p className="mt-0.5 whitespace-pre-line break-words">{change.note}</p>}
+                </li>
+              ))}
+            </ol>
           </section>
         )}
 

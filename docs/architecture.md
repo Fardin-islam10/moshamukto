@@ -2,7 +2,7 @@
 
 **Team:** CODEVANCE
 **Document status:** Draft v0.4 (backend build decisions added)
-**Last updated:** 13 December 2026
+**Last updated:** 14 December 2026
 
 > **Scope note.** This document describes both the **hackathon prototype** (frontend only, synthetic sample data) and the **target architecture** (full system). Every component is marked:
 > 🎯 **Prototype target (Day 2)** — being built for the hackathon frontend; changes to ✅ only once deployed ·
@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 13 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track and map reports; the report form, tracking page and public map use it. The admin area still uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 14 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track, map and review reports; the report form, tracking page, public map and staff area use it. The dashboard and the open admin demo use sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -501,7 +501,7 @@ The goal is a simple, **explainable** indicator that helps officers decide where
 
 🛠️ *Planned REST endpoints (FastAPI, F6). Indicative; may change.*
 
-**Built so far (online since 13 December 2026):** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` and `GET /api/v1/areas`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m.
+**Built so far (online since 13 December 2026):** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` `GET /api/v1/areas` and the staff endpoints under `/api/v1/staff`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m.
 
 | Method | Endpoint | Role | Purpose |
 |---|---|---|---|

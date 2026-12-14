@@ -1,8 +1,7 @@
 // Sample data for the admin area, the sample map and the guided demo.
 //
 // Every function reads and writes synthetic data in this browser only
-// (localStorage). Real reports go through api.js instead. The admin area
-// moves to the API once staff sign-in exists.
+// (localStorage). Real reports go through api.js and staffApi.js instead.
 //
 // Functions are async on purpose, so callers already handle the delays and
 // failures a real API will have.
