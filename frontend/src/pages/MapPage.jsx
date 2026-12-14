@@ -166,8 +166,7 @@ export default function MapPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="eyebrow">{t('map.eyebrow')}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">{t('map.title')}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('map.title')}</h1>
           <p className="muted mt-2">{t('map.intro')}</p>
         </div>
         {isSample && <SampleBadge className="self-start sm:self-auto" />}

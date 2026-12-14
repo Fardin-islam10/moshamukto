@@ -35,8 +35,7 @@ export default function About() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 sm:py-14">
       <div className="max-w-3xl">
-        <p className="eyebrow">{t('about.eyebrow')}</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{t('about.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('about.title')}</h1>
         <p className="muted mt-3 text-lg">{t('about.intro')}</p>
       </div>
 

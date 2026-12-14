@@ -119,8 +119,7 @@ export default function TrackReport() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="eyebrow">{t('track.eyebrow')}</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">{t('track.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('track.title')}</h1>
       <p className="muted mt-2">{t('track.intro')}</p>
 
       <form onSubmit={submit} className="card mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-end">

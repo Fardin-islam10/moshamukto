@@ -149,8 +149,8 @@ All screenshots show the synthetic sample data. They were taken in Round 1, so t
 **How it works**
 
 - An **English / বাংলা** switch on every page changes the whole interface immediately. English is the default; the choice is remembered in the browser. A link ending in `?lang=bn` opens the app in Bangla.
-- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (370 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
-- Bangla uses the **Noto Sans Bengali** typeface (bundled with the app, no external font request), with Bangla digits and dates.
+- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (578 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
+- Both languages use the **Anek Bangla** typeface, which was designed for Bangla and Latin script together (bundled with the app, no external font request). Bangla text has Bangla digits and dates.
 - Allowed exceptions: proper names (MoshaMukto, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
 - The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
 
@@ -163,7 +163,7 @@ Full table with rationale: [architecture §5](docs/architecture.md#5-technology-
 | Layer | Prototype (this repository) | Target (planned) |
 |---|---|---|
 | Frontend | React 19 (Vite), Tailwind CSS 4, React Router, Lucide React icons | Same, plus PWA with offline report queue |
-| Design | Inter (English) and Noto Sans Bengali (Bangla), both self-hosted; light theme by default, optional dark theme | Same |
+| Design | Anek Bangla for both languages, self-hosted; light theme by default, optional dark theme | Same |
 | Language | React Context API + JSON translation files | Same, plus bilingual server messages |
 | Maps | Leaflet + react-leaflet with OpenStreetMap tiles | Same, plus PostGIS spatial queries |
 | Charts | Recharts | Same |
@@ -220,7 +220,7 @@ moshamukto/
 │   │   ├── check-i18n.mjs            # en/bn key-parity check (runs before every build)
 │   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
 │   ├── src/
-│   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual,
+│   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual, StoryVisual,
 │   │   │                      # LanguageSwitcher, ThemeToggle, StatusBadge, AiSuggestion, MapControls, SiteTypeIcon, ErrorBoundary
 │   │   ├── context/           # LanguageContext (language + t()), ThemeContext, ReportsContext, ToastContext
 │   │   ├── translations/      # en.json, bn.json — all user-facing text
@@ -297,11 +297,11 @@ The Bangla text is an AI-assisted draft and has not yet been reviewed by a nativ
 | **None (no AI model or AI API)** | — | The app does not call any AI service. The "AI suggestion" boxes in the admin console show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
 | OpenStreetMap tile servers | Map background tiles | Public tiles, no API key, attribution shown on every map. |
 
-No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter, Noto Sans Bengali) are bundled with the app from npm packages, so no font request leaves the site.
+No other APIs, analytics, trackers or third-party scripts are used. The font (Anek Bangla) is bundled with the app from an npm package, so no font request leaves the site.
 
 **Images**
 
-- The map illustration on the landing page is an SVG drawn in code that was written with AI assistance. It is labelled *"AI-assisted illustration"* on the page.
+- The neighbourhood map and the other drawings on the home page are SVG code written with AI assistance. No image generator was used.
 - The screenshots in `docs/images/` are real screenshots of the running prototype (captured with headless Google Chrome), not AI-generated images.
 
 **Open-source tools used**
@@ -316,8 +316,7 @@ No other APIs, analytics, trackers or third-party scripts are used. Fonts (Inter
 | [React Leaflet](https://react-leaflet.js.org) | 5.0 | Hippocratic License 2.1 | React components for Leaflet (an ethics-based licence, not OSI-approved; it does not change this project's MIT licence) |
 | [Recharts](https://recharts.org) | 3.11 | MIT | Dashboard charts |
 | [Lucide React](https://lucide.dev) | 1.86 | ISC | Icons |
-| [Fontsource: Inter](https://fontsource.org/fonts/inter) | 5.3 | SIL Open Font License 1.1 | English typeface |
-| [Fontsource: Noto Sans Bengali](https://fontsource.org/fonts/noto-sans-bengali) | 5.3 | SIL Open Font License 1.1 | Bangla typeface |
+| [Fontsource: Anek Bangla](https://fontsource.org/fonts/anek-bangla) | 5.3 | SIL Open Font License 1.1 | Typeface for Bangla and English |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data and tiles | — | ODbL (data) | Map background |
 | [FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) | 0.168 / 0.56 | MIT / BSD-3-Clause | Backend API and server |
 | [Psycopg](https://www.psycopg.org) | 3.3 | LGPL-3.0 | PostgreSQL connection |
@@ -359,5 +358,5 @@ Released under the **MIT License**. See [LICENSE](LICENSE).
 ## Acknowledgements
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Maps rendered with [Leaflet](https://leafletjs.com).
-- Bangla typeface: [Noto Sans Bengali](https://fonts.google.com/noto/specimen/Noto+Sans+Bengali) (SIL Open Font License).
+- Typeface: [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) (SIL Open Font License).
 - Public-health context draws on publications from the Directorate General of Health Services (DGHS), Bangladesh, and the World Health Organization. See the references in [docs/project-idea.md](docs/project-idea.md#17-references).

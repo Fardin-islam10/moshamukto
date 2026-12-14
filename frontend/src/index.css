@@ -9,8 +9,8 @@
    with navy text (≈7.5:1 contrast); text-on-white uses teal-700 instead,
    because #14B8A6 on white is only ≈2.5:1. Coral follows the same rule. */
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Bengali", sans-serif;
-  --font-bangla: "Noto Sans Bengali", "Inter", system-ui, sans-serif;
+  /* One family for both scripts, so Bangla and English carry equal weight. */
+  --font-sans: "Anek Bangla Variable", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
   --color-navy-950: #0b1220;
   --color-navy-900: #151f30;
@@ -21,10 +21,9 @@
   --color-coral-600: #c53030;
 }
 
-/* Bangla: Noto Sans Bengali first, and more line height so vowel signs above
-   and below the line stay readable (architecture §3.1). */
+/* Bangla gets more line height so vowel signs above and below the line stay
+   readable (architecture §3.1). */
 html[lang="bn"] body {
-  font-family: var(--font-bangla);
   line-height: 1.7;
 }
 html[lang="bn"] .leading-tight,
@@ -70,16 +69,6 @@ body {
   .muted {
     @apply text-slate-600 dark:text-slate-400;
   }
-  .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400;
-  }
-}
-
-/* Bangla has no letter case; uppercase + wide tracking only hurts it. */
-html[lang="bn"] .eyebrow {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.8rem;
 }
 
 /* ── Leaflet ─────────────────────────────────────────────────────────────── */
@@ -128,6 +117,96 @@ html[lang="bn"] .eyebrow {
   border-radius: 1rem;
   box-shadow: 0 0 0 4px #14b8a6, 0 0 0 100vmax rgba(11, 18, 32, 0.55);
   transition: box-shadow 0.2s ease;
+}
+
+/* ── Home page drawings (HeroVisual.jsx, StoryVisual.jsx) ────────────────── */
+.roof-sky {
+  --sky: #cfe5e6;
+  --wall: #f1f4f2;
+  --wall-top: #d5dddc;
+  --floor: #bdc9cc;
+  --damp: #a5b4b9;
+  background: var(--sky);
+}
+.dark .roof-sky {
+  --sky: #13263a;
+  --wall: #40566a;
+  --wall-top: #54697c;
+  --floor: #2c4054;
+  --damp: #233547;
+}
+/* The neighbourhood map: streets, blocks, parks and a river. */
+.map-ground { --damp: #cdbb91; background: #f4f9f7; }
+.map-block { fill: #dfebe7; }
+.map-park { fill: #c5e2c8; }
+.map-river { stroke: #a9cfe2; }
+.dark .map-ground { --damp: #b3a27c; background: #223448; }
+.dark .map-block { fill: #15253a; }
+.dark .map-park { fill: #1b3b3a; }
+.dark .map-river { stroke: #1f4b68; }
+.dark .map-buildings { filter: brightness(0.82) saturate(0.9); }
+.roof-wall { fill: var(--wall); }
+.roof-wall-top { fill: var(--wall-top); }
+.roof-floor { fill: var(--floor); }
+.roof-damp { fill: var(--damp); }
+.roof-shadow { fill: rgb(11 18 32 / 0.16); }
+.roof-rain { stroke: #7fa9bd; opacity: 0; }
+
+/* Water drains away when a visitor finds it. */
+.roof-water {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s ease-in, opacity 0.2s 0.3s;
+}
+.is-dry .roof-water {
+  transform: scale(0);
+  opacity: 0;
+}
+.roof-ripple {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roof-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: roof-ripple 2.8s ease-out infinite;
+  }
+  .roof-rain {
+    animation: roof-shower 2.4s ease-out forwards;
+  }
+  .roof-rain path {
+    animation: roof-drop 0.7s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-pin {
+    animation: map-pin-drop 0.5s 1.5s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+  }
+}
+/* A CNG at rest halfway down the street; with motion, it drives along it. */
+.map-cng { transform: translate(236px, 136px); }
+@media (prefers-reduced-motion: no-preference) {
+  .map-cng { animation: map-drive 16s linear infinite; }
+}
+@keyframes map-drive {
+  from { transform: translate(0, 0); opacity: 0; }
+  5% { opacity: 1; }
+  to { transform: translate(736px, 425px); }
+}
+@keyframes map-pin-drop {
+  from { transform: translateY(-60px); opacity: 0; }
+}
+@keyframes roof-ripple {
+  from { transform: scale(0.2); opacity: 0.9; }
+  70%, to { transform: scale(1.5); opacity: 0; }
+}
+@keyframes roof-shower {
+  from, 60% { opacity: 0.75; }
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes roof-drop {
+  from { transform: translate(30px, -140px); }
+  to { transform: translate(-40px, 180px); }
 }
 
 /* Visible keyboard focus everywhere. */

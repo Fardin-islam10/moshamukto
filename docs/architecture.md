@@ -145,7 +145,7 @@ flowchart TB
 
 **Typography and layout**
 
-- **Noto Sans Bengali** is self-hosted through the `@fontsource/noto-sans-bengali` package (SIL Open Font License), so no request goes to a third-party font server and the font works offline once cached. It is applied when `<html lang="bn">`.
+- **Anek Bangla** is self-hosted through the `@fontsource-variable/anek-bangla` package (SIL Open Font License), so no request goes to a third-party font server and the font works offline once cached. It covers Bangla and Latin script, so both languages use it.
 - Bangla text gets slightly more line height than English to keep vowel signs readable.
 - Layouts must not depend on English text length: no fixed-width buttons, labels may wrap, flex items use `min-w-0`, and the navigation collapses into a menu on small screens.
 - Tested at about 360 px width (small phone) and on desktop, with the longest Bangla labels; colour contrast meets WCAG AA (4.5:1 for body text) in both languages.
@@ -260,7 +260,7 @@ The schema that actually runs is [`backend/migrations/0001_initial.sql`](../back
 | Styling | **Tailwind CSS** | Fast, consistent, responsive styling. | 🎯 Prototype target |
 | Routing | React Router | Separate pages for citizen and admin views. | 🎯 Prototype target |
 | Language state | **React Context API** + JSON translation files | Built into React; no extra i18n library needed for two languages ([D10](#14-key-design-decisions)). | 🎯 Prototype target |
-| Bangla typeface | **Noto Sans Bengali** (self-hosted via `@fontsource`) | Open licence, good Bangla coverage, no third-party font requests. | 🎯 Prototype target |
+| Typeface | **Anek Bangla** (self-hosted via `@fontsource-variable`) | Open licence, good Bangla coverage, no third-party font requests. | 🎯 Prototype target |
 | Icons | **Lucide React** | Open-source, consistent icons; reduces the amount of text needed on small screens. | 🎯 Prototype target |
 | Maps | **Leaflet** + **OpenStreetMap** | Open-source, lightweight, no API key needed. | 🎯 Prototype target |
 | Charts | **Recharts** | Simple declarative React charts. | 🎯 Prototype target |
@@ -634,7 +634,7 @@ Status and site-type values exist in the frontend constants, `domain.py` and the
 | D8 | The classifier abstains below a confidence threshold. | A wrong confident suggestion can mislead reviewers more than no suggestion. | More reports are reviewed without AI help. |
 | D9 | Images are blurred by default; raw access is admin-only and logged. | Photos of homes and streets can identify people and property. | Extra processing step; reviewers occasionally need to request raw access. |
 | D10 | Bilingual from the first prototype, with a small custom `LanguageContext` instead of an i18n library. | Bangla is essential for citizen adoption; two languages with simple interpolation do not need a library, and the context is easy to explain and test. | No built-in plural rules or translation-management tooling; can move to a library (e.g. i18next) later if more languages are added. |
-| D11 | Self-host Noto Sans Bengali instead of loading it from a font CDN. | No third-party request revealing visitors' IP addresses; works offline once cached. | Slightly larger build output. |
+| D11 | Self-host Anek Bangla instead of loading it from a font CDN. | No third-party request revealing visitors' IP addresses; works offline once cached. | Slightly larger build output. |
 | D12 | Store language-neutral keys in data; translate only at display time. | One data set serves both languages and the future API stays language-independent. | Every label needs a translation key. |
 
 ---

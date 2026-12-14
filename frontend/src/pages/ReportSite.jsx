@@ -154,8 +154,7 @@ export default function ReportSite() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="mb-8 max-w-2xl">
-        <p className="eyebrow">{t('report.eyebrow')}</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">{t('report.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('report.title')}</h1>
         <p className="muted mt-2">{t('report.intro')}</p>
       </div>
 

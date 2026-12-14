@@ -44,13 +44,12 @@ export function RealBadge({ className = '' }) {
   )
 }
 
-export function SectionHeading({ eyebrow, title, intro, align = 'left', children }) {
+export function SectionHeading({ title, intro, align = 'left', children }) {
   const centred = align === 'center'
   return (
     <div className={`mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ${centred ? 'text-center sm:justify-center' : ''}`}>
       <div className={`min-w-0 ${centred ? 'mx-auto max-w-2xl' : 'max-w-2xl'}`}>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
         {intro && <p className="muted mt-3">{intro}</p>}
       </div>
       {children}

@@ -37,20 +37,15 @@ const PROBLEMS = [
 ]
 
 const FEATURES = [
-  { key: 'actionCenter', Icon: ListChecks, status: 'prototype' },
-  { key: 'map', Icon: Map, status: 'prototype' },
-  { key: 'dashboard', Icon: LayoutDashboard, status: 'prototype' },
-  { key: 'citizenApp', Icon: Globe, status: 'prototype' },
-  { key: 'tracking', Icon: ClipboardList, status: 'prototype' },
-  { key: 'ai', Icon: Sparkles, status: 'planned' },
-  { key: 'roles', Icon: ShieldCheck, status: 'prototype' },
-  { key: 'briefs', Icon: Clock, status: 'planned' },
+  { key: 'actionCenter', Icon: ListChecks },
+  { key: 'map', Icon: Map },
+  { key: 'dashboard', Icon: LayoutDashboard },
+  { key: 'citizenApp', Icon: Globe },
+  { key: 'tracking', Icon: ClipboardList },
+  { key: 'ai', Icon: Sparkles, planned: true },
+  { key: 'roles', Icon: ShieldCheck },
+  { key: 'briefs', Icon: Clock, planned: true },
 ]
-
-const STATUS_CHIP = {
-  prototype: 'bg-teal-500/10 text-teal-800 dark:text-teal-300',
-  planned: 'bg-blue-500/10 text-blue-800 dark:text-blue-300',
-}
 
 // yes / partial / no, based on public descriptions of each approach.
 const COMPARISON = {
@@ -128,8 +123,7 @@ export default function ForCities() {
       {/* Hero */}
       <section className="border-b border-slate-200/80 bg-white dark:border-navy-800 dark:bg-navy-950">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="eyebrow">{t('cities.eyebrow')}</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{t('cities.title')}</h1>
+          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t('cities.title')}</h1>
           <p className="muted mt-5 max-w-2xl text-lg">{t('cities.intro')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" onClick={start} className="btn-primary h-12 px-5 text-base">
@@ -146,13 +140,13 @@ export default function ForCities() {
 
       {/* Problems for the city */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <SectionHeading eyebrow={t('cities.problems.eyebrow')} title={t('cities.problems.title')} />
-        <div className="grid gap-4 md:grid-cols-3">
+        <SectionHeading title={t('cities.problems.title')} />
+        <div className="grid gap-8 md:grid-cols-3 md:gap-10">
           {PROBLEMS.map(({ key, Icon }) => (
-            <div key={key} className="card p-6">
+            <div key={key}>
               <Icon className="h-6 w-6 text-coral-600 dark:text-coral-400" aria-hidden="true" />
-              <h3 className="mt-4 font-semibold">{t(`cities.problems.items.${key}.title`)}</h3>
-              <p className="muted mt-1.5 text-sm">{t(`cities.problems.items.${key}.text`)}</p>
+              <h3 className="mt-3 text-lg font-bold">{t(`cities.problems.items.${key}.title`)}</h3>
+              <p className="muted mt-1.5">{t(`cities.problems.items.${key}.text`)}</p>
             </div>
           ))}
         </div>
@@ -161,16 +155,18 @@ export default function ForCities() {
       {/* What the city gets */}
       <section className="bg-white py-16 dark:bg-navy-900/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHeading eyebrow={t('cities.features.eyebrow')} title={t('cities.features.title')} intro={t('cities.features.intro')} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ key, Icon, status }) => (
-              <div key={key} className="card p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <Icon className="h-5 w-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CHIP[status]}`}>{t(`common.${status}`)}</span>
+          <SectionHeading title={t('cities.features.title')} intro={t('cities.features.intro')} />
+          <div className="grid gap-x-12 gap-y-7 md:grid-cols-2">
+            {FEATURES.map(({ key, Icon, planned }) => (
+              <div key={key} className="flex gap-4">
+                <Icon className="mt-0.5 h-6 w-6 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <div>
+                  <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
+                    {t(`cities.features.items.${key}.title`)}
+                    {planned && <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-800 dark:text-blue-300">{t('common.planned')}</span>}
+                  </h3>
+                  <p className="muted mt-1">{t(`cities.features.items.${key}.text`)}</p>
                 </div>
-                <h3 className="mt-3 font-semibold">{t(`cities.features.items.${key}.title`)}</h3>
-                <p className="muted mt-1 text-sm">{t(`cities.features.items.${key}.text`)}</p>
               </div>
             ))}
           </div>
@@ -179,7 +175,7 @@ export default function ForCities() {
 
       {/* Comparison */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-labelledby="compare-title">
-        <SectionHeading eyebrow={t('cities.compare.eyebrow')} title={<span id="compare-title">{t('cities.compare.title')}</span>} intro={t('cities.compare.intro')} />
+        <SectionHeading title={<span id="compare-title">{t('cities.compare.title')}</span>} intro={t('cities.compare.intro')} />
         <div className="card relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-canvas text-xs text-slate-500 dark:border-navy-700 dark:bg-navy-950 dark:text-slate-400">
@@ -212,7 +208,7 @@ export default function ForCities() {
       {/* Proposed plans */}
       <section className="bg-white py-16 dark:bg-navy-900/40" aria-labelledby="plans-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHeading eyebrow={t('cities.plans.eyebrow')} title={<span id="plans-title">{t('cities.plans.title')}</span>} intro={t('cities.plans.intro')} />
+          <SectionHeading title={<span id="plans-title">{t('cities.plans.title')}</span>} intro={t('cities.plans.intro')} />
           <div className="grid gap-4 lg:grid-cols-3" data-tour="plans">
             {PLANS.map(({ key, Icon, featured }) => (
               <div key={key} className={`card flex flex-col p-6 ${featured ? 'ring-2 ring-teal-500' : ''}`}>
@@ -242,7 +238,7 @@ export default function ForCities() {
 
       {/* Calculator */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-labelledby="calc-title">
-        <SectionHeading eyebrow={t('cities.calc.eyebrow')} title={<span id="calc-title">{t('cities.calc.title')}</span>} intro={t('cities.calc.intro')}>
+        <SectionHeading title={<span id="calc-title">{t('cities.calc.title')}</span>} intro={t('cities.calc.intro')}>
           <div className="flex shrink-0 gap-2">
             <button
               type="button"

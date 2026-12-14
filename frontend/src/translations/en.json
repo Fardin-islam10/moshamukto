@@ -32,7 +32,7 @@
     "mapData": "Map data",
     "osm": "© OpenStreetMap contributors",
     "about": "Community reporting for dengue prevention in Bangladesh: citizens report, reviewers verify, officers act.",
-    "dataNotice": "Hackathon prototype. The admin demo, home page figures and sample map use made-up data. It is not a source of dengue surveillance information.",
+    "dataNotice": "Hackathon prototype. The admin demo and sample map use made-up data. It is not a source of dengue surveillance information.",
     "explore": "Explore",
     "teamTitle": "Team",
     "hackathon": "Hackathon project · Bangladesh · Open source",
@@ -50,109 +50,72 @@
     "research": "Research"
   },
   "home": {
-    "ctaReport": "Report a Potential Site",
-    "ctaMap": "Explore Intelligence Map",
-    "badge": "Hackathon prototype · Bangladesh",
-    "headline": "Turning Community Intelligence into Dengue Prevention.",
-    "subhead": "Identify potential breeding environments, visualize geographic patterns and support preventive action through community-powered intelligence.",
-    "trust": {
-      "humans": "Humans make every decision",
-      "bilingual": "English and বাংলা",
-      "privacy": "Privacy-first design"
-    },
-    "visual": {
-      "alt": "Illustration of the intelligence map with report points coloured by status",
-      "title": "Intelligence map",
-      "label": "AI-assisted illustration",
-      "cardEyebrow": "Potential site",
-      "cardStatus": "Verified by a reviewer"
-    },
-    "impact": {
-      "title": "Demonstration figures",
-      "reports": "Reports in the sample data",
-      "verified": "Verified potential sites",
-      "resolved": "Sites resolved",
-      "areas": "Sample areas",
-      "note": "Calculated live from the synthetic sample data in your browser. These are not real reports and do not describe dengue in Bangladesh."
-    },
-    "how": {
-      "eyebrow": "The closed loop",
-      "title": "How it works",
-      "intro": "From a resident's photo to a resolved site, with a human decision at every step.",
-      "steps": {
-        "report": {
-          "title": "Report",
-          "text": "A resident photographs standing water and marks its location."
-        },
-        "analyze": {
-          "title": "Analyze",
-          "text": "AI will check image quality and suggest a site type, or make no suggestion when unsure. Not active in this prototype."
-        },
-        "verify": {
-          "title": "Verify",
-          "text": "A trained reviewer confirms whether the photo shows a potential breeding site."
-        },
-        "act": {
-          "title": "Act",
-          "text": "An officer assigns a clean-up or treatment and tracks it until it is resolved."
-        }
+    "ctaReport": "Report standing water",
+    "headline": "Seen standing water?\nSend us a photo.",
+    "subhead": "Report it from anywhere in Bangladesh: your home, the street, a building site or a roof. A person checks every report, and you can follow yours with a private code.",
+    "scene": {
+      "label": "Illustrated map with standing water in five places",
+      "start": "Water can collect anywhere after rain. Tap the 5 pins to clear it.",
+      "left": "{count} left to clear",
+      "empty": "Empty the water: {site}",
+      "dry": "{site}: now dry",
+      "done": "All 5 places are dry. Have you seen one near you?",
+      "again": "Start again",
+      "found": {
+        "container": "A drum outside a home. Keep a tight lid on it.",
+        "tyre": "Old tyres by the road. Store them dry and under cover.",
+        "rooftop": "A puddle on a roof. Sweep it dry after rain.",
+        "drain": "A blocked street drain. Clear the leaves so water can flow.",
+        "construction": "A mixing tray at a building site. Empty it after work."
       }
     },
-    "features": {
-      "eyebrow": "Platform",
-      "title": "Built for residents, reviewers and officers",
-      "intro": "Each feature is marked with its real status. Nothing labelled Planned or Research exists in this prototype.",
-      "items": {
-        "reporting": {
-          "title": "Citizen reporting",
-          "text": "Photo, category and location in about a minute, on any phone."
-        },
-        "map": {
-          "title": "Intelligence map",
-          "text": "Filter reports by area, status and category on an OpenStreetMap base."
-        },
-        "verification": {
-          "title": "Human verification",
-          "text": "Trained reviewers verify, reject or flag every report for follow-up."
-        },
-        "actions": {
-          "title": "Action Center",
-          "text": "Assign clean-ups and larvicide treatment, and track them to resolution."
-        },
-        "bilingual": {
-          "title": "English and বাংলা",
-          "text": "The whole interface in both languages, remembered on each device."
-        },
-        "privacy": {
-          "title": "Privacy by design",
-          "text": "Approximate public locations, and no names or phone numbers collected."
-        },
-        "ai": {
-          "title": "AI-assisted triage",
-          "text": "Image quality checks and site-type suggestions that a reviewer confirms or rejects."
-        },
-        "indicator": {
-          "title": "Area Attention Indicator",
-          "text": "An explainable area indicator, to be built only after validation with public-health experts."
-        }
+    "story": {
+      "title": "What happens to your photo",
+      "intro": "In this prototype, our team does the checking and tracking. In a full rollout, city corporation staff would.",
+      "report": {
+        "title": "You report it",
+        "text": "Take a photo, choose what you see and mark the place. It takes about a minute, and we never ask for your name or phone number."
+      },
+      "check": {
+        "title": "A person checks it",
+        "text": "A reviewer looks at the photo, then verifies or rejects the report. Only verified reports go on the public map."
+      },
+      "cleanUp": {
+        "title": "The clean-up is tracked",
+        "text": "An officer gets the job and updates it until it is done. Your private code shows you each step."
+      },
+      "planned": "Planned: AI will point out blurry photos and suggest the type of site. A person will still decide."
+    },
+    "residents": {
+      "title": "For residents",
+      "points": {
+        "a": "Works in any phone browser, in Bangla or English.",
+        "b": "Hidden details in your photo, such as its GPS position, are removed.",
+        "c": "The public map shows only an approximate place.",
+        "d": "Follow your report with a private code. No account needed."
+      },
+      "map": "See the public map"
+    },
+    "teams": {
+      "title": "For city teams",
+      "points": {
+        "a": "See every new report in one queue, with its photo and location.",
+        "b": "Assign a clean-up and follow it until it is done.",
+        "c": "See how long each stage takes.",
+        "d": "Reviewers, officers and administrators each have their own access."
       }
     },
     "sdg": {
-      "badge": "SDG 3 · Good Health and Well-being",
       "title": "Aligned with Sustainable Development Goal 3",
       "intro": "MoshaMukto is designed to support health targets adopted by all UN member states, including Bangladesh, under the 2030 Agenda.",
       "items": {
         "t33": {
-          "title": "Target 3.3 · Communicable diseases",
+          "title": "Target 3.3: Communicable diseases",
           "text": "Target 3.3 includes ending the epidemics of neglected tropical diseases, a group in which WHO includes dengue. Finding and removing breeding sites is a core part of dengue prevention."
         },
         "t3d": {
-          "title": "Target 3.d · Early warning",
+          "title": "Target 3.d: Early warning",
           "text": "Target 3.d calls for stronger capacity for early warning and management of health risks. Structured community reports could add an early, local signal for prevention teams."
-        },
-        "local": {
-          "title": "Local participation",
-          "text": "A bilingual, mobile-first design so that residents across Bangladesh can take part."
         }
       },
       "note": "This describes how the project is designed to align with SDG 3. It has not been evaluated, and we make no claim of measured impact."
@@ -219,7 +182,6 @@
       "codeNote": "Save this code now. It is the only way to check your report from another device, and we cannot recover it.",
       "remembered": "We also saved it on this device, on the Track page."
     },
-    "eyebrow": "Citizen report",
     "aside": {
       "nextTitle": "What happens next",
       "next": {
@@ -315,7 +277,6 @@
     "disclaimer": "These are observations reported by citizens, not dengue cases. Locations are shown approximately (to about 100 m) to protect privacy.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "eyebrow": "Geospatial view",
     "resetFilters": "Reset filters",
     "areaFilter": "Area",
     "allAreas": "All areas",
@@ -500,14 +461,13 @@
       },
       "sample": {
         "title": "Honest about the data",
-        "text": "Reports sent through the form are real. The admin demo, home page figures and sample map use made-up data, and any AI output is marked as a demo."
+        "text": "Reports sent through the form are real. The admin demo and sample map use made-up data, and any AI output is marked as a demo."
       }
     },
     "languageTitle": "English and Bangla",
     "languageText": "The whole interface is available in English and Bangla. Use the language switch at the top of any page; your choice is remembered in this browser. Notes written by citizens are shown as written and are not translated.",
-    "eyebrow": "About the project",
     "teamTitle": "Team CODEVANCE",
-    "teamText": "MoshaMukto is built by Team CODEVANCE for a hackathon in Bangladesh. Team member names and roles will be added by the team.",
+    "teamText": "MoshaMukto is built by Team CODEVANCE for a hackathon in Bangladesh.",
     "data": {
       "title": "How we handle your data",
       "what": "What we store",
@@ -645,7 +605,6 @@
     }
   },
   "track": {
-    "eyebrow": "Report status",
     "title": "Track your report",
     "intro": "Enter the private code you received after submitting, to see what has happened since.",
     "inputLabel": "Private tracking code",
@@ -700,11 +659,9 @@
     "refresh": "Check again"
   },
   "cities": {
-    "eyebrow": "For city corporations and pourashavas",
     "title": "Turn residents’ reports into targeted, tracked prevention work",
     "intro": "MoshaMukto gives your health and conservancy teams one place to receive verified citizen reports, assign clean-ups and show residents that action was taken.",
     "problems": {
-      "eyebrow": "The challenge",
       "title": "Why breeding sites are hard to manage today",
       "items": {
         "search": {
@@ -722,9 +679,8 @@
       }
     },
     "features": {
-      "eyebrow": "What your team gets",
       "title": "Built around the work your teams already do",
-      "intro": "Each item shows its real status. Prototype items can be tried in this demo with sample data.",
+      "intro": "Everything here works today, except the items marked Planned.",
       "items": {
         "actionCenter": {
           "title": "Action Center",
@@ -761,7 +717,6 @@
       }
     },
     "compare": {
-      "eyebrow": "How it compares",
       "title": "What existing approaches leave open",
       "intro": "MoshaMukto is designed to complement inspection drives and existing tools, not replace them.",
       "capability": "Capability",
@@ -786,7 +741,6 @@
       "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto's features shown here run online in this prototype."
     },
     "plans": {
-      "eyebrow": "Proposed plans",
       "title": "Start small, then scale city-wide",
       "intro": "Free for residents, always. Local governments pay for the operations tools.",
       "proposed": "Proposed",
@@ -825,7 +779,6 @@
       }
     },
     "calc": {
-      "eyebrow": "Cost calculator",
       "title": "Compare staff time per breeding site found",
       "intro": "Enter your own numbers. Nothing is pre-filled, and nothing here is data from any city corporation.",
       "example": "Fill illustrative example",

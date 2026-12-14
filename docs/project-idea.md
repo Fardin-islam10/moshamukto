@@ -158,7 +158,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 
 - An **English / বাংলা** switcher on every page; English is the initial default; the choice is remembered in the browser (`localStorage`) and the whole interface changes immediately.
 - No hard-coded user-facing text in components: navigation, buttons, form labels, form validation, notifications, report statuses, map controls, chart labels and dashboard descriptions all come from translation files.
-- **Noto Sans Bengali** for Bangla text, tested on desktop and mobile, including long Bangla labels.
+- **Anek Bangla** for Bangla text, tested on desktop and mobile, including long Bangla labels.
 - No mixed-language screens, except proper technical terms (for example *OpenStreetMap*), report IDs, and text written by citizens, which is shown as entered and never machine-translated.
 - Bangla wording is treated as a draft until a native Bangla speaker has reviewed it.
 
@@ -292,7 +292,7 @@ A pilot would also track AI-specific measures (override rate, abstention rate, m
 ### 11.2 In scope for the hackathon
 
 - React (Vite) + Tailwind CSS + React Router frontend prototype, with Lucide React icons.
-- Bilingual English / Bangla interface (F12) using the React Context API, JSON translation files and Noto Sans Bengali.
+- Bilingual English / Bangla interface (F12) using the React Context API, JSON translation files and Anek Bangla.
 - Leaflet + OpenStreetMap map.
 - Recharts dashboard charts.
 - Synthetic sample JSON, with changes kept in `localStorage` (clearly labelled).
@@ -317,7 +317,7 @@ Work is done in priority order, so that if time runs out the most important part
 
 | Order | Work | Done when |
 |---|---|---|
-| 0 | Scaffold (Vite, Tailwind, React Router), `LanguageContext`, `en.json` / `bn.json`, language switcher, Noto Sans Bengali, synthetic sample data and service layer. | Switching language changes the app shell immediately and survives a page reload. |
+| 0 | Scaffold (Vite, Tailwind, React Router), `LanguageContext`, `en.json` / `bn.json`, language switcher, Anek Bangla, synthetic sample data and service layer. | Switching language changes the app shell immediately and survives a page reload. |
 | 1 | **Citizen reporting workflow (F1).** | A report can be submitted in either language, with translated validation, and appears in the data. |
 | 2 | **Interactive map (F2).** | Reports show on the map with status filters, translated controls and translated pop-ups. |
 | 3 | **Admin dashboard (F3, F4, F5).** | Summary cards and charts with translated labels; a reviewer can verify a report and an officer can assign and complete an action. |
