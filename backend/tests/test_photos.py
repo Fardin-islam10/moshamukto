@@ -52,7 +52,16 @@ def test_damaged_and_unsupported_images_are_refused(photo):
             clean_photo(data)
 
 
-def test_huge_dimensions_are_refused(monkeypatch):
-    monkeypatch.setattr(photos, "MAX_PIXELS", 100)
+@pytest.mark.parametrize("kind", ["JPEG", "PNG", "WEBP"])
+def test_huge_dimensions_are_refused(monkeypatch, kind):
+    monkeypatch.setitem(photos.MAX_PIXELS, kind, 100)
+    assert clean_photo(encode(Image.new("RGB", (10, 10)), kind))
     with pytest.raises(PhotoError, match="photo_too_large"):
-        clean_photo(encode(Image.new("RGB", (11, 10)), "PNG"))
+        clean_photo(encode(Image.new("RGB", (11, 10)), kind))
+
+
+def test_small_file_that_unpacks_to_a_huge_image_is_refused():
+    data = encode(Image.new("RGB", (5000, 5000)), "PNG")
+    assert len(data) < 200_000
+    with pytest.raises(PhotoError, match="photo_too_large"):
+        clean_photo(data)
