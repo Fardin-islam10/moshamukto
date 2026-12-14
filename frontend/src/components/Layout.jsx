@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Camera, FlaskConical, LayoutDashboard, Menu, X } from 'lucide-react'
+import { Camera, FlaskConical, Menu, X } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
@@ -8,11 +8,12 @@ import { Logo } from './ui.jsx'
 
 // Public site layout: top navigation, prototype notice and footer.
 
+// The menu holds only what residents need. The city page and the admin demo are
+// linked from the home page (city teams section) and the footer.
 const NAV_ITEMS = [
   { to: '/', key: 'nav.home', end: true },
   { to: '/#how-it-works', key: 'nav.howItWorks', hash: true },
   { to: '/map', key: 'nav.map' },
-  { to: '/for-cities', key: 'nav.forCities' },
   { to: '/about', key: 'nav.about' },
 ]
 
@@ -107,10 +108,6 @@ export default function Layout() {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Link to="/admin" className="btn-ghost hidden xl:inline-flex">
-              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-              {t('nav.adminDemo')}
-            </Link>
             <LanguageSwitcher />
             <div className="hidden sm:block">
               <ThemeToggle />
@@ -140,9 +137,6 @@ export default function Layout() {
                   {t(item.key)}
                 </NavLink>
               ))}
-              <NavLink to="/admin" className={() => linkClass({ to: '/admin' })}>
-                {t('nav.adminDemo')}
-              </NavLink>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <div className="sm:hidden">
