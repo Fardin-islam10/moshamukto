@@ -156,7 +156,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 
 **What this means in the prototype (🎯 Day 2 target)**
 
-- An **English / বাংলা** switcher on every page; English is the initial default; the choice is remembered in the browser (`localStorage`) and the whole interface changes immediately.
+- An **English / বাংলা** switcher on every page; Bangla is the initial default; the choice is remembered in the browser (`localStorage`) and the whole interface changes immediately.
 - No hard-coded user-facing text in components: navigation, buttons, form labels, form validation, notifications, report statuses, map controls, chart labels and dashboard descriptions all come from translation files.
 - **Anek Bangla** for Bangla text, tested on desktop and mobile, including long Bangla labels.
 - No mixed-language screens, except proper technical terms (for example *OpenStreetMap*), report IDs, and text written by citizens, which is shown as entered and never machine-translated.

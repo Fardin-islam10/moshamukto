@@ -7,16 +7,29 @@ import { DEFAULT_LANGUAGE, LANGUAGES } from '../utils/constants.js'
 // Components never contain user-facing sentences; they call t('key').
 
 const DICTIONARIES = { en, bn }
-const STORAGE_KEY = 'dw.language'
+// Holds a language only once the visitor has chosen one. (An earlier version
+// saved English for everybody under 'dw.language', so that key is ignored.)
+const STORAGE_KEY = 'dw.languageChoice'
+
+function remember(language) {
+  try {
+    localStorage.setItem(STORAGE_KEY, language)
+  } catch {
+    /* storage unavailable (e.g. private mode): the choice is simply not remembered */
+  }
+}
 const LOCALES = { en: 'en-GB', bn: 'bn-BD' }
 
 export const LanguageContext = createContext(null)
 
 function readStoredLanguage() {
-  // A link such as /map?lang=bn opens the app in Bangla (handy for sharing
+  // A link such as /map?lang=en opens the app in English (handy for sharing
   // and for the demo); the choice is then remembered like a manual switch.
   const fromUrl = new URLSearchParams(window.location.search).get('lang')
-  if (LANGUAGES.includes(fromUrl)) return fromUrl
+  if (LANGUAGES.includes(fromUrl)) {
+    remember(fromUrl)
+    return fromUrl
+  }
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     return LANGUAGES.includes(stored) ? stored : DEFAULT_LANGUAGE
@@ -37,19 +50,16 @@ function interpolate(text, params) {
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(readStoredLanguage)
 
-  // Keep <html lang> in sync: it selects the Bangla font in CSS and tells
+  // Keep <html lang> in sync: it sets the Bangla line height in CSS and tells
   // screen readers which language to use.
   useEffect(() => {
     document.documentElement.lang = language
-    try {
-      localStorage.setItem(STORAGE_KEY, language)
-    } catch {
-      /* storage unavailable (e.g. private mode): the choice is simply not remembered */
-    }
   }, [language])
 
   const setLanguage = useCallback((next) => {
-    if (LANGUAGES.includes(next)) setLanguageState(next)
+    if (!LANGUAGES.includes(next)) return
+    remember(next)
+    setLanguageState(next)
   }, [])
 
   const t = useCallback(

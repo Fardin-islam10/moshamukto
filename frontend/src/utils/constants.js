@@ -1,8 +1,8 @@
 // Language-neutral values shared by the whole app. These match
 // docs/architecture.md §6–§7 exactly; labels come from the translation files.
 
-export const LANGUAGES = ['en', 'bn']
-export const DEFAULT_LANGUAGE = 'en'
+export const LANGUAGES = ['bn', 'en']
+export const DEFAULT_LANGUAGE = 'bn'
 
 export const REPORT_STATUSES = [
   'submitted',

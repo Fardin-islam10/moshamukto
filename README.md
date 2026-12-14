@@ -148,7 +148,7 @@ All screenshots show the synthetic sample data. They were taken in Round 1, so t
 
 **How it works**
 
-- An **English / বাংলা** switch on every page changes the whole interface immediately. English is the default; the choice is remembered in the browser. A link ending in `?lang=bn` opens the app in Bangla.
+- An **English / বাংলা** switch on every page changes the whole interface immediately. Bangla is the default; a visitor's own choice is remembered in the browser. A link ending in `?lang=en` opens the app in English.
 - All interface text lives in `frontend/src/translations/en.json` and `bn.json` (578 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
 - Both languages use the **Anek Bangla** typeface, which was designed for Bangla and Latin script together (bundled with the app, no external font request). Bangla text has Bangla digits and dates.
 - Allowed exceptions: proper names (MoshaMukto, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
@@ -191,7 +191,7 @@ npm test             # unit tests for the response-time calculations
 - **The website needs no API keys or secrets.** In development it expects the API at `http://localhost:8000` ([how to run it](backend/README.md)); set `VITE_API_URL` to use another address. The admin area and guided demo work without it.
 - Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/staff` and `/staff/dashboard` real reports (staff sign-in) · `/admin` and `/admin/actions` open admin demo on sample data.
 - To restore the original sample data, use **Reset sample data** in the admin console.
-- Add `?lang=bn` to any address to open it in Bangla.
+- The app opens in Bangla. Add `?lang=en` to any address to open it in English.
 - `node scripts/generate-sample-data.mjs src/data/sampleReports.json` regenerates the synthetic data (fixed seed, so the output is identical).
 
 ## Deployment

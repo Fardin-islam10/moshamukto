@@ -135,7 +135,7 @@ flowchart TB
 
 **Behaviour**
 
-- **Default and persistence.** English is the initial default. The choice is stored in `localStorage` (key `dw.language`, value `en` or `bn`) and restored on the next visit; any other stored value is ignored.
+- **Default and persistence.** Bangla is the initial default. A visitor's own choice is stored in `localStorage` (key `dw.languageChoice`, value `en` or `bn`) and restored on the next visit; any other stored value is ignored.
 - **Immediate switching.** Every component reads text through `t()`, so changing the language re-renders the whole interface at once, with no reload.
 - **No hard-coded text.** Components contain translation keys, not sentences. This covers navigation, buttons, form labels, form validation, notifications, report statuses, site types, map controls and pop-ups, chart labels, tooltips and dashboard descriptions.
 - **Keys, not words, in data.** Stored values stay language-neutral (`status: "verified"`, `siteType: "tyre"`); labels are looked up as `t("status.verified")`. Synthetic area names in the sample data carry both forms (`{ "en": "...", "bn": "..." }`).
