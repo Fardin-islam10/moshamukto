@@ -170,7 +170,7 @@
       "label": "Photo",
       "help": "Photograph the standing water or container. Please avoid including people's faces or vehicle number plates.",
       "add": "Take or choose a photo",
-      "change": "Change photo",
+      "change": "Choose another",
       "remove": "Remove photo",
       "previewAlt": "Preview of the photo you selected",
       "ready": "Photo ready",
@@ -178,7 +178,10 @@
       "sizeKb": "{size} KB",
       "formats": "JPEG, PNG or WebP",
       "analysisNote": "A photo can only show a potential water-holding environment; it cannot confirm that mosquitoes are breeding. No image analysis runs yet. A person looks at every report.",
-      "preparing": "Preparing your photo…"
+      "preparing": "Preparing your photo…",
+      "takePhoto": "Take a photo",
+      "fromGallery": "Choose from gallery",
+      "retake": "Take again"
     },
     "location": {
       "label": "Location",
@@ -691,7 +694,10 @@
     "sampleMissing": {
       "title": "No sample report with ID {id}",
       "text": "Enter the private code from your own report, or open the sample report."
-    }
+    },
+    "autoUpdate": "Last checked at {time}. This page updates by itself.",
+    "checkedAt": "Last checked at {time}.",
+    "refresh": "Check again"
   },
   "cities": {
     "eyebrow": "For city corporations and pourashavas",

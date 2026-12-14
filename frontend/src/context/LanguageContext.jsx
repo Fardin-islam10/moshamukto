@@ -76,6 +76,8 @@ export function LanguageProvider({ children }) {
       formatNumber: (n) => numberFormat.format(n),
       formatDate: (iso, options = { day: 'numeric', month: 'short', year: 'numeric' }) =>
         new Intl.DateTimeFormat(locale, options).format(new Date(iso)),
+      formatTime: (iso) =>
+        new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso)),
       formatDateTime: (iso) =>
         new Intl.DateTimeFormat(locale, {
           day: 'numeric',

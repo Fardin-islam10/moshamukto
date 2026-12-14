@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, CheckCircle2, ImagePlus, ScanSearch, Trash2, Upload } from 'lucide-react'
+import { AlertCircle, Camera, CheckCircle2, ImagePlus, Images, ScanSearch, Trash2, Upload } from 'lucide-react'
 import FormStep from './FormStep.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { MAX_PHOTO_MB } from '../utils/constants.js'
 import { shrinkPhoto } from '../utils/photo.js'
+
+// Newer Android phones offer only the gallery for a plain file input, so phones
+// and tablets get one button for each. Computers need just the file picker.
+const hasTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 
 // Step 1 of the report form. `photo` is null or { name, blob, url }.
 // `error` is the element shown when the form was submitted without a photo.
@@ -11,7 +15,11 @@ export default function PhotoStep({ id, photo, error, onChange }) {
   const { t, formatNumber } = useTranslation()
   const [problem, setProblem] = useState(null)
   const [preparing, setPreparing] = useState(false)
-  const input = useRef(null)
+  const [touch] = useState(hasTouchScreen)
+  const gallery = useRef(null)
+  const camera = useRef(null)
+  const openGallery = () => gallery.current?.click()
+  const openCamera = () => camera.current?.click()
 
   // Release the preview when the photo changes or the page closes.
   useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo])
@@ -48,7 +56,13 @@ export default function PhotoStep({ id, photo, error, onChange }) {
             <p className="mt-1 truncate text-sm">{photo.name}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400">{sizeLabel(photo.blob.size)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => input.current?.click()} className="btn-secondary min-h-9 px-3 py-1.5">
+              {touch && (
+                <button type="button" onClick={openCamera} className="btn-secondary min-h-9 px-3 py-1.5">
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  {t('report.photo.retake')}
+                </button>
+              )}
+              <button type="button" onClick={openGallery} className="btn-secondary min-h-9 px-3 py-1.5">
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
                 {t('report.photo.change')}
               </button>
@@ -59,12 +73,35 @@ export default function PhotoStep({ id, photo, error, onChange }) {
             </div>
           </div>
         </div>
+      ) : touch ? (
+        <div className={`mt-4 rounded-xl border-2 border-dashed p-4 ${error ? 'border-coral-600/60' : 'border-slate-300 dark:border-navy-700'}`}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <button
+              id={id}
+              type="button"
+              disabled={preparing}
+              onClick={openCamera}
+              aria-describedby={error ? `${id}-error` : undefined}
+              className="btn-primary h-14 text-base"
+            >
+              <Camera className="h-5 w-5" aria-hidden="true" />
+              {t('report.photo.takePhoto')}
+            </button>
+            <button type="button" disabled={preparing} onClick={openGallery} className="btn-secondary h-14 text-base">
+              <Images className="h-5 w-5" aria-hidden="true" />
+              {t('report.photo.fromGallery')}
+            </button>
+          </div>
+          <p role="status" className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
+            {t(preparing ? 'report.photo.preparing' : 'report.photo.formats')}
+          </p>
+        </div>
       ) : (
         <button
           id={id}
           type="button"
           disabled={preparing}
-          onClick={() => input.current?.click()}
+          onClick={openGallery}
           aria-describedby={error ? `${id}-error` : undefined}
           className={`mt-4 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-10 transition-colors hover:border-teal-500 hover:bg-teal-500/5 ${
             error ? 'border-coral-600/60' : 'border-slate-300 dark:border-navy-700'
@@ -77,8 +114,9 @@ export default function PhotoStep({ id, photo, error, onChange }) {
           <span className="text-xs text-slate-500 dark:text-slate-400">{t('report.photo.formats')}</span>
         </button>
       )}
-      {/* No `capture` attribute, so phones offer both the camera and the gallery. */}
-      <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
+      <input ref={gallery} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
+      {/* `capture` opens the back camera directly. */}
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
       {problem && (
         <p role="alert" className="mt-3 flex items-start gap-1.5 text-sm font-medium text-coral-600 dark:text-coral-400">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

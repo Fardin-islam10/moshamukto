@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { AlertCircle, LoaderCircle, Search, SearchX, Smartphone, Trash2 } from 'lucide-react'
+import { AlertCircle, LoaderCircle, RefreshCw, Search, SearchX, Smartphone, Trash2 } from 'lucide-react'
 import ReportTimeline from '../components/ReportTimeline.jsx'
 import { EmptyState } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
@@ -13,6 +13,9 @@ import { forgetReport, loadSavedReports } from '../utils/savedReports.js'
 // report from the sample data instead, for the guided demo.
 
 const CODE_LENGTH = 12
+// An open page shows staff decisions without the resident doing anything.
+const REFRESH_MS = 15_000
+const FINISHED = ['resolved', 'rejected']
 const EXAMPLE_ID = 'DW-1021'
 const clean = (code) => code.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
@@ -36,14 +39,14 @@ function sampleAsTracked(sample) {
 }
 
 export default function TrackReport() {
-  const { t, formatDate, pick } = useTranslation()
+  const { t, formatDate, formatTime, pick } = useTranslation()
   const { reports, areaById, loading } = useReports()
   const [searchParams, setSearchParams] = useSearchParams()
   const { state } = useLocation()
   const [input, setInput] = useState(state?.trackingCode ?? '')
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState(null)
-  const [result, setResult] = useState(null)
+  const [result, setResult] = useState(null) // { code, report, checkedAt }
   const [saved, setSaved] = useState(loadSavedReports)
   const latest = useRef(0)
 
@@ -61,13 +64,37 @@ export default function TrackReport() {
     setChecking(true)
     try {
       const report = await trackReport(code)
-      if (turn === latest.current) setResult(report)
+      if (turn === latest.current) setResult({ code, report, checkedAt: new Date().toISOString() })
     } catch (problem) {
       if (turn === latest.current) setError(ERRORS[problem.code] ?? 'track.error.unexpected')
     } finally {
       if (turn === latest.current) setChecking(false)
     }
   }
+
+  const shownCode = result?.code
+  const finished = FINISHED.includes(result?.report.status)
+
+  // Quietly asks again while the page is open, and as soon as someone returns to it.
+  useEffect(() => {
+    if (!shownCode || finished) return
+    const turn = latest.current
+    const refresh = async () => {
+      if (document.visibilityState !== 'visible') return
+      try {
+        const report = await trackReport(shownCode)
+        if (turn === latest.current) setResult({ code: shownCode, report, checkedAt: new Date().toISOString() })
+      } catch {
+        /* keep the last answer; the time shown tells how old it is */
+      }
+    }
+    const timer = setInterval(refresh, REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [shownCode, finished])
 
   // Arriving from "Track this report" checks that code straight away.
   useEffect(() => {
@@ -125,7 +152,18 @@ export default function TrackReport() {
             {t(error)}
           </p>
         ) : result ? (
-          <ReportTimeline report={result} areaName={areaName(result.area)} />
+          <>
+            <ReportTimeline report={result.report} areaName={areaName(result.report.area)} />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <p className="muted">
+                {t(finished ? 'track.checkedAt' : 'track.autoUpdate', { time: formatTime(result.checkedAt) })}
+              </p>
+              <button type="button" onClick={() => check(result.code)} className="btn-secondary min-h-9 px-3 py-1.5">
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                {t('track.refresh')}
+              </button>
+            </div>
+          </>
         ) : sample ? (
           <ReportTimeline report={sampleAsTracked(sample)} areaName={areaName(sample.area)} isSample />
         ) : sampleId && !loading ? (
