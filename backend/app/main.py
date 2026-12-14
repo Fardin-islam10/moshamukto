@@ -6,10 +6,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.auth import TokenVerifier
 from app.config import Settings, get_settings
 from app.db import create_pool
 from app.limits import RateLimiter, limit_body_size
-from app.routers import areas, health, reports
+from app.routers import areas, health, reports, staff
 from app.services.storage import PhotoStorage
 
 
@@ -26,10 +27,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.pool.close()
         app.state.storage.close()
 
-    app = FastAPI(title="MoshaMukto API", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="MoshaMukto API", version="0.3.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.pool = create_pool(settings)
     app.state.storage = PhotoStorage(settings)
+    app.state.tokens = TokenVerifier(settings)
     # Generous enough for people sharing one network, such as a campus.
     app.state.report_limiter = RateLimiter(limit=20, seconds=3600)
     app.state.track_limiter = RateLimiter(limit=30, seconds=60)
@@ -45,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(areas.router, prefix="/api/v1")
     app.include_router(reports.router, prefix="/api/v1")
+    app.include_router(staff.router, prefix="/api/v1")
     return app
 
 

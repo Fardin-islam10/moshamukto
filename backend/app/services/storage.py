@@ -52,6 +52,9 @@ class PhotoStorage:
             "POST", f"/object/{self.bucket}/{key}", content=photo, headers={"Content-Type": "image/jpeg"}
         )
 
+    def load(self, key: str) -> bytes:
+        return self._request("GET", f"/object/{self.bucket}/{key}").content
+
     def delete(self, key: str) -> None:
         self._request("DELETE", f"/object/{self.bucket}/{key}")
 

@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -45,3 +46,53 @@ class MapReport(ApiModel):
     area: str | None
     status: str
     is_sample: bool
+
+
+class StaffMember(ApiModel):
+    id: UUID
+    display_name: str
+    role: str
+
+
+class StaffStatusChange(StatusChange):
+    changed_by: str | None = Field(description="Empty when the resident sent the report")
+    note: str
+
+
+class StaffAction(ApiModel):
+    id: UUID
+    action_type: str
+    assigned_to: str
+    status: str
+    created_at: datetime
+    completed_at: datetime | None
+
+
+class StaffReport(ApiModel):
+    id: UUID
+    reference: str
+    lat: float
+    lng: float
+    site_type: str
+    area: str | None
+    description: str
+    status: str
+    has_photo: bool
+    is_sample: bool
+    created_at: datetime
+    actions: list[StaffAction]
+    history: list[StaffStatusChange]
+
+
+class ReviewRequest(ApiModel):
+    status: Literal["under_review", "verified", "rejected", "needs_follow_up"]
+    note: str = Field(default="", max_length=500)
+
+
+class AssignRequest(ApiModel):
+    action_type: Literal["clean_up", "larvicide", "follow_up", "other"]
+    assigned_to: UUID
+
+
+class ActionUpdate(ApiModel):
+    status: Literal["in_progress", "done"]

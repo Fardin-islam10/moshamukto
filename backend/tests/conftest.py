@@ -29,6 +29,9 @@ class FakeStorage:
             raise StorageError("test")
         self.photos[key] = photo
 
+    def load(self, key: str) -> bytes:
+        return self.photos[key]
+
     def delete(self, key: str) -> None:
         self.photos.pop(key, None)
 
