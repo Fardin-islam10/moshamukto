@@ -220,7 +220,7 @@ moshamukto/
 │   │   ├── check-i18n.mjs            # en/bn key-parity check (runs before every build)
 │   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
 │   ├── src/
-│   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual, StoryVisual,
+│   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual, StoryVisual, ScrollStory,
 │   │   │                      # LanguageSwitcher, ThemeToggle, StatusBadge, AiSuggestion, MapControls, SiteTypeIcon, ErrorBoundary
 │   │   ├── context/           # LanguageContext (language + t()), ThemeContext, ReportsContext, ToastContext
 │   │   ├── translations/      # en.json, bn.json — all user-facing text

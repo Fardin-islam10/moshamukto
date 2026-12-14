@@ -162,6 +162,11 @@ body {
   transform: scale(0);
   opacity: 0;
 }
+/* In the scroll story the water level follows the page (--dry, 0 to 1). */
+.story-drum .roof-water {
+  transform: scale(calc(1 - var(--dry)));
+  transition: none;
+}
 .roof-ripple {
   opacity: 0;
 }

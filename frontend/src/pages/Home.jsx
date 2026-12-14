@@ -1,15 +1,9 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Camera, Check, Map } from 'lucide-react'
 import HeroVisual from '../components/HeroVisual.jsx'
-import { CheckDrawing, CleanUpDrawing, ReportDrawing } from '../components/StoryVisual.jsx'
+import ScrollStory from '../components/ScrollStory.jsx'
 import { TourButton } from '../components/GuidedTour.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
-
-const STORY = [
-  { key: 'report', Drawing: ReportDrawing },
-  { key: 'check', Drawing: CheckDrawing, planned: true },
-  { key: 'cleanUp', Drawing: CleanUpDrawing },
-]
 
 // Only things that work today. Planned work is marked where it is mentioned.
 const POINTS = ['a', 'b', 'c', 'd']
@@ -29,7 +23,7 @@ function PointList({ name, tickClass }) {
 }
 
 export default function Home() {
-  const { t, formatNumber } = useTranslation()
+  const { t } = useTranslation()
 
   return (
     <div>
@@ -51,27 +45,12 @@ export default function Home() {
         <HeroVisual />
       </section>
 
-      {/* What happens to a report, told as one picture in three parts */}
+      {/* What happens to a report, told as the visitor scrolls */}
       <section id="how-it-works" className="scroll-mt-16 bg-white py-16 sm:py-24 dark:bg-navy-950" aria-labelledby="story-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <h2 id="story-title" className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('home.story.title')}</h2>
           <p className="muted mt-3 max-w-2xl text-lg">{t('home.story.intro')}</p>
-          <ol className="mt-10 grid gap-y-10 md:grid-cols-3">
-            {STORY.map(({ key, Drawing, planned }, index) => (
-              <li key={key} className="group">
-                <div className="roof-sky overflow-hidden rounded-2xl md:-mr-px md:rounded-none md:group-last:mr-0 md:group-first:rounded-l-3xl md:group-last:rounded-r-3xl">
-                  <Drawing />
-                </div>
-                <div className="mt-6 md:pr-8">
-                  <h3 className="text-xl font-bold">
-                    {formatNumber(index + 1)}. {t(`home.story.${key}.title`)}
-                  </h3>
-                  <p className="muted mt-2">{t(`home.story.${key}.text`)}</p>
-                  {planned && <p className="mt-3 border-l-2 border-blue-500 pl-3 text-sm text-slate-600 dark:text-slate-400">{t('home.story.planned')}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <ScrollStory />
         </div>
       </section>
 
