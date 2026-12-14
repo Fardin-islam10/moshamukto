@@ -13,18 +13,22 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ArrowRight, CheckCircle2, ClipboardList, Hourglass, Inbox, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ClipboardList, Clock, Hourglass, Inbox, ShieldCheck, Timer } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
-import { EmptyState, PageTitle, PriorityBadge, SampleBadge, StatCard } from '../components/ui.jsx'
+import { EmptyState, PageTitle, PriorityBadge, RealBadge, SampleBadge, StatCard } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
+import { dhakaDay, readableDuration, responseTimes } from '../utils/responseTimes.js'
 import { REPORT_STATUSES, REVIEW_STATUSES, SITE_TYPES, STATUS_COLOURS } from '../utils/constants.js'
 
-// F3 — Analytics dashboard over the synthetic sample data. Every figure is a
-// plain count of citizen observations; nothing here is a forecast or a
-// dengue-risk score. Charts have animation turned off on purpose.
+// F3 — Analytics dashboard, for the open demo (sample data) and the staff area
+// (real reports). Every figure is a plain count of citizen observations or a
+// waiting time; nothing here is a forecast or a dengue-risk score. Charts have animation turned off on purpose.
+
+// With fewer finished reports than this, say that the figures prove little.
+const ENOUGH_REPORTS = 10
 
 const VERIFIED_EVER = ['verified', 'action_assigned', 'resolved']
 
@@ -53,9 +57,34 @@ function ChartCard({ title, description, children, className = '', height = 'h-7
   )
 }
 
+function ResponseTimes({ reports }) {
+  const { t, formatNumber } = useTranslation()
+  const times = responseTimes(reports)
+  const show = ({ time }) => {
+    if (time === null) return '—'
+    const { unit, value } = readableDuration(time)
+    return t(`dashboard.times.${unit}`, { n: formatNumber(value) })
+  }
+  const finished = ({ count }) => t('dashboard.times.basedOn', { count: formatNumber(count) })
+  return (
+    <section aria-labelledby="response-times">
+      <h2 id="response-times" className="font-semibold">{t('dashboard.times.title')}</h2>
+      <p className="muted text-sm">{t('dashboard.times.intro')}</p>
+      <div className="mt-3 grid gap-4 sm:grid-cols-3">
+        <StatCard Icon={Clock} label={t('dashboard.times.decision')} value={show(times.decision)} hint={finished(times.decision)} tone="blue" />
+        <StatCard Icon={Timer} label={t('dashboard.times.cleanUp')} value={show(times.cleanUp)} hint={finished(times.cleanUp)} tone="green" />
+        <StatCard Icon={Hourglass} label={t('dashboard.times.waiting')} value={show(times.waiting)} hint={t('dashboard.times.open', { count: formatNumber(times.waiting.count) })} tone="amber" />
+      </div>
+      {Math.min(times.decision.count, times.cleanUp.count) < ENOUGH_REPORTS && (
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('dashboard.times.fewReports')}</p>
+      )}
+    </section>
+  )
+}
+
 export default function Dashboard() {
   const { t, formatNumber, formatDate, pick } = useTranslation()
-  const { reports, areas, areaById } = useReports()
+  const { isSample, actionsPath, reports, areas, areaById } = useReports()
   const [areaFilter, setAreaFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
 
@@ -71,13 +100,13 @@ export default function Dashboard() {
     const byDay = {}
     const resolvedByDay = {}
     data.forEach((r) => {
-      const day = r.createdAt.slice(0, 10)
+      const day = dhakaDay(r.createdAt)
       byDay[day] = (byDay[day] ?? 0) + 1
     })
     data.forEach((r) =>
       r.actions.forEach((a) => {
         if (a.completedAt) {
-          const day = a.completedAt.slice(0, 10)
+          const day = dhakaDay(a.completedAt)
           resolvedByDay[day] = (resolvedByDay[day] ?? 0) + 1
         }
       }),
@@ -92,12 +121,14 @@ export default function Dashboard() {
     return out
   }, [data])
 
-  const geo = areas
-    .filter((a) => areaFilter === 'all' || a.id === areaFilter)
-    .map((a) => {
-      const inArea = data.filter((r) => r.area === a.id)
+  // Reports outside the listed areas get a row of their own, so none go missing.
+  const geoRows = areas.filter((a) => areaFilter === 'all' || a.id === areaFilter).map((a) => ({ id: a.id, name: pick(a.name) }))
+  if (data.some((r) => !r.area)) geoRows.push({ id: null, name: t('common.unknownArea') })
+  const geo = geoRows
+    .map(({ id, name }) => {
+      const inArea = data.filter((r) => (r.area ?? null) === id)
       const c = (s) => inArea.filter((r) => s.includes(r.status)).length
-      return { name: pick(a.name), awaiting: c(REVIEW_STATUSES), open: c(['verified', 'action_assigned']), resolved: c(['resolved']) }
+      return { name, awaiting: c(REVIEW_STATUSES), open: c(['verified', 'action_assigned']), resolved: c(['resolved']) }
     })
 
   const statusData = REPORT_STATUSES.map((s) => ({ key: s, name: t(`status.${s}`), value: count([s]) }))
@@ -111,7 +142,7 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
       <PageTitle title={t('dashboard.title')} intro={t('dashboard.intro')}>
-        <SampleBadge />
+        {isSample ? <SampleBadge /> : <RealBadge />}
       </PageTitle>
 
       {/* Filters */}
@@ -146,7 +177,7 @@ export default function Dashboard() {
 
       {data.length === 0 ? (
         <div className="card">
-          <EmptyState title={t('dashboard.table.empty')} text={t('actionCenter.emptyText')} />
+          <EmptyState title={t(reports.length === 0 ? 'staff.noReports' : 'dashboard.table.empty')} text={t(reports.length === 0 ? 'staff.noReportsText' : 'actionCenter.emptyText')} />
         </div>
       ) : (
         <>
@@ -158,6 +189,9 @@ export default function Dashboard() {
             <StatCard Icon={CheckCircle2} label={t('dashboard.cards.resolved')} value={formatNumber(count(['resolved']))} tone="green" />
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('dashboard.observationsNote')}</p>
+
+          {/* Sample reports have no full history, so there is nothing to measure */}
+          {!isSample && <ResponseTimes reports={data} />}
 
           {/* Trend + priority */}
           <div className="grid gap-5 xl:grid-cols-3">
@@ -188,7 +222,7 @@ export default function Dashboard() {
                 {PRIORITIES.map((p) => (
                   <Link
                     key={p}
-                    to={`/admin/actions?priority=${p}`}
+                    to={`${actionsPath}?priority=${p}`}
                     className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 transition-colors hover:bg-slate-50 dark:border-navy-700 dark:hover:bg-navy-800"
                   >
                     <span className="flex items-center gap-3">
@@ -245,7 +279,7 @@ export default function Dashboard() {
                 <h2 className="font-semibold">{t('dashboard.recent.title')}</h2>
                 <p className="muted text-sm">{t('dashboard.recent.intro')}</p>
               </div>
-              <Link to="/admin/actions" className="btn-secondary shrink-0">
+              <Link to={actionsPath} className="btn-secondary shrink-0">
                 {t('dashboard.recent.all')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -253,7 +287,7 @@ export default function Dashboard() {
             <ul className="divide-y divide-slate-100 dark:divide-navy-800">
               {recent.map((r) => (
                 <li key={r.id}>
-                  <Link to={`/admin/actions?report=${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-slate-50 dark:hover:bg-navy-800/60">
+                  <Link to={`${actionsPath}?report=${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-slate-50 dark:hover:bg-navy-800/60">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300">
                       <SiteTypeIcon type={r.siteType} className="h-4 w-4" />
                     </span>
@@ -269,10 +303,12 @@ export default function Dashboard() {
             </ul>
           </section>
 
-          <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <Hourglass className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('dashboard.demoNotice')}
-          </p>
+          {isSample && (
+            <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <Hourglass className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('dashboard.demoNotice')}
+            </p>
+          )}
         </>
       )}
     </div>

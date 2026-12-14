@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { ListChecks, LogOut, Map, RefreshCw, UserRound } from 'lucide-react'
+import { LayoutDashboard, ListChecks, LogOut, Map, RefreshCw, UserRound } from 'lucide-react'
 import ConsoleLayout from './ConsoleLayout.jsx'
 import { useDocumentTitle } from './Layout.jsx'
 import { EmptyState, Loading } from './ui.jsx'
@@ -13,6 +13,7 @@ import { getMe } from '../services/staffApi.js'
 
 const ITEMS = [
   { to: '/staff', key: 'admin.nav.actions', Icon: ListChecks, end: true },
+  { to: '/staff/dashboard', key: 'admin.nav.dashboard', Icon: LayoutDashboard },
   { to: '/map', key: 'admin.nav.map', Icon: Map },
 ]
 

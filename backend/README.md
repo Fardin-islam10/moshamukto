@@ -3,7 +3,7 @@
 The FastAPI backend, started on 12 December 2026 during the Aethermind build phase.
 
 **Working now:** sending a report with a photo, private tracking codes, the public map, staff sign-in, reviews and clean-up actions.
-**Not built yet:** dashboard figures, AI.
+**Not built yet:** AI.
 
 The website's report form, tracking page, public map and staff area use this API.
 

@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 14 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track, map and review reports; the report form, tracking page, public map and staff area use it. The dashboard and the open admin demo use sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 14 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track, map and review reports; the report form, tracking page, public map and staff area use it. The open admin demo uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 

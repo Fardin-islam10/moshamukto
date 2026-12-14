@@ -60,6 +60,7 @@ export default function App() {
           </Route>
           <Route path="staff" element={<StaffArea />}>
             <Route index element={<ActionCenter />} />
+            <Route path="dashboard" element={<Dashboard />} />
           </Route>
         </Routes>
       </Suspense>

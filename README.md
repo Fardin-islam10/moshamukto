@@ -103,10 +103,10 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 |---|---|---|---|
 | F1 | Citizen report form | ✅ Deployed | Four-step form: photo from the camera or gallery (shrunk on the device, then uploaded), category, optional description, location from the device or by tapping the map; translated validation; clear messages when sending is slow or fails; a private tracking code on success. No contact details are collected. |
 | F2 | Intelligence map | ✅ Deployed | Leaflet + OpenStreetMap; markers coloured by status; area, category and status filters with legend; zoom to the selected area; a details panel for the selected report; locations rounded to about 100 m. **Real reports** (verified only, from the API) and **sample data** are separate views. |
-| F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. |
+| F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. In the staff area it uses real reports and adds **response times**: report to decision, report to clean-up, and the longest current wait. |
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. |
-| F6 | Backend API and persistent database | ✅ Deployed (in part) | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews and actions use the API. The dashboard is not connected yet. |
+| F6 | Backend API and persistent database | ✅ Deployed | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews, actions and the staff dashboard use the API. |
 | F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
@@ -185,10 +185,11 @@ npm run dev          # local dev server at http://localhost:5173
 npm run build        # checks translations, then builds to dist/
 npm run preview      # serves the production build at http://localhost:4173
 npm run i18n:check   # checks that en.json and bn.json have the same keys
+npm test             # unit tests for the response-time calculations
 ```
 
 - **The website needs no API keys or secrets.** In development it expects the API at `http://localhost:8000` ([how to run it](backend/README.md)); set `VITE_API_URL` to use another address. The admin area and guided demo work without it.
-- Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/staff` staff sign-in and real reports · `/admin` and `/admin/actions` open admin demo on sample data.
+- Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/staff` and `/staff/dashboard` real reports (staff sign-in) · `/admin` and `/admin/actions` open admin demo on sample data.
 - To restore the original sample data, use **Reset sample data** in the admin console.
 - Add `?lang=bn` to any address to open it in Bangla.
 - `node scripts/generate-sample-data.mjs src/data/sampleReports.json` regenerates the synthetic data (fixed seed, so the output is identical).
@@ -244,7 +245,7 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 
 ## Known limitations
 
-- **The dashboard is not connected.** Its charts use sample data only; staff work with real reports in the Action Center.
+- **Response times are early figures.** They cover only our own test reports so far, and the dashboard says so while fewer than 10 reports are measured. The staff area shows the newest 500 reports.
 - **No self-service staff accounts.** An admin creates each account in Supabase and adds it to the staff list with a command.
 - **Photos are not blurred yet.** Hidden details such as GPS are removed and photos are private, but faces are not blurred. The form asks people to avoid them.
 - **No automatic deletion.** Reports and photos are kept until the team removes them.
@@ -255,14 +256,14 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 - **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
 - **Map tiles** come from OpenStreetMap's public servers and need an internet connection; place names on the tiles come from OpenStreetMap data and are not translated by the app.
 - **Bangla wording** has not yet been reviewed by a native speaker or tested with citizens.
-- **Testing.** The backend has an automated test suite; the frontend has manual and scripted in-browser checks only.
+- **Testing.** The backend has an automated test suite; the frontend has unit tests for the response-time calculations and scripted in-browser checks for the rest.
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | ✅ Round 1 deliverables ready: prototype deployed, deck and video published |
-| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | 🚧 In progress: only the dashboard is not connected yet |
+| 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | ✅ Online since 14 December 2026 |
 | 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
 | 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |

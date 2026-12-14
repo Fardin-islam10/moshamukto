@@ -366,7 +366,7 @@
       "submittedSeries": "Submitted",
       "resolvedSeries": "Resolved",
       "byArea": "Geographic distribution",
-      "byAreaText": "Raw report counts per sample area, by stage."
+      "byAreaText": "Raw report counts per area, by stage."
     },
     "table": {
       "search": "Search by ID",
@@ -398,6 +398,19 @@
       "title": "Recent reports",
       "intro": "The latest submissions. Select one to review it.",
       "all": "Open Action Center"
+    },
+    "times": {
+      "title": "Response times",
+      "intro": "How long residents wait for an answer and for a clean-up. The middle value is shown: half of the reports were faster, half were slower.",
+      "decision": "Report to decision",
+      "cleanUp": "Report to clean-up",
+      "waiting": "Longest wait right now",
+      "basedOn": "Reports measured: {count}",
+      "open": "Reports still open: {count}",
+      "minutes": "{n} min",
+      "hours": "{n} hours",
+      "days": "{n} days",
+      "fewReports": "These figures are based on only a few reports, so they do not show a reliable pattern yet."
     }
   },
   "review": {
@@ -764,7 +777,7 @@
         "partial": "Partly or varies",
         "no": "Not typically"
       },
-      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto's reporting, tracking, review and clean-up tools run online; its dashboard runs on sample data."
+      "note": "Based on public descriptions of each type of approach; details vary by tool. MoshaMukto's features shown here run online in this prototype."
     },
     "plans": {
       "eyebrow": "Proposed plans",

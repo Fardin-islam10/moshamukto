@@ -55,6 +55,7 @@ export function ReportsProvider({ children }) {
 
   const value = {
     isSample: true,
+    actionsPath: '/admin/actions',
     officers: DEMO_OFFICERS,
     canReview: true,
     canAssign: true,

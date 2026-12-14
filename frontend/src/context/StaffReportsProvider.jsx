@@ -67,6 +67,7 @@ export default function StaffReportsProvider({ me, onSignedOut, children }) {
     const keyOf = (id) => reports.find((r) => r.id === id).key
     return {
       isSample: false,
+      actionsPath: '/staff',
       reports,
       areas,
       areaById,
