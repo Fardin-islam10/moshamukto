@@ -73,11 +73,11 @@ Decided on 3 December 2026. The project was previously called *DengueWatch BD*. 
 | Pourashavas (municipalities) | about 330 🔎 | Sources give 328–331. |
 | Budget signal | DNCC's combined **mosquito control and healthcare** allocation: Tk 187.75 crore → Tk 208.85 crore proposed for the next fiscal year (TBS) 🔎 | A combined line, not mosquito-only. It shows that budgets for this problem exist. |
 
-Suggested framing (fill in once you have set prices on slide 5):
+Suggested framing (prices are on slide 5):
 
 - **TAM:** every city corporation and pourashava × annual licence.
 - **SAM:** city corporations plus the larger pourashavas with dengue burden.
-- **SOM (first 3 years):** `[TEAM: e.g. 1 city corporation pilot → 3–5 local governments]`
+- **SOM (example for the first 3 years):** 2 ward pilots → 2 cities → 3 cities and 1 pourashava network
 
 ### Alternatives
 
@@ -120,16 +120,16 @@ Three user journeys (use the prototype screenshots in `docs/images/`):
 | **Key metrics** | Verified reports per ward per week; median time to verify; median time to resolve; % of verified sites resolved; active reporters |
 | **Unfair advantage** | Bangla-first design; the closed-loop workflow; open-source and low-cost; a privacy-by-design posture (blurring, no public exact locations) |
 
-### Unit economics (fill in with your own estimates)
+### Unit economics (75-ward city; worked out in [business-model.md](business-model.md))
 
 | Item | Per local government per year | Your number |
 |---|---|---|
-| Licence price (revenue) | `P` | `[TEAM]` |
-| Setup and training (one-time revenue) | `S` | `[TEAM]` |
-| Hosting and storage cost | `H` | `[TEAM: get a real quote from a cloud provider]` |
-| Support and maintenance cost | `M` | `[TEAM]` |
-| **Gross margin per customer** | `P − H − M` | |
-| **Customers needed to cover a core team of `T` per year** | `T ÷ (P − H − M)` | |
+| Licence price (revenue) | `P` | Tk 11.25 lakh (Tk 15,000 per ward) |
+| Setup and training (one-time revenue) | `S` | Tk 2 lakh |
+| Hosting and storage cost | `H` | Tk 1.5 lakh |
+| Support and maintenance cost | `M` | Tk 1 lakh |
+| **Gross margin per customer** | `P − H − M` | **Tk 8.75 lakh** |
+| **Customers needed to cover a core team of `T` per year** | `T ÷ (P − H − M)` | Tk 16.8 lakh ÷ 8.75 = **2 cities** |
 
 > Present these as **assumptions to be validated in a pilot**, and state them clearly as assumptions on the slide. Judges reward realistic, explained numbers more than large ones.
 

@@ -600,7 +600,7 @@
       },
       "business": {
         "title": "9 · How it is offered to city corporations",
-        "text": "A pilot first, then an annual licence for each city corporation or group of pourashavas. Free for residents. The plans are proposals to be set with a pilot partner."
+        "text": "A pilot first, then an annual licence for each city corporation or group of pourashavas. Free for residents. The plans and prices are proposals to check in a pilot."
       }
     }
   },
@@ -744,7 +744,7 @@
       "title": "Start small, then scale city-wide",
       "intro": "Free for residents, always. Local governments pay for the operations tools.",
       "proposed": "Proposed",
-      "note": "These plans are proposals for discussion. Prices will be set with a pilot partner based on real costs; no price list exists yet.",
+      "note": "These are our proposed prices, before VAT. No city has agreed to them yet, and we will check them in a pilot.",
       "items": {
         "pilot": {
           "title": "Ward pilot",
@@ -754,7 +754,8 @@
             "b": "Action Center and map for the pilot wards",
             "c": "End-of-pilot report on response times"
           },
-          "pricing": "Pilot fee: to be agreed"
+          "price": "Tk 2.5 lakh",
+          "terms": "for up to 3 wards, for 6 months"
         },
         "city": {
           "title": "City licence",
@@ -764,17 +765,19 @@
             "b": "Roles for reviewers, officers and administrators",
             "c": "AI photo triage and ward briefs (as released)"
           },
-          "pricing": "Annual licence plus one-time setup: to be set"
+          "price": "Tk 15,000 per ward",
+          "terms": "a year, plus Tk 2 lakh once for setup. A 75-ward city would pay Tk 11.25 lakh a year."
         },
         "network": {
           "title": "Pourashava network",
-          "who": "A group of pourashavas sharing one installation",
+          "who": "A group of about 10 pourashavas sharing one installation",
           "includes": {
             "a": "Shared hosting to keep costs low",
             "b": "Separate data and dashboards for each pourashava",
             "c": "Joint training sessions"
           },
-          "pricing": "Shared annual licence: to be set"
+          "price": "Tk 60,000 per pourashava",
+          "terms": "a year, plus Tk 2 lakh once for setup, shared by the group"
         }
       }
     },

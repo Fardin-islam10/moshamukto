@@ -23,6 +23,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 | Project Idea Document | [docs/project-idea.md](docs/project-idea.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Pitch deck draft and user survey | [docs/pitch-deck-draft.md](docs/pitch-deck-draft.md) · [docs/user-survey.md](docs/user-survey.md) |
+| Business model | [docs/business-model.md](docs/business-model.md): costs, proposed prices and break-even, with sources |
 | For judges | [How the project maps to the judging criteria](docs/project-idea.md#18-hackathon-judging-criteria-mapping) · On the live prototype, click **See it in 60 seconds** (or add `?tour=1` to the address) for a guided demo of the whole workflow |
 | AI tools and APIs used | [Disclosure](#ai-tools-and-apis-disclosure) |
 
@@ -149,7 +150,7 @@ All screenshots show the synthetic sample data. They were taken in Round 1, so t
 **How it works**
 
 - An **English / বাংলা** switch on every page changes the whole interface immediately. Bangla is the default; a visitor's own choice is remembered in the browser. A link ending in `?lang=en` opens the app in English.
-- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (578 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
+- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (581 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
 - Both languages use the **Anek Bangla** typeface, which was designed for Bangla and Latin script together (bundled with the app, no external font request). Bangla text has Bangla digits and dates.
 - Allowed exceptions: proper names (MoshaMukto, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
 - The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
@@ -211,6 +212,7 @@ moshamukto/
 │   ├── project-idea.md        # Project Idea Document
 │   ├── architecture.md        # Architecture and design decisions
 │   ├── pitch-deck-draft.md    # Round 1 deck content (draft)
+│   ├── business-model.md      # Costs, proposed prices and break-even
 │   ├── user-survey.md         # Quick user survey for market evidence
 │   └── images/                # README screenshots
 ├── backend/                   # FastAPI service, database migrations, tests

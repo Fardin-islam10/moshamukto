@@ -26,8 +26,8 @@ import { useTranslation } from '../hooks/useTranslation.js'
 import { useTour } from '../components/GuidedTour.jsx'
 
 // Business model as a product page (Round 1: "Business Model & Scalability").
-// Plans are PROPOSED and have no prices: the team sets them with a pilot
-// partner. The calculator only uses numbers the visitor types in; the
+// Plans and prices are PROPOSED; the costs behind them are worked out in
+// docs/business-model.md. The calculator only uses numbers the visitor types in; the
 // optional example values are labelled as illustrative, not data.
 
 const PROBLEMS = [
@@ -228,11 +228,14 @@ export default function ForCities() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-auto pt-5 text-sm font-semibold">{t(`cities.plans.items.${key}.pricing`)}</p>
+                <div className="mt-auto pt-6">
+                  <p className="text-xl font-extrabold tracking-tight">{t(`cities.plans.items.${key}.price`)}</p>
+                  <p className="muted mt-1 text-sm">{t(`cities.plans.items.${key}.terms`)}</p>
+                </div>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t('cities.plans.note')}</p>
+          <p className="muted mt-4 text-sm">{t('cities.plans.note')}</p>
         </div>
       </section>
 
