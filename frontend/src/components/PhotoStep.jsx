@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Camera, CheckCircle2, ImagePlus, Images, ScanSearch, Trash2, Upload } from 'lucide-react'
+import { AlertCircle, Camera, CheckCircle2, ImagePlus, Images, LoaderCircle, ScanSearch, Trash2, Upload } from 'lucide-react'
 import FormStep from './FormStep.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { MAX_PHOTO_MB } from '../utils/constants.js'
@@ -9,9 +9,32 @@ import { shrinkPhoto } from '../utils/photo.js'
 // and tablets get one button for each. Computers need just the file picker.
 const hasTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 
-// Step 1 of the report form. `photo` is null or { name, blob, url }.
+const CHECK_LOOK = {
+  checking: [LoaderCircle, 'text-slate-700 dark:text-slate-300'],
+  accepted: [CheckCircle2, 'text-teal-700 dark:text-teal-400'],
+  rejected: [AlertCircle, 'text-coral-600 dark:text-coral-400'],
+  not_screened: [CheckCircle2, 'text-teal-700 dark:text-teal-400'],
+}
+
+// What the AI check said about the chosen photo.
+function PhotoCheck({ check }) {
+  const { t } = useTranslation()
+  const [Icon, colour] = CHECK_LOOK[check]
+  return (
+    <div role="status">
+      <p className={`flex items-center gap-1.5 text-sm font-semibold ${colour}`}>
+        <Icon className={`h-4 w-4 shrink-0 ${check === 'checking' ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
+        {t(`report.photo.check.${check}.title`)}
+      </p>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t(`report.photo.check.${check}.text`)}</p>
+    </div>
+  )
+}
+
+// Step 1 of the report form. `photo` is null or { name, blob, url }, and `check`
+// says how far the AI check of that photo is.
 // `error` is the element shown when the form was submitted without a photo.
-export default function PhotoStep({ id, photo, error, onChange }) {
+export default function PhotoStep({ id, photo, check, error, onChange }) {
   const { t, formatNumber } = useTranslation()
   const [problem, setProblem] = useState(null)
   const [preparing, setPreparing] = useState(false)
@@ -46,15 +69,13 @@ export default function PhotoStep({ id, photo, error, onChange }) {
     <FormStep n={1} title={t('report.photo.label')} required>
       <p className="muted text-sm">{t('report.photo.help')}</p>
       {photo ? (
-        <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center dark:border-navy-700">
+        <div className={`mt-4 flex flex-col gap-4 rounded-xl border p-3 sm:flex-row sm:items-start ${check === 'rejected' ? 'border-coral-600/60' : 'border-slate-200 dark:border-navy-700'}`}>
           <img src={photo.url} alt={t('report.photo.previewAlt')} className="h-44 w-full rounded-lg object-cover sm:h-28 sm:w-40" />
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-teal-700 dark:text-teal-400">
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('report.photo.ready')}
+            <PhotoCheck check={check} />
+            <p className="mt-2 truncate text-xs text-slate-500 dark:text-slate-400">
+              {photo.name} ({sizeLabel(photo.blob.size)})
             </p>
-            <p className="mt-1 truncate text-sm">{photo.name}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{sizeLabel(photo.blob.size)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {touch && (
                 <button type="button" onClick={openCamera} className="btn-secondary min-h-9 px-3 py-1.5">
@@ -62,7 +83,13 @@ export default function PhotoStep({ id, photo, error, onChange }) {
                   {t('report.photo.retake')}
                 </button>
               )}
-              <button type="button" onClick={openGallery} className="btn-secondary min-h-9 px-3 py-1.5">
+              <button
+                id={id}
+                type="button"
+                onClick={openGallery}
+                aria-describedby={error ? `${id}-error` : undefined}
+                className="btn-secondary min-h-9 px-3 py-1.5"
+              >
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
                 {t('report.photo.change')}
               </button>

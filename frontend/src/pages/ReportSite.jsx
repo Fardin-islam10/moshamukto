@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleMarker, MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
 import { AlertCircle, CheckCircle2, Info, LoaderCircle, LocateFixed, Lock, MapPin, Send } from 'lucide-react'
@@ -9,7 +9,7 @@ import ReportSent from '../components/ReportSent.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
-import { submitReport, wakeForReport } from '../services/api.js'
+import { checkPhoto, submitReport, wakeForReport } from '../services/api.js'
 import { rememberReport } from '../utils/savedReports.js'
 import { BANGLADESH_BOUNDS, MAP_CENTRE, MAP_ZOOM, MAX_NOTE_LENGTH, SITE_TYPES } from '../utils/constants.js'
 
@@ -30,11 +30,15 @@ const SEND_ERRORS = {
 const insideBangladesh = ({ lat, lng }) =>
   lat >= BANGLADESH_BOUNDS.south && lat <= BANGLADESH_BOUNDS.north && lng >= BANGLADESH_BOUNDS.west && lng <= BANGLADESH_BOUNDS.east
 
-function validate(form) {
+// Photos the AI recognises nothing in are not accepted; residents can try another.
+const PHOTO_CHECK_ERRORS = { checking: 'validation.photoChecking', rejected: 'validation.photoRejected' }
+
+function validate(form, photoCheck) {
   // Errors are translation keys, so they re-render if the language changes.
   // Order matches the order of the steps on the page.
   const errors = {}
   if (!form.photo) errors.photo = 'validation.photoRequired'
+  else if (PHOTO_CHECK_ERRORS[photoCheck]) errors.photo = PHOTO_CHECK_ERRORS[photoCheck]
   if (!form.siteType) errors.siteType = 'validation.siteTypeRequired'
   if (form.note.length > MAX_NOTE_LENGTH) errors.note = 'validation.noteTooLong'
   if (!form.location) errors.location = 'validation.locationRequired'
@@ -51,6 +55,8 @@ export default function ReportSite() {
   const { t, formatNumber, pick } = useTranslation()
   const { areas } = useReports()
   const [form, setForm] = useState(EMPTY_FORM)
+  const [photoCheck, setPhotoCheck] = useState(null) // 'checking' or the answer of checkPhoto
+  const latestPhoto = useRef(null)
   const [errors, setErrors] = useState({})
   const [locating, setLocating] = useState(false)
   const [geoError, setGeoError] = useState(null)
@@ -78,6 +84,17 @@ export default function ReportSite() {
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
 
+  const choosePhoto = async (photo) => {
+    latestPhoto.current = photo
+    update('photo', photo)
+    setPhotoCheck(photo && 'checking')
+    if (!photo) return
+    const result = await checkPhoto(photo.blob)
+    if (latestPhoto.current !== photo) return // the resident has already chosen another
+    setPhotoCheck(result)
+    setErrors((current) => ({ ...current, photo: undefined }))
+  }
+
   const setLocation = (location) => {
     update('location', location)
     setGeoError(null)
@@ -103,7 +120,7 @@ export default function ReportSite() {
 
   const onSubmit = async (event) => {
     event.preventDefault()
-    const found = validate(form)
+    const found = validate(form, photoCheck)
     setErrors(found)
     const firstError = Object.keys(found)[0]
     if (firstError) {
@@ -125,6 +142,12 @@ export default function ReportSite() {
       window.scrollTo({ top: 0 })
     } catch (error) {
       // The form keeps everything, so the resident can simply try again.
+      if (error.code === 'photo_not_recognised') {
+        setPhotoCheck('rejected')
+        setErrors({ photo: PHOTO_CHECK_ERRORS.rejected })
+        document.getElementById(ids.photo)?.focus()
+        return
+      }
       setSendError(SEND_ERRORS[error.code] ?? 'report.sendError.unexpected')
     } finally {
       setSubmitting(false)
@@ -132,7 +155,9 @@ export default function ReportSite() {
   }
 
   const reset = () => {
+    latestPhoto.current = null
     setForm(EMPTY_FORM)
+    setPhotoCheck(null)
     setErrors({})
     setSendError(null)
     setSubmitted(null)
@@ -167,7 +192,7 @@ export default function ReportSite() {
             </div>
           )}
 
-          <PhotoStep id={ids.photo} photo={form.photo} error={fieldError('photo')} onChange={(photo) => update('photo', photo)} />
+          <PhotoStep id={ids.photo} photo={form.photo} check={photoCheck} error={fieldError('photo')} onChange={choosePhoto} />
 
           {/* 2. Category */}
           <FormStep n={2} title={t('report.siteType.label')} required>
