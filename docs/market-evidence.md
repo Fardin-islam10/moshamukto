@@ -54,7 +54,7 @@ Dhaka North launched the **Shobar Dhaka** app in January 2021. Residents send co
 
 We should **not** say that residents have no way to report. We can say that we found no public service in Bangladesh that combines all of these steps for breeding sites.
 
-**A gap we share:** we do not yet ask the resident to confirm that a site was really cleared.
+- A clean-up can be closed only with a photo taken after the work, and the resident can say that the site is still not clean. That sends the report back to the officers.
 
 ## What this evidence does not show
 

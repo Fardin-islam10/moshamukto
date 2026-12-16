@@ -412,11 +412,13 @@ stateDiagram-v2
     NeedsFollowUp --> Verified
     NeedsFollowUp --> Rejected
     Verified --> ActionAssigned: officer assigns action
-    ActionAssigned --> Resolved: action done → resolved
+    ActionAssigned --> Resolved: action done, with an after photo
+    Resolved --> Verified: resident says it is not clean
     Rejected --> [*]
     Resolved --> [*]
 ```
 
+- **Resolved can be reopened by the resident only**, once for each clean-up, with the private code. The report becomes *Verified* again, because a reviewer has already confirmed the site and it only needs another action. The history shows that the resident reopened it.
 - **Verified** means a reviewer agrees the photo shows a *potential* breeding site. It does not mean larvae or mosquitoes were confirmed, and it is never a dengue case.
 - Only **reviewers** may move a report out of `UnderReview`; the AI cannot.
 - A report becomes `resolved` automatically when its action is marked `done` by an officer.
