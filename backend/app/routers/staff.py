@@ -22,9 +22,17 @@ REPORT_COLUMNS = """
 
 
 def with_details(db: Connection, reports: list[dict]) -> list[StaffReport]:
-    """Add each report's actions and history, using one query for each."""
-    by_id = {report["id"]: report | {"actions": [], "history": []} for report in reports}
+    """Add each report's screening, actions and history, using one query for each."""
+    by_id = {report["id"]: report | {"screening": None, "actions": [], "history": []} for report in reports}
     ids = list(by_id)
+    for row in db.execute(
+        """
+        select distinct on (report_id) report_id, not abstained as flagged, threshold, model_version, detections
+        from ai_assessments where report_id = any(%s) order by report_id, created_at desc
+        """,
+        (ids,),
+    ):
+        by_id[row.pop("report_id")]["screening"] = row
     for row in db.execute(
         """
         select a.report_id, a.id, a.action_type, s.display_name as assigned_to, a.status, a.created_at, a.completed_at

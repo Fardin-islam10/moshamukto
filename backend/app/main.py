@@ -11,6 +11,7 @@ from app.config import Settings, get_settings
 from app.db import create_pool
 from app.limits import RateLimiter, limit_body_size
 from app.routers import areas, health, reports, staff
+from app.services.screening import PhotoScreener
 from app.services.storage import PhotoStorage
 
 
@@ -26,11 +27,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if app.state.pool:
             app.state.pool.close()
         app.state.storage.close()
+        app.state.screener.close()
 
-    app = FastAPI(title="MoshaMukto API", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="MoshaMukto API", version="0.4.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.pool = create_pool(settings)
     app.state.storage = PhotoStorage(settings)
+    app.state.screener = PhotoScreener(settings)
     app.state.tokens = TokenVerifier(settings)
     # Generous enough for people sharing one network, such as a campus.
     app.state.report_limiter = RateLimiter(limit=20, seconds=3600)

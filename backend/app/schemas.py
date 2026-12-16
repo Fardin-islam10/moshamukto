@@ -11,7 +11,7 @@ SiteType = Literal["container", "tyre", "construction", "drain", "rooftop", "oth
 
 
 class ApiModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, protected_namespaces=())
 
 
 class ReportCreated(ApiModel):
@@ -68,6 +68,21 @@ class StaffAction(ApiModel):
     completed_at: datetime | None
 
 
+class DetectedObject(ApiModel):
+    object: str = Field(description="What the model recognised, for example Tire")
+    confidence: float
+    box: list[float] = Field(description="Left, top, right, bottom as fractions of the photo")
+
+
+class Screening(ApiModel):
+    """A machine suggestion. It never changes a report's status."""
+
+    flagged: bool = Field(description="True for a POTENTIAL breeding site, to be reviewed by a person")
+    threshold: float | None
+    model_version: str
+    detections: list[DetectedObject]
+
+
 class StaffReport(ApiModel):
     id: UUID
     reference: str
@@ -80,6 +95,7 @@ class StaffReport(ApiModel):
     has_photo: bool
     is_sample: bool
     created_at: datetime
+    screening: Screening | None = Field(description="Empty when the photo was not screened")
     actions: list[StaffAction]
     history: list[StaffStatusChange]
 

@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     supabase_url: str | None = None
     supabase_secret_key: SecretStr | None = None
     photo_bucket: str = "report-photos"
+    # Address and shared key of the photo screening service (ai-service/).
+    # Without an address, reports are saved as "not screened".
+    ai_service_url: str | None = None
+    ai_service_key: SecretStr | None = None
     # Comma-separated list of sites allowed to call the API from a browser.
     allowed_origins: str = "http://localhost:5173,http://localhost:4173"
     # Behind a hosting proxy every visitor seems to share one address. This names

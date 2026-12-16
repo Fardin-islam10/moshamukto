@@ -2,8 +2,7 @@
 
 The FastAPI backend, started on 12 December 2026 during the Aethermind build phase.
 
-**Working now:** sending a report with a photo, private tracking codes, the public map, staff sign-in, reviews and clean-up actions.
-**Not built yet:** AI.
+**Working now:** sending a report with a photo, private tracking codes, the public map, staff sign-in, reviews and clean-up actions. New photos are sent to the separate [photo screening service](../ai-service/README.md) when `AI_SERVICE_URL` is set.
 
 The website's report form, tracking page, public map and staff area use this API.
 
@@ -29,6 +28,7 @@ Interactive API docs: <http://localhost:8000/docs>
 |---|---|
 | `GET /health` | The server is running |
 | `GET /health/ready` | The server can reach the database (503 if not) |
+| `POST /wake` | Wakes the photo screening service when someone opens the report form |
 | `GET /api/v1/areas` | Area ids for the report form |
 | `POST /api/v1/reports` | Send a report (form data: `photo`, `siteType`, `lat`, `lng`, optional `area` and `description`). Returns a tracking code, shown once |
 | `POST /api/v1/track` | Status and dates of one report, given `{"trackingCode": "..."}` |
@@ -39,7 +39,7 @@ Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
 | Endpoint | Role | Purpose |
 |---|---|---|
 | `GET /api/v1/staff/me` | any | Who is signed in |
-| `GET /api/v1/staff/reports` | any | The newest 500 reports, with exact positions, actions and history |
+| `GET /api/v1/staff/reports` | any | The newest 500 reports, with exact positions, photo screening, actions and history |
 | `GET /api/v1/staff/reports/{id}/photo` | any | The private photo |
 | `GET /api/v1/staff/officers` | any | People an action can be assigned to |
 | `POST /api/v1/staff/reports/{id}/reviews` | reviewer | Start a review, verify, reject or ask for a follow-up |
@@ -60,6 +60,7 @@ A Supabase account that is not on the staff list gets no access. To remove someo
 ## Privacy
 
 - Photos are re-encoded before storage, which removes GPS position, phone model and other hidden details.
+- The photo screening service receives only the cleaned photo, and does not store it.
 - Photos are kept in a private bucket. Only signed-in staff can see them. Faces are not blurred yet.
 - Only a hash of each tracking code is stored, so a lost code cannot be recovered.
 - Visitor addresses are used only in memory, to limit spam.
@@ -76,7 +77,7 @@ A Supabase account that is not on the staff list gets no access. To remove someo
 | `app/migrate.py`, `migrations/` | Database schema, applied in order and only once |
 | `app/routers/` | API endpoints |
 | `app/schemas.py` | Request and response shapes |
-| `app/services/` | Photo cleaning, storage, tracking codes |
+| `app/services/` | Photo cleaning, storage, photo screening, tracking codes |
 | `app/limits.py` | Rate and upload size limits |
 | `app/setup_storage.py` | Creates the private photo bucket |
 

@@ -8,7 +8,7 @@ import logging
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
 from psycopg.errors import ForeignKeyViolation
 
 from app.db import Database, transaction
@@ -16,6 +16,7 @@ from app.domain import PUBLIC_STATUSES
 from app.limits import visitor_address
 from app.schemas import MapReport, ReportCreated, SiteType, StatusChange, TrackedReport, TrackRequest
 from app.services.photos import MAX_PHOTO_BYTES, PhotoError, clean_photo
+from app.services.screening import screen_report
 from app.services.storage import PhotoStorage, StorageError
 from app.services.tracking import hash_code, new_code
 
@@ -28,6 +29,7 @@ MAX_NOTE_LENGTH = 500
 @router.post("/reports", status_code=201)
 def create_report(
     request: Request,
+    background: BackgroundTasks,
     photo: Annotated[UploadFile, File()],
     site_type: Annotated[SiteType, Form(alias="siteType")],
     # A box around Bangladesh, so obviously wrong positions are refused.
@@ -82,6 +84,8 @@ def create_report(
         if isinstance(error, ForeignKeyViolation):
             raise HTTPException(422, "area_unknown") from error
         raise
+    # Runs after the answer is sent, so the resident never waits for the AI.
+    background.add_task(screen_report, request.app.state.screener, request.app.state.pool, report_id, cleaned)
     return ReportCreated(tracking_code=code, **report)
 
 
