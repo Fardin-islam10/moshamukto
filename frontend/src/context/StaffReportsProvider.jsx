@@ -78,8 +78,10 @@ export default function StaffReportsProvider({ me, onSignedOut, children }) {
       canAssign: ['officer', 'admin'].includes(me.role),
       updateReportStatus: (id, status, note) => change(() => api.reviewReport(keyOf(id), status, note)),
       assignAction: (id, action) => change(() => api.assignAction(keyOf(id), action)),
-      updateActionStatus: (id, actionId, status) => change(() => api.updateAction(actionId, status)),
+      updateActionStatus: (id, actionId, status, photo) =>
+        change(() => (status === 'done' ? api.finishAction(actionId, photo) : api.startAction(actionId))),
       loadPhoto: (report) => guard(() => api.getPhoto(report.key)),
+      loadAfterPhoto: (action) => guard(() => api.getAfterPhoto(action.id)),
     }
   }, [reports, areas, areaById, state, reload, officers, me.role, change, guard])
 

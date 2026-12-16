@@ -82,7 +82,7 @@
       },
       "cleanUp": {
         "title": "The clean-up is tracked",
-        "text": "An officer gets the job and updates it until it is done. Your private code shows you each step."
+        "text": "An officer gets the job and adds a photo when it is done. With your private code you follow each step and say if the site is still not clean."
       },
       "ai": "AI looks at each photo first and accepts only potential breeding sites. It can be wrong, and a person reviews every report before it goes on the map."
     },
@@ -389,7 +389,8 @@
       "closed": {
         "rejected": "This report was not confirmed and is closed.",
         "resolved": "Action is complete and this report is resolved."
-      }
+      },
+      "directions": "Open in Maps"
     },
     "resetConfirm": "Restore the original sample data? Reports you added and status changes you made in this browser will be removed.",
     "areas": {
@@ -440,7 +441,20 @@
     "title": "Actions",
     "statusLabel": "Status",
     "start": "Mark in progress",
-    "markDone": "Mark done"
+    "markDone": "Mark done",
+    "finishTitle": "Finish this action",
+    "finishHelp": "Add a photo taken after the work. The resident can see it, so leave out people and house numbers.",
+    "addAfterPhoto": "Add after photo",
+    "finish": "Finish clean-up",
+    "afterPhoto": "After photo",
+    "afterPhotoPreview": "Preview of the after photo",
+    "afterPhotoAlt": "Photo taken after the work for report {id}",
+    "reopened": "The resident says this site is still not clean. Please assign another action.",
+    "answer": {
+      "clean": "The resident confirmed that the site is clean.",
+      "not_clean": "The resident said that the site was not clean.",
+      "none": "The resident has not answered yet."
+    }
   },
   "actionType": {
     "clean_up": "Clean-up",
@@ -653,7 +667,7 @@
     "inputLabel": "Private tracking code",
     "submit": "Check status",
     "current": "Current",
-    "privacyNote": "Only people with the private code can open this page. It never shows your photo, note or exact location.",
+    "privacyNote": "Only people with the private code can open this page. It never shows the photo you sent, your note or the exact location.",
     "reportNew": "Report another site →",
     "stages": {
       "received": {
@@ -699,7 +713,23 @@
     },
     "autoUpdate": "Last checked at {time}. This page updates by itself.",
     "checkedAt": "Last checked at {time}.",
-    "refresh": "Check again"
+    "refresh": "Check again",
+    "cleanUp": {
+      "title": "Result of the clean-up",
+      "photoTaken": "An officer added this photo on {date}, after the work.",
+      "noPhoto": "The work was marked as done on {date}. There is no photo of it.",
+      "photoAlt": "The site after the clean-up",
+      "question": "Is it clean now?",
+      "questionHelp": "Look at the place itself if you can do so safely. You can answer once.",
+      "yes": "Yes, it is clean",
+      "no": "No, not yet",
+      "confirmNo": "Send this report back to the team because the site is not clean?",
+      "answered": {
+        "clean": "You confirmed that the site is clean. Thank you!",
+        "not_clean": "You told us the site is not clean. Your report is back with the team."
+      },
+      "alreadyAnswered": "This question has already been answered. Press “Check again” to see the current status."
+    }
   },
   "cities": {
     "title": "Turn residents’ reports into targeted, tracked prevention work",
@@ -892,6 +922,7 @@
         "notStaff": "This account is not on the staff list. Please ask an admin.",
         "ended": "Your session has ended. Please sign in again."
       }
-    }
+    },
+    "reopened": "Resident: still not clean"
   }
 }

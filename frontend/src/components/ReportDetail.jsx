@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
-import { Check, MapPin, Wrench, X } from 'lucide-react'
+import { Check, MapPin, Navigation, RotateCcw, Wrench, X } from 'lucide-react'
 import AiSuggestion from './AiSuggestion.jsx'
+import FinishAction from './FinishAction.jsx'
 import PhotoScreening from './PhotoScreening.jsx'
+import PrivatePhoto from './PrivatePhoto.jsx'
 import ReportPhoto from './ReportPhoto.jsx'
 import SiteTypeIcon from './SiteTypeIcon.jsx'
 import StatusBadge from './StatusBadge.jsx'
@@ -25,7 +27,7 @@ function progressIndex(status) {
 
 export default function ReportDetail({ report, areaName, onStatus, onAssign, onActionStatus, onClose }) {
   const { t, formatNumber, formatDateTime } = useTranslation()
-  const { isSample, officers, canReview, canAssign, loadPhoto } = useReports()
+  const { isSample, officers, canReview, canAssign, loadPhoto, loadAfterPhoto } = useReports()
   const [actionType, setActionType] = useState(ACTION_TYPES[0])
   const [chosenOfficer, setChosenOfficer] = useState(null)
   const [note, setNote] = useState('')
@@ -34,6 +36,8 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
   const assignedTo = chosenOfficer ?? officers[0]?.id ?? ''
   const reviewChoices = STATUS_TRANSITIONS[report.status].filter((s) => s !== 'action_assigned' && s !== 'resolved')
   const step = progressIndex(report.status)
+  // A resident said that the last clean-up did not work, and it needs a new action.
+  const reopened = report.status === 'verified' && report.actions.at(-1)?.residentAnswer === 'not_clean'
   const demoOfficer = (id) => t('actions.demoOfficer', { n: formatNumber(Number(id.split('-')[1])) })
 
   // One change at a time, so a double click cannot send it twice.
@@ -85,6 +89,12 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
       </div>
 
       <div className="space-y-5 p-5 text-sm">
+        {reopened && (
+          <p className="flex items-start gap-2 rounded-xl bg-amber-500/10 p-3 font-medium text-amber-900 dark:text-amber-200">
+            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {t('actions.reopened')}
+          </p>
+        )}
         {!isSample && report.hasPhoto && <ReportPhoto report={report} load={loadPhoto} />}
         {!isSample && <PhotoScreening report={report} />}
         {/* Review details */}
@@ -97,6 +107,18 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
           <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.location')}</dt>
           <dd className="font-mono text-xs">
             {report.lat.toFixed(5)}, {report.lng.toFixed(5)}
+            {/* Sample places are made up, so there is nowhere to go. */}
+            {!isSample && (
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${report.lat},${report.lng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 flex w-fit items-center gap-1.5 font-sans text-sm font-semibold text-teal-700 underline dark:text-teal-400"
+              >
+                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('dashboard.detail.directions')}
+              </a>
+            )}
           </dd>
           <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.reported')}</dt>
           <dd>
@@ -200,6 +222,15 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
                     {t('actions.statusLabel')}: <span className="font-semibold">{t(`actionStatus.${action.status}`)}</span>
                     {action.completedAt && <> · {formatDateTime(action.completedAt)}</>}
                   </p>
+                  {action.hasPhoto && (
+                    <div className="mt-3">
+                      <p className="label mb-1">{t('actions.afterPhoto')}</p>
+                      <PrivatePhoto photoId={action.id} load={() => loadAfterPhoto(action)} alt={t('actions.afterPhotoAlt', { id: report.id })} />
+                    </div>
+                  )}
+                  {!isSample && action.status === 'done' && (
+                    <p className="mt-2 text-xs font-medium">{t(`actions.answer.${action.residentAnswer ?? 'none'}`)}</p>
+                  )}
                   {canAssign && action.status !== 'done' && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {action.status === 'assigned' && (
@@ -207,10 +238,14 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
                           {t('actions.start')}
                         </button>
                       )}
-                      <button type="button" disabled={busy} onClick={() => once(() => onActionStatus(action.id, 'done'))} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        {t('actions.markDone')}
-                      </button>
+                      {isSample ? (
+                        <button type="button" disabled={busy} onClick={() => once(() => onActionStatus(action.id, 'done'))} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                          {t('actions.markDone')}
+                        </button>
+                      ) : (
+                        <FinishAction busy={busy} onFinish={(photo) => once(() => onActionStatus(action.id, 'done', photo))} />
+                      )}
                     </div>
                   )}
                 </li>
@@ -225,7 +260,10 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
             <ol className="mt-2 space-y-2 border-l-2 border-slate-200 pl-4 dark:border-navy-700">
               {report.history.map((change) => (
                 <li key={change.status + change.changedAt}>
-                  <p className="font-medium">{t(`status.${change.status}`)}</p>
+                  <p className="font-medium">
+                    {/* Only a resident's "not clean" makes a report verified without a reviewer. */}
+                    {t(change.status === 'verified' && !change.changedBy ? 'staff.reopened' : `status.${change.status}`)}
+                  </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {change.changedBy ?? t('staff.resident')} · {formatDateTime(change.changedAt)}
                   </p>

@@ -26,7 +26,7 @@ export default function ReportTimeline({ report, areaName, isSample = false }) {
   const { t, formatDate } = useTranslation()
   const rejected = report.status === 'rejected'
   const current = STAGE_INDEX[report.status] ?? 1
-  const dateOf = (stage) => report.history.find((change) => change.status === STATUS_OF_STAGE[stage])?.changedAt
+  const dateOf = (stage) => report.history.findLast((change) => change.status === STATUS_OF_STAGE[stage])?.changedAt
 
   return (
     <div className="card overflow-hidden" data-tour="track-timeline">

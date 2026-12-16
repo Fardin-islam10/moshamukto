@@ -3,11 +3,7 @@ import { AlertCircle, Camera, CheckCircle2, ImagePlus, Images, LoaderCircle, Sca
 import FormStep from './FormStep.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { MAX_PHOTO_MB } from '../utils/constants.js'
-import { shrinkPhoto } from '../utils/photo.js'
-
-// Newer Android phones offer only the gallery for a plain file input, so phones
-// and tablets get one button for each. Computers need just the file picker.
-const hasTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
+import { hasTouchScreen, shrinkPhoto } from '../utils/photo.js'
 
 const CHECK_LOOK = {
   checking: [LoaderCircle, 'text-slate-700 dark:text-slate-300'],

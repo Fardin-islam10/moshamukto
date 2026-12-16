@@ -2,6 +2,10 @@
 // useful is lost and slow connections send far less.
 const MAX_SIDE = 1600
 
+// Newer Android phones offer only the gallery for a plain file input, so phones
+// and tablets get one button for each. Computers need just the file picker.
+export const hasTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
+
 // Returns a smaller JPEG copy, or the original when the browser cannot read
 // the format. The server checks and cleans the photo again either way.
 export async function shrinkPhoto(file) {

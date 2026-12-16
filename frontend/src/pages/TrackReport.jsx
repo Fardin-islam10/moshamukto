@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AlertCircle, LoaderCircle, RefreshCw, Search, SearchX, Smartphone, Trash2 } from 'lucide-react'
+import CleanUpResult from '../components/CleanUpResult.jsx'
 import ReportTimeline from '../components/ReportTimeline.jsx'
 import { EmptyState } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
@@ -153,6 +154,14 @@ export default function TrackReport() {
         ) : result ? (
           <>
             <ReportTimeline report={result.report} areaName={areaName(result.report.area)} />
+            {result.report.cleanUp && (
+              <CleanUpResult
+                key={result.code + result.report.cleanUp.completedAt}
+                report={result.report}
+                code={result.code}
+                onAnswered={(report) => setResult({ code: result.code, report, checkedAt: new Date().toISOString() })}
+              />
+            )}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
               <p className="muted">
                 {t(finished ? 'track.checkedAt' : 'track.autoUpdate', { time: formatTime(result.checkedAt) })}

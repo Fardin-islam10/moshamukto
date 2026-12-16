@@ -11,11 +11,12 @@ async function staffRequest(path, { method = 'GET', body, asBlob } = {}) {
     throw new ApiError('unreachable')
   }
   if (!token) throw new ApiError('not_signed_in')
+  const isForm = body instanceof FormData // the browser sets its content type itself
   return request(`/api/v1/staff${path}`, {
     method,
     asBlob,
-    headers: { Authorization: `Bearer ${token}`, ...(body && { 'Content-Type': 'application/json' }) },
-    body: body && JSON.stringify(body),
+    headers: { Authorization: `Bearer ${token}`, ...(body && !isForm && { 'Content-Type': 'application/json' }) },
+    body: isForm ? body : body && JSON.stringify(body),
   })
 }
 
@@ -34,5 +35,13 @@ export const reviewReport = async (key, status, note) =>
 export const assignAction = async (key, { actionType, assignedTo }) =>
   toReport(await staffRequest(`/reports/${key}/actions`, { method: 'POST', body: { actionType, assignedTo } }))
 
-export const updateAction = async (actionId, status) =>
-  toReport(await staffRequest(`/actions/${actionId}`, { method: 'PATCH', body: { status } }))
+export const startAction = async (actionId) =>
+  toReport(await staffRequest(`/actions/${actionId}`, { method: 'PATCH', body: { status: 'in_progress' } }))
+
+export async function finishAction(actionId, photo) {
+  const body = new FormData()
+  body.append('photo', photo, 'after.jpg')
+  return toReport(await staffRequest(`/actions/${actionId}/finish`, { method: 'POST', body }))
+}
+
+export const getAfterPhoto = (actionId) => staffRequest(`/actions/${actionId}/photo`, { asBlob: true })

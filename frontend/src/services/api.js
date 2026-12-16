@@ -69,13 +69,22 @@ export function submitReport({ photo, siteType, lat, lng, area, description }) {
   return request('/api/v1/reports', { method: 'POST', body: form })
 }
 
-// Returns { reference, siteType, area, status, createdAt, history }.
+// Returns { reference, siteType, area, status, createdAt, history, cleanUp }.
 // The code goes in the body, so it never appears in a web address.
-export function trackReport(trackingCode) {
-  return request('/api/v1/track', {
+export const trackReport = (trackingCode) => withCode('', { trackingCode })
+
+// The photo an officer took after the clean-up.
+export const getCleanUpPhoto = (trackingCode) => withCode('/photo', { trackingCode }, true)
+
+// `answer` is 'clean' or 'not_clean'. Returns the report as it is afterwards.
+export const answerCleanUp = (trackingCode, answer) => withCode('/answer', { trackingCode, answer })
+
+function withCode(path, body, asBlob = false) {
+  return request(`/api/v1/track${path}`, {
     method: 'POST',
+    asBlob,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ trackingCode }),
+    body: JSON.stringify(body),
   })
 }
 

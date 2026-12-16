@@ -3,8 +3,8 @@
 
 const HOUR = 60 * 60 * 1000
 
-const timeOf = (report, statuses) => {
-  const change = report.history.find((c) => statuses.includes(c.status))
+const timeOf = (report, statuses, method = 'find') => {
+  const change = report.history[method]((c) => statuses.includes(c.status))
   return change && new Date(change.changedAt).getTime()
 }
 
@@ -20,13 +20,14 @@ export function median(values) {
 // separately as the longest current wait. Times are in milliseconds.
 export function responseTimes(reports, now = Date.now()) {
   const sent = (r) => new Date(r.createdAt).getTime()
-  const elapsed = (statuses) =>
-    reports
-      .map((r) => [sent(r), timeOf(r, statuses)])
+  const elapsed = (list, ...which) =>
+    list
+      .map((r) => [sent(r), timeOf(r, ...which)])
       .filter(([, end]) => end)
       .map(([start, end]) => end - start)
-  const decisions = elapsed(['verified', 'rejected'])
-  const cleanUps = elapsed(['resolved'])
+  const decisions = elapsed(reports, ['verified', 'rejected'])
+  // A site a resident called "not clean" counts only once it is cleaned again.
+  const cleanUps = elapsed(reports.filter((r) => r.status === 'resolved'), ['resolved'], 'findLast')
   const waiting = reports.filter((r) => !['rejected', 'resolved'].includes(r.status)).map((r) => now - sent(r))
   return {
     decision: { time: median(decisions), count: decisions.length },

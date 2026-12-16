@@ -19,6 +19,8 @@ import { isSetAside, needsReview } from '../utils/screening.js'
 const ERRORS = {
   status_not_allowed: 'notify.conflict',
   unreachable: 'notify.unreachable',
+  photo_invalid: 'report.sendError.photoInvalid',
+  photo_too_large: 'report.sendError.photoInvalid',
 }
 
 const TABS = [
@@ -255,8 +257,8 @@ export default function ActionCenter() {
                 run(() => updateReportStatus(selected.id, status, note), 'notify.statusUpdated', { id: selected.id, status: t(`status.${status}`) })
               }
               onAssign={(action) => run(() => assignAction(selected.id, action), 'notify.actionAssigned', { id: selected.id })}
-              onActionStatus={(actionId, status) =>
-                run(() => updateActionStatus(selected.id, actionId, status), status === 'done' ? 'notify.resolved' : 'notify.actionUpdated', { id: selected.id })
+              onActionStatus={(actionId, status, photo) =>
+                run(() => updateActionStatus(selected.id, actionId, status, photo), status === 'done' ? 'notify.resolved' : 'notify.actionUpdated', { id: selected.id })
               }
             />
           ) : (

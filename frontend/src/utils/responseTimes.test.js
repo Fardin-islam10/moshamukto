@@ -33,6 +33,14 @@ test('decision time uses the decision, not later steps', () => {
   assert.deepEqual(cleanUp, { time: 30 * HOUR, count: 1 })
 })
 
+test('a site that was not clean counts only after the second clean-up', () => {
+  const reopened = [['verified', 2], ['resolved', 10], ['verified', 12]]
+  assert.equal(responseTimes([report(...reopened)], START).cleanUp.count, 0)
+  const { decision, cleanUp } = responseTimes([report(...reopened, ['action_assigned', 13], ['resolved', 20])], START)
+  assert.equal(decision.time, 2 * HOUR)
+  assert.deepEqual(cleanUp, { time: 20 * HOUR, count: 1 })
+})
+
 test('longest wait ignores finished reports', () => {
   const { waiting } = responseTimes([report(), report(['verified', 1]), report(['rejected', 1]), report(['resolved', 1])], START + 9 * HOUR)
   assert.deepEqual(waiting, { time: 9 * HOUR, count: 2 })

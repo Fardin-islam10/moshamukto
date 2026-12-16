@@ -105,7 +105,7 @@ export default function Dashboard() {
     })
     data.forEach((r) =>
       r.actions.forEach((a) => {
-        if (a.completedAt) {
+        if (a.completedAt && a.residentAnswer !== 'not_clean') {
           const day = dhakaDay(a.completedAt)
           resolvedByDay[day] = (resolvedByDay[day] ?? 0) + 1
         }
