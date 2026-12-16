@@ -132,7 +132,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | ✅ Prototype (deployed) |
 | F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | ✅ Prototype (deployed) |
 | F6 | Backend API and persistent database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
-| F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. A first model screens real reports ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
+| F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. A first model checks photos of real reports and refuses those in which it recognises nothing ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
 | F8 | Image quality and duplicate detection | Blur/darkness checks; near-duplicate detection. | 🛠️ Planned |
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
@@ -207,7 +207,7 @@ The AI component is a **triage assistant** (🛠️ planned). Its job is to help
 
 - **Classes.** The six site types (`container`, `tyre`, `construction`, `drain`, `rooftop`, `other`) plus two negative/uncertain classes: `not_a_breeding_site` and `unclear_image`. The model labels a photo as a *potential water-holding environment*, never as a confirmed breeding site.
 - **Confidence abstention.** Below a confidence threshold, set on validation data, the model makes no suggestion and the UI shows *"No suggestion — review manually"*.
-- **Human verification.** Every report is decided by a reviewer. Reviewer overrides are recorded and used to measure and retrain the model.
+- **Human verification.** Every accepted report is decided by a reviewer. Reviewer overrides are recorded and used to measure and retrain the model.
 - **Class imbalance.** Some site types will be rare. We plan to use a weighted loss or oversampling and to report **macro-F1** and per-class precision/recall rather than accuracy alone.
 - **Label quality.** A subset of images will be labelled by two people independently. We will report **Cohen's κ**, with a target agreement level set *before* labelling starts.
 - **Baseline.** The model must beat a simple baseline (for example, always predicting the most common class, or the citizen's own chosen site type) to be worth using.

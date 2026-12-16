@@ -1,18 +1,18 @@
 # MoshaMukto photo screening
 
-A small, separate FastAPI service. It looks for objects that can hold water in a resident's photo and says whether the report should go to the Action Center as a **potential breeding site**. A person always makes the decision.
+A small, separate FastAPI service. It looks for objects that can hold water in a resident's photo and says whether it shows a **potential breeding site**. Photos that do not are refused; a person reviews every accepted report.
 
 ## How it fits in
 
-1. The API (`backend/`) removes hidden details from the photo, saves the report as **not screened** and answers the resident.
-2. It then sends the cleaned photo here. The website never calls this service itself.
-3. The result decides only which list staff see the report in:
+1. When a resident chooses a photo, the API (`backend/`) removes its hidden details and sends the cleaned photo here. The website never calls this service itself.
+2. The API asks again when the report is sent, so the check cannot be skipped.
+3. The result decides what happens:
 
-| Result | Action Center |
+| Result | What happens |
 |---|---|
-| Any detection at or above the threshold (0.70) | *Needs review*, marked "Potential breeding site" |
-| Nothing at or above it | *Not flagged*: kept, and staff can still review it |
-| Service down, slow or giving a bad answer | *Needs review*, marked "Not screened" |
+| Any detection at or above the threshold (0.70) | Accepted: *Needs review* in the Action Center, marked "Potential breeding site" |
+| Nothing at or above it | Refused: the resident can try another photo, and nothing is saved |
+| Service down, slow or giving a bad answer | Accepted: *Needs review*, marked "Not screened", and checked once more in the background |
 
 ## Run locally
 
@@ -81,7 +81,7 @@ Photos are processed in memory and never stored here.
 **Known limits**
 
 - It recognises **objects, not water or mosquitoes**. A dry tyre can be flagged. It can never confirm breeding.
-- It does not know rooftops, construction pits, buckets or most other places where water collects, so real sites will be missed. That is why unflagged reports are kept and stay open to review.
+- It does not know rooftops, construction pits, buckets or most other places where water collects, so photos of real sites will be refused. The resident is told what it recognises. Version 2 is meant to reduce this.
 - Nearly all test photos contain one of the five objects, so the test says little about ordinary photos.
 - The test photos come from the same collection as the training photos, and many were taken within seconds of each other. Results on residents' photos are likely to be lower.
 - Some photos in the dataset appear to come from stock photo sites. The dataset's licence is CC BY 4.0, but we have not checked each photo.

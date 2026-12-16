@@ -40,7 +40,7 @@
 
 | Goal | What it means in practice |
 |---|---|
-| **Human-in-the-loop** | AI outputs are stored as *suggestions*; only a human reviewer can change a report's verification status. |
+| **Human-in-the-loop** | AI outputs are stored as *suggestions*; only a human reviewer can change a report's verification status. The photo check can refuse a photo before a report exists. |
 | **Observations ≠ cases** | Reports describe *possible breeding environments* seen by citizens. The system never presents them as confirmed dengue cases or as a measure of incidence. |
 | **Bilingual by default** | Every user-facing string exists in English and Bangla from the first prototype; no screen is English-only (F12). |
 | **Mobile-first and lightweight** | Citizen pages must work on low-end Android phones and slow connections. |
@@ -436,16 +436,17 @@ stateDiagram-v2
 
 ## 8. AI Pipeline
 
-**Built: photo screening (F7).** A YOLO11n object detection model in a separate service ([`ai-service/`](../ai-service/README.md), which holds the model card) checks each new photo after the report is saved. It does not replace the pipeline below, which remains the plan: quality checks, duplicates (F8) and blurring (F9) are not built, and the open demo still shows mock values.
+**Built: photo screening (F7).** A YOLO11n object detection model in a separate service ([`ai-service/`](../ai-service/README.md), which holds the model card) checks each photo when the resident chooses it, and again when the report is sent. It does not replace the pipeline below, which remains the plan: quality checks, duplicates (F8) and blurring (F9) are not built, and the open demo still shows mock values.
 
 | Decision | Reason |
 |---|---|
-| The report is saved first and screened afterwards | A slow or broken AI service can never lose a report or make a resident wait. |
+| A photo with nothing at 70% or more is refused, and nothing is saved | Keeps unrelated photos out of the review queue. The cost: the model knows five kinds of object, so some real sites are refused. The resident is told what it can recognise and can try another photo. |
+| The server checks again when the report is sent | The check in the form only gives an early answer and could be skipped. |
+| Without an answer in time (60 s in the form, 20 s when sending), the report is accepted | A slow or broken AI service can never lose a report. |
 | Only the API calls the service, with a shared key | The website stays simple, and strangers cannot use up the free server. |
-| Unflagged reports get their own list instead of being hidden | The model knows five kinds of object and will miss real sites. |
-| "Not screened" reports join the normal queue | Without an AI answer, people decide. |
+| "Not screened" reports join the normal queue; if a late check recognises nothing, they move to a "Not flagged" list | Without an AI answer, people decide. |
 | ONNX Runtime instead of PyTorch | Fits the 512 MB of a free server with the same results. |
-| The result never changes a report's status | Only a person may verify or reject (principle: human-in-the-loop). |
+| The result never changes the status of a saved report | Only a person may verify or reject it (principle: human-in-the-loop). |
 | A row in `AI_ASSESSMENT` stores the objects, boxes, threshold and model version; no row means "not screened" | Staff can see why a photo was flagged, also after the model or threshold changes. |
 
 🛠️ *The rest of this section is the plan for F8, F9 and a later classifier.*

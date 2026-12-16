@@ -72,14 +72,14 @@ MoshaMukto closes the loop between **community observation** and **official acti
 3. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up visit).
 4. **See.** A map and dashboard show where verified sites are, so limited field effort goes where it is needed.
 
-An **AI photo screening** step looks for five kinds of object that can hold water and flags reports that show a **potential breeding site**. It cannot confirm mosquito breeding. Reports it does not flag are kept in their own list, where staff can still review them. *(Planned, not built:)* image quality checks, duplicate detection, and blurring of faces and number plates.
+An **AI photo screening** step checks each photo before the report is sent. It looks for five kinds of object that can hold water and accepts only photos that show a **potential breeding site**; otherwise the resident is asked for another photo and nothing is saved. It cannot confirm mosquito breeding. *(Planned, not built:)* image quality checks, duplicate detection, and blurring of faces and number plates.
 
 ```mermaid
 flowchart LR
-    C[Citizen] -->|Photo + location| R[Report]
-    R --> AI[AI photo screening]
-    AI -->|Potential site, or not screened| V{Human review}
-    AI -->|Not flagged| N[Separate list] -->|Opened by staff| V
+    C[Citizen] -->|Photo| AI[AI photo screening]
+    AI -->|Nothing recognised| C
+    AI -->|Potential site, or AI not available| R[Report with location]
+    R --> V{Human review}
     V -->|Verified| A[Action assigned]
     V -->|Rejected| X[Closed]
     V -->|Needs follow-up| F[Field visit] --> V
@@ -108,7 +108,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. |
 | F6 | Backend API and persistent database | ✅ Deployed | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews, actions and the staff dashboard use the API. |
-| F7 | AI photo screening (suggestion only) | ✅ Deployed | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the report goes to the review queue as a potential breeding site, with the object outlined on the photo. If the service is down, the report is kept as "not screened". The open demo still shows mock values. |
+| F7 | AI photo screening | ✅ Deployed | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the photo is accepted and the report goes to the review queue as a potential breeding site, with the object outlined on the photo. Below that the photo is refused and the resident can try another. If the service is down, the report is accepted as "not screened". The open demo still shows mock values. |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
@@ -253,8 +253,8 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 - **No self-service staff accounts.** An admin creates each account in Supabase and adds it to the staff list with a command.
 - **Photos are not blurred yet.** Hidden details such as GPS are removed and photos are private, but faces are not blurred. The form asks people to avoid them.
 - **No automatic deletion.** Reports and photos are kept until the team removes them.
-- **The free servers sleep** after 15 idle minutes, so the first request can take about a minute. If the AI service does not answer in time, the report stays "not screened"; it is not tried again later.
-- **The AI makes mistakes and misses things.** It knows five kinds of object, not water itself, and flagged 6 of 29 ordinary pictures in a first small check. It has not been tested on ordinary photos from residents. See its [model card](ai-service/README.md#model-card-moshamukto_v1). AI suggestions on sample reports are fixed mock values.
+- **The free servers sleep** after 15 idle minutes, so the first request can take about a minute. If the AI service does not answer while the resident waits, the report is accepted without a check and the AI is tried once more in the background. If it then recognises nothing, staff find the report under "Not flagged".
+- **The AI makes mistakes and misses things.** It knows five kinds of object, not water itself, so **real sites are refused** when they show only a bucket, a drum, a rooftop puddle or a construction pit. It also accepted 6 of 29 ordinary pictures in a first small check. It has not been tested on ordinary photos from residents. See its [model card](ai-service/README.md#model-card-moshamukto_v1). AI suggestions on sample reports are fixed mock values.
 - **No risk scoring.** The dashboard shows raw counts per area and a work-priority rule only; area counts can reflect how many people report, not how many breeding sites exist.
 - **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
 - **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
@@ -276,7 +276,7 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 
 ## Responsible AI and privacy
 
-- **Human-in-the-loop.** AI output is advisory only. No report is verified, rejected or acted on without a human decision.
+- **Human-in-the-loop.** The AI decides only whether a photo is accepted, and the resident is told at once and can try another. Every accepted report is verified, rejected and acted on by a person.
 - **No overclaiming.** The app says "potential breeding site", never "confirmed". The [model card](ai-service/README.md#model-card-moshamukto_v1) gives the data source, results and known limits, including false alarms.
 - **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only in the reviewer view.
 - **Image privacy (planned).** Reviewers will see blurred images by default; raw images will be admin-only, logged, and deleted after a retention period.
