@@ -12,7 +12,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype.**
-> Residents can send **real reports** with a photo, follow them with a private code and see verified reports on the map, using our [API](backend/README.md). Signed-in staff review them and track clean-ups. A separate **open admin demo runs on synthetic sample data**, so anyone can explore it without a password. There is **no trained AI model** and no official partnership: city corporations do not receive these reports. AI suggestions shown in the dashboard are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
+> Residents can send **real reports** with a photo, follow them with a private code and see verified reports on the map, using our [API](backend/README.md). Signed-in staff review them and track clean-ups. A separate **open admin demo runs on synthetic sample data**, so anyone can explore it without a password. A trained [photo screening model](ai-service/README.md) suggests which reports show a **potential** breeding site; a person makes every decision. There is no official partnership: city corporations do not receive these reports. AI suggestions in the open demo are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
 | Link | |
 |---|---|
@@ -72,14 +72,14 @@ MoshaMukto closes the loop between **community observation** and **official acti
 3. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up visit).
 4. **See.** A map and dashboard show where verified sites are, so limited field effort goes where it is needed.
 
-*(Planned, not built:)* an AI assist step that checks image quality, flags duplicates, blurs faces and number plates, and suggests a site type with a confidence score — or makes no suggestion when unsure. It can only flag **potential water-holding environments**; it cannot confirm mosquito breeding.
+An **AI photo screening** step looks for five kinds of object that can hold water and flags reports that show a **potential breeding site**. It cannot confirm mosquito breeding. Reports it does not flag are kept in their own list, where staff can still review them. *(Planned, not built:)* image quality checks, duplicate detection, and blurring of faces and number plates.
 
 ```mermaid
 flowchart LR
     C[Citizen] -->|Photo + location| R[Report]
-    R -.->|Planned| AI[AI assist<br/>quality · duplicates · site type]
-    AI -.-> V{Human review}
-    R --> V
+    R --> AI[AI photo screening]
+    AI -->|Potential site, or not screened| V{Human review}
+    AI -->|Not flagged| N[Separate list] -->|Opened by staff| V
     V -->|Verified| A[Action assigned]
     V -->|Rejected| X[Closed]
     V -->|Needs follow-up| F[Field visit] --> V
@@ -88,7 +88,7 @@ flowchart LR
     A --> M
 ```
 
-Dashed lines are planned. Full design: **[docs/architecture.md](docs/architecture.md)**.
+Full design: **[docs/architecture.md](docs/architecture.md)**.
 
 ## Features: implemented vs. planned
 
@@ -108,7 +108,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. |
 | F6 | Backend API and persistent database | ✅ Deployed | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews, actions and the staff dashboard use the API. |
-| F7 | AI image classification (suggestion only) | 🛠️ Planned | — (mock values in sample data, labelled as a demo) |
+| F7 | AI photo screening (suggestion only) | 🎯 Built, tested locally | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the report goes to the review queue as a potential breeding site, with the object outlined on the photo. If the service is down, the report is kept as "not screened". The open demo still shows mock values. |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
@@ -150,7 +150,7 @@ All screenshots show the synthetic sample data. They were taken in Round 1, so t
 **How it works**
 
 - An **English / বাংলা** switch on every page changes the whole interface immediately. Bangla is the default; a visitor's own choice is remembered in the browser. A link ending in `?lang=en` opens the app in English.
-- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (582 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
+- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (598 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
 - Both languages use the **Anek Bangla** typeface, which was designed for Bangla and Latin script together (bundled with the app, no external font request). Bangla text has Bangla digits and dates.
 - Allowed exceptions: proper names (MoshaMukto, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
 - The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
@@ -169,7 +169,7 @@ Full table with rationale: [architecture §5](docs/architecture.md#5-technology-
 | Maps | Leaflet + react-leaflet with OpenStreetMap tiles | Same, plus PostGIS spatial queries |
 | Charts | Recharts | Same |
 | Data | Synthetic sample JSON + browser `localStorage`, behind a service layer | FastAPI + PostgreSQL/PostGIS |
-| AI | Mock values only, labelled as a demo | PyTorch + OpenCV (transfer learning) |
+| AI | YOLO11n (trained with Ultralytics), run with ONNX Runtime in a separate FastAPI service; mock values in the open demo | Same, plus quality checks, duplicates and blurring |
 | Images | Previewed in the browser only; not uploaded or stored | S3-compatible object storage |
 | Auth | None (demo views labelled) | JWT with role-based access |
 | Hosting | Vercel (website), Render (API) | Docker, GitHub Actions CI |
@@ -186,7 +186,7 @@ npm run dev          # local dev server at http://localhost:5173
 npm run build        # checks translations, then builds to dist/
 npm run preview      # serves the production build at http://localhost:4173
 npm run i18n:check   # checks that en.json and bn.json have the same keys
-npm test             # unit tests for the response-time calculations
+npm test             # unit tests for response times and screening rules
 ```
 
 - **The website needs no API keys or secrets.** In development it expects the API at `http://localhost:8000` ([how to run it](backend/README.md)); set `VITE_API_URL` to use another address. The admin area and guided demo work without it.
@@ -197,12 +197,12 @@ npm test             # unit tests for the response-time calculations
 
 ## Deployment
 
-The website runs on Vercel and the API on Render:
+The website runs on Vercel; the API and the photo screening service run on Render:
 
 | Host | Settings |
 |---|---|
 | **Vercel** | Import the repository → Root directory `frontend` → Framework preset *Vite* → Build command `npm run build` → Output directory `dist`. `frontend/vercel.json` makes page links work after a reload. |
-| **Render** (API) | **New → Blueprint** → choose the repository. `render.yaml` holds the settings; enter the database address and Supabase values when asked. |
+| **Render** (API and photo screening) | **New → Blueprint** → choose the repository. `render.yaml` holds the settings; enter the database address and Supabase values when asked. |
 
 ## Repository structure
 
@@ -216,6 +216,7 @@ moshamukto/
 │   ├── market-evidence.md     # Published evidence for the problem and alternatives
 │   ├── user-survey.md         # Quick user survey for market evidence
 │   └── images/                # README screenshots
+├── ai-service/                # Photo screening: trained model, FastAPI service, tests (AGPL-3.0)
 ├── backend/                   # FastAPI service, database migrations, tests
 ├── frontend/
 │   ├── public/                # favicon
@@ -224,14 +225,14 @@ moshamukto/
 │   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
 │   ├── src/
 │   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual, StoryVisual, ScrollStory,
-│   │   │                      # LanguageSwitcher, ThemeToggle, StatusBadge, AiSuggestion, MapControls, SiteTypeIcon, ErrorBoundary
+│   │   │                      # LanguageSwitcher, ThemeToggle, StatusBadge, AiSuggestion (demo), PhotoScreening, MapControls, SiteTypeIcon, ErrorBoundary
 │   │   ├── context/           # LanguageContext (language + t()), ThemeContext, ReportsContext, ToastContext
 │   │   ├── translations/      # en.json, bn.json — all user-facing text
 │   │   ├── pages/             # Home, ReportSite, MapPage, About, Dashboard, ActionCenter, NotFound
 │   │   ├── services/          # api.js, staffApi.js and auth.js (real reports), reportService.js (sample data)
 │   │   ├── data/              # sampleReports.json — synthetic, not real reports
 │   │   ├── hooks/             # useTranslation
-│   │   ├── utils/             # constants (statuses, site types, colours), priority rule
+│   │   ├── utils/             # constants (statuses, site types, colours), priority and screening rules
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
@@ -241,7 +242,7 @@ moshamukto/
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-└── render.yaml                # API deployment settings
+└── render.yaml                # API and photo screening deployment settings
 ```
 
 The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md) for its structure and how to run it.
@@ -252,14 +253,14 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 - **No self-service staff accounts.** An admin creates each account in Supabase and adds it to the staff list with a command.
 - **Photos are not blurred yet.** Hidden details such as GPS are removed and photos are private, but faces are not blurred. The form asks people to avoid them.
 - **No automatic deletion.** Reports and photos are kept until the team removes them.
-- **The free server sleeps** after 15 idle minutes, so the first request can take about a minute.
-- **No AI model.** AI suggestions on sample reports are fixed mock values; new reports never get one.
+- **The free servers sleep** after 15 idle minutes, so the first request can take about a minute. If the AI service does not answer in time, the report stays "not screened"; it is not tried again later.
+- **The AI makes mistakes and misses things.** It knows five kinds of object, not water itself, and flagged 6 of 29 ordinary pictures in a first small check. It has not been tested on ordinary photos from residents. See its [model card](ai-service/README.md#model-card-moshamukto_v1). AI suggestions on sample reports are fixed mock values.
 - **No risk scoring.** The dashboard shows raw counts per area and a work-priority rule only; area counts can reflect how many people report, not how many breeding sites exist.
 - **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
 - **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
 - **Map tiles** come from OpenStreetMap's public servers and need an internet connection; place names on the tiles come from OpenStreetMap data and are not translated by the app.
 - **Bangla wording** has not yet been reviewed by a native speaker or tested with citizens.
-- **Testing.** The backend has an automated test suite; the frontend has unit tests for the response-time calculations and scripted in-browser checks for the rest.
+- **Testing.** The backend has an automated test suite; the AI service has its own tests, and the frontend has unit tests for response times and screening rules and scripted in-browser checks for the rest.
 
 ## Roadmap
 
@@ -267,7 +268,7 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 |---|---|---|
 | 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | ✅ Round 1 deliverables ready: prototype deployed, deck and video published |
 | 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | ✅ Online since 14 December 2026 |
-| 2 | AI assist: quality and duplicates (F8), privacy blur (F9), image classification (F7) with a published model card | 🛠️ Planned |
+| 2 | AI assist: quality and duplicates (F8), privacy blur (F9), photo screening (F7) with a published model card | 🛠️ F7 built; F8 and F9 planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
 | 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |
 
@@ -275,8 +276,8 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 
 ## Responsible AI and privacy
 
-- **Human-in-the-loop.** AI output will be advisory only. No report is verified, rejected or acted on without a human decision.
-- **No overclaiming.** No model has been trained and we make no accuracy claims. Before any model is used, we will publish a model card with its data sources, evaluation results and known limitations.
+- **Human-in-the-loop.** AI output is advisory only. No report is verified, rejected or acted on without a human decision.
+- **No overclaiming.** The app says "potential breeding site", never "confirmed". The [model card](ai-service/README.md#model-card-moshamukto_v1) gives the data source, results and known limits, including false alarms.
 - **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only in the reviewer view.
 - **Image privacy (planned).** Reviewers will see blurred images by default; raw images will be admin-only, logged, and deleted after a retention period.
 - **Observations are not cases.** Reports describe *possible breeding environments*. They are not dengue cases or a measure of incidence, and the map and dashboard say so.
@@ -288,7 +289,7 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 
 | Tool | What it was used for |
 |---|---|
-| **Claude (Anthropic), via Claude Code** | An AI coding assistant, working under the direction of Team CODEVANCE. It drafted and edited the documentation (`README.md`, `docs/project-idea.md`, `docs/architecture.md`), wrote most of the frontend code, wrote the backend code and its tests, drafted the Bangla translations, generated the synthetic sample data script, ran the build and the in-browser tests, and captured the screenshots. |
+| **Claude (Anthropic), via Claude Code** | An AI coding assistant, working under the direction of Team CODEVANCE. It drafted and edited the documentation (`README.md`, `docs/project-idea.md`, `docs/architecture.md`), wrote most of the frontend code, wrote the backend and photo screening service code and their tests, drafted the Bangla translations, generated the synthetic sample data script, ran the build and the in-browser tests, and captured the screenshots. |
 | **ElevenLabs** | AI-generated narration voice for the video pitch. The script was written by the team with Claude; the screen recording is a real capture of the prototype, not AI-generated video. |
 
 The Bangla text is an AI-assisted draft and has not yet been reviewed by a native speaker. Team CODEVANCE is responsible for the project's content and decisions.
@@ -297,7 +298,7 @@ The Bangla text is an AI-assisted draft and has not yet been reviewed by a nativ
 
 | Service | Used for | Notes |
 |---|---|---|
-| **None (no AI model or AI API)** | — | The app does not call any AI service. The "AI suggestion" boxes in the admin console show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
+| **Our own YOLO11n model** | Photo screening of real reports | Trained by the team with Ultralytics 8.4.239 (AGPL-3.0) on the [VisText-Mosquito](https://data.mendeley.com/datasets/rtsfh7jh7p/3) dataset (CC BY 4.0). It runs on our own service; no photo is sent to an outside AI company. The "AI suggestion" boxes in the open admin demo show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
 | OpenStreetMap tile servers | Map background tiles | Public tiles, no API key, attribution shown on every map. |
 
 No other APIs, analytics, trackers or third-party scripts are used. The font (Anek Bangla) is bundled with the app from an npm package, so no font request leaves the site.

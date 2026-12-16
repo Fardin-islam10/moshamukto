@@ -25,7 +25,7 @@
 5. [Technology Stack](#5-technology-stack)
 6. [Data Model](#6-data-model)
 7. [Report Lifecycle](#7-report-lifecycle)
-8. [AI Pipeline (Planned)](#8-ai-pipeline-planned)
+8. [AI Pipeline](#8-ai-pipeline)
 9. [Area Attention Indicator (Research)](#9-area-attention-indicator-research)
 10. [API Design (Planned)](#10-api-design-planned)
 11. [Security and Privacy](#11-security-and-privacy)
@@ -232,7 +232,7 @@ flowchart TB
 | **PostgreSQL + PostGIS** | Relational data and spatial queries (reports within an area, nearby duplicates) (F6). | 🛠️ Planned |
 | **Object storage** | Raw and blurred report images (S3-compatible). Database stores only keys. | 🛠️ Planned |
 | **Image quality, duplicates and blurring** | Quality flags, duplicate flags, face and number-plate blurring (F8, F9). | 🛠️ Planned |
-| **AI classifier** | Suggests a site type, or abstains (F7). | 🛠️ Planned |
+| **AI photo screening** | Flags photos that show a potential breeding site (F7). | 🎯 Built, tested locally |
 | **External data sync** | Weather data and DGHS statistics, stored per area per period (F15, F16). | 🔬 Research |
 
 ### 4.2 Build-phase decisions
@@ -242,7 +242,7 @@ Made on 12 December 2026 for a ten-day build with free hosting. Where they diffe
 | Target design | What we are building | Why |
 |---|---|---|
 | PostGIS geometry columns | Plain `lat` / `lng` columns in PostgreSQL | Finding nearby reports at this scale needs only a distance formula. PostGIS can be added later for ward boundaries. |
-| Separate worker and AI service | One FastAPI service that runs AI steps in the background | One thing to deploy and debug. |
+| Separate worker and AI service | The API screens photos in the background by calling a separate AI service | No queue to run; the AI can fail or be replaced without touching reports. |
 | `REVIEW` and `AUDIT_LOG` tables | One `status_history` table | Records who changed a status, when and why, and gives real response times. |
 | Citizen accounts | Anonymous reports with a private tracking code | Less personal data and fewer steps for residents. |
 | S3-compatible storage and own JWT sign-in | Supabase Storage and Supabase Auth (staff only) | Ready-made and free at this scale. |
@@ -270,7 +270,7 @@ The schema that actually runs is [`backend/migrations/0001_initial.sql`](../back
 | Backend | **Python + FastAPI** | Async, automatic OpenAPI docs, same language as AI code. | 🛠️ Planned |
 | Database | **PostgreSQL + PostGIS** | Mature open-source spatial database. | 🛠️ Planned |
 | Image storage | S3-compatible object storage | Keeps large files out of the database; supports retention rules. | 🛠️ Planned |
-| AI | **PyTorch + OpenCV** | Standard tools for transfer learning and image processing. | 🛠️ Planned |
+| AI | **YOLO11n (Ultralytics), ONNX Runtime** | Good results with a small model; light enough for a free server. OpenCV planned for F8. | 🎯 Built, tested locally |
 | Auth | JWT with role claims (library to be chosen) | Separate citizen / reviewer / officer / admin permissions. | 🛠️ Planned |
 | Packaging | Docker | Reproducible backend and worker deploys. | 🛠️ Planned |
 | CI | GitHub Actions | Lint, test and build on every push. | 🛠️ Planned |
@@ -434,9 +434,21 @@ stateDiagram-v2
 
 ---
 
-## 8. AI Pipeline (Planned)
+## 8. AI Pipeline
 
-🛠️ *Planned (F7, F8, F9). No model exists yet, and no accuracy claims are made. In the prototype, AI fields are mock values.*
+**Built: photo screening (F7).** A YOLO11n object detection model in a separate service ([`ai-service/`](../ai-service/README.md), which holds the model card) checks each new photo after the report is saved. It does not replace the pipeline below, which remains the plan: quality checks, duplicates (F8) and blurring (F9) are not built, and the open demo still shows mock values.
+
+| Decision | Reason |
+|---|---|
+| The report is saved first and screened afterwards | A slow or broken AI service can never lose a report or make a resident wait. |
+| Only the API calls the service, with a shared key | The website stays simple, and strangers cannot use up the free server. |
+| Unflagged reports get their own list instead of being hidden | The model knows five kinds of object and will miss real sites. |
+| "Not screened" reports join the normal queue | Without an AI answer, people decide. |
+| ONNX Runtime instead of PyTorch | Fits the 512 MB of a free server with the same results. |
+| The result never changes a report's status | Only a person may verify or reject (principle: human-in-the-loop). |
+| A row in `AI_ASSESSMENT` stores the objects, boxes, threshold and model version; no row means "not screened" | Staff can see why a photo was flagged, also after the model or threshold changes. |
+
+🛠️ *The rest of this section is the plan for F8, F9 and a later classifier.*
 
 **What the AI can and cannot do.** The classifier can only flag **potential water-holding environments** visible in a photo (for example, an open container or a tyre). It cannot see larvae, confirm mosquito breeding, or say anything about dengue cases. Its output is a suggestion to a human reviewer.
 

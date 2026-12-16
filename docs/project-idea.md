@@ -223,10 +223,12 @@ The AI component is a **triage assistant** (🛠️ planned). Its job is to help
 
 ### 7.4 Current status — honest disclosure
 
-- **No model has been trained.** We do not have a labelled dataset of Bangladeshi breeding-site images.
-- A dataset will need to be collected and labelled with consent, or an existing openly licensed dataset identified, before training. Its suitability for Bangladeshi conditions must be evaluated.
-- Model performance will be reported only after evaluation on a held-out test set. **We make no accuracy claims.**
-- In the hackathon prototype, any AI suggestion shown is **mock output**, labelled *"Demo — not a real model output"*.
+*Updated 15 December 2026.*
+
+- **A first model has been trained**: YOLO11n object detection on the openly licensed VisText-Mosquito dataset, which includes photos taken in Bangladesh. Its results and limits are in the [model card](../ai-service/README.md#model-card-moshamukto_v1).
+- It flags a **potential** breeding site for human review. It recognises five kinds of object, not water or mosquitoes.
+- It has **not** been tested properly on ordinary photos with no breeding site, and a first small check showed false alarms.
+- In the open admin demo, any AI suggestion shown is still **mock output**, labelled *"Demo — not a real model output"*.
 
 ---
 
