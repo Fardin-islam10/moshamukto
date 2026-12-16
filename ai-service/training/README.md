@@ -60,6 +60,6 @@ Open `train_v2.ipynb` in Google Colab and follow it.
 ## 6. Use the new model
 
 1. Copy it to `models/moshamukto_v2.pt`.
-2. Run `scripts/export_onnx.py` and `scripts/make_web_model.py`.
+2. Run `scripts/export_onnx.py`.
 3. Set `MODEL_PATH`, and add the two new classes to the API and the website (`screening.py`, `screening.js`, `boxes.js` and both translation files).
 4. Update the model card in `../README.md` with the new results.

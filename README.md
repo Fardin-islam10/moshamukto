@@ -108,7 +108,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. |
 | F6 | Backend API and persistent database | ✅ Deployed | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews, actions and the staff dashboard use the API. |
-| F7 | AI photo screening (suggestion only) | 🎯 Built, tested locally | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the report goes to the review queue as a potential breeding site, with the object outlined on the photo. If the service is down, the report is kept as "not screened". The open demo still shows mock values. |
+| F7 | AI photo screening (suggestion only) | ✅ Deployed | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the report goes to the review queue as a potential breeding site, with the object outlined on the photo. If the service is down, the report is kept as "not screened". The open demo still shows mock values. |
 | F8 | Image quality and duplicate detection | 🛠️ Planned | — |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
@@ -268,7 +268,7 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 |---|---|---|
 | 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | ✅ Round 1 deliverables ready: prototype deployed, deck and video published |
 | 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | ✅ Online since 14 December 2026 |
-| 2 | AI assist: quality and duplicates (F8), privacy blur (F9), photo screening (F7) with a published model card | 🛠️ F7 built; F8 and F9 planned |
+| 2 | AI assist: quality and duplicates (F8), privacy blur (F9), photo screening (F7) with a published model card | 🛠️ F7 deployed; F8 and F9 planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
 | 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |
 

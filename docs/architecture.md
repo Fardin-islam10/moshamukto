@@ -12,7 +12,7 @@
 >
 > Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 14 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track, map and review reports; the report form, tracking page, public map and staff area use it. The open admin demo uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 16 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track, map and review reports; the report form, tracking page, public map and staff area use it. A separate AI service screens each new photo (F7). The open admin demo uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -232,7 +232,7 @@ flowchart TB
 | **PostgreSQL + PostGIS** | Relational data and spatial queries (reports within an area, nearby duplicates) (F6). | 🛠️ Planned |
 | **Object storage** | Raw and blurred report images (S3-compatible). Database stores only keys. | 🛠️ Planned |
 | **Image quality, duplicates and blurring** | Quality flags, duplicate flags, face and number-plate blurring (F8, F9). | 🛠️ Planned |
-| **AI photo screening** | Flags photos that show a potential breeding site (F7). | 🎯 Built, tested locally |
+| **AI photo screening** | Flags photos that show a potential breeding site (F7). | ✅ Deployed |
 | **External data sync** | Weather data and DGHS statistics, stored per area per period (F15, F16). | 🔬 Research |
 
 ### 4.2 Build-phase decisions
@@ -270,7 +270,7 @@ The schema that actually runs is [`backend/migrations/0001_initial.sql`](../back
 | Backend | **Python + FastAPI** | Async, automatic OpenAPI docs, same language as AI code. | 🛠️ Planned |
 | Database | **PostgreSQL + PostGIS** | Mature open-source spatial database. | 🛠️ Planned |
 | Image storage | S3-compatible object storage | Keeps large files out of the database; supports retention rules. | 🛠️ Planned |
-| AI | **YOLO11n (Ultralytics), ONNX Runtime** | Good results with a small model; light enough for a free server. OpenCV planned for F8. | 🎯 Built, tested locally |
+| AI | **YOLO11n (Ultralytics), ONNX Runtime** | Good results with a small model; light enough for a free server. OpenCV planned for F8. | ✅ Deployed |
 | Auth | JWT with role claims (library to be chosen) | Separate citizen / reviewer / officer / admin permissions. | 🛠️ Planned |
 | Packaging | Docker | Reproducible backend and worker deploys. | 🛠️ Planned |
 | CI | GitHub Actions | Lint, test and build on every push. | 🛠️ Planned |

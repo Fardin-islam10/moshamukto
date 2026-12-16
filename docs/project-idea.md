@@ -132,7 +132,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | ✅ Prototype (deployed) |
 | F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | ✅ Prototype (deployed) |
 | F6 | Backend API and persistent database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
-| F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. Mock output only in the prototype, labelled *"Demo — not a real model output"*. | 🛠️ Planned |
+| F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. A first model screens real reports ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
 | F8 | Image quality and duplicate detection | Blur/darkness checks; near-duplicate detection. | 🛠️ Planned |
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
