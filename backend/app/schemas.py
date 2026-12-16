@@ -21,6 +21,10 @@ class ReportCreated(ApiModel):
     created_at: datetime
 
 
+class PhotoCheck(ApiModel):
+    result: Literal["accepted", "rejected", "not_screened"]
+
+
 class TrackRequest(ApiModel):
     tracking_code: str = Field(min_length=1, max_length=40)
 

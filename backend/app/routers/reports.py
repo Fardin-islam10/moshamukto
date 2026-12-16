@@ -14,9 +14,9 @@ from psycopg.errors import ForeignKeyViolation
 from app.db import Database, transaction
 from app.domain import PUBLIC_STATUSES
 from app.limits import visitor_address
-from app.schemas import MapReport, ReportCreated, SiteType, StatusChange, TrackedReport, TrackRequest
+from app.schemas import MapReport, PhotoCheck, ReportCreated, SiteType, StatusChange, TrackedReport, TrackRequest
 from app.services.photos import MAX_PHOTO_BYTES, PhotoError, clean_photo
-from app.services.screening import screen_report
+from app.services.screening import CHECK_SECONDS, SEND_SECONDS, PhotoScreener, save_result, screen_report
 from app.services.storage import PhotoStorage, StorageError
 from app.services.tracking import hash_code, new_code
 
@@ -24,6 +24,23 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["residents"])
 
 MAX_NOTE_LENGTH = 500
+
+
+def read_photo(photo: UploadFile) -> bytes:
+    try:
+        return clean_photo(photo.file.read(MAX_PHOTO_BYTES + 1))
+    except PhotoError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@router.post("/photos/check")
+def check_photo(request: Request, photo: Annotated[UploadFile, File()]) -> PhotoCheck:
+    """Tell the resident early whether a photo will be accepted. Nothing is saved."""
+    request.app.state.check_limiter.check(visitor_address(request))
+    screening = request.app.state.screener.try_screen(read_photo(photo), CHECK_SECONDS)
+    if screening is None:
+        return PhotoCheck(result="not_screened")
+    return PhotoCheck(result="accepted" if screening.qualifies else "rejected")
 
 
 @router.post("/reports", status_code=201)
@@ -38,17 +55,22 @@ def create_report(
     area: Annotated[str | None, Form()] = None,
     description: Annotated[str, Form()] = "",
 ) -> ReportCreated:
-    """Save a new report and return its private tracking code."""
+    """Save a new report and return its private tracking code.
+
+    The photo is screened here too, whatever the form did, and refused when the
+    AI recognises nothing in it. Without an AI answer the report is saved anyway.
+    """
     request.app.state.report_limiter.check(visitor_address(request))
 
     # Browsers send line breaks as two characters, but the form counts them as one.
     note = description.replace("\r\n", "\n").replace("\x00", "").strip()
     if len(note) > MAX_NOTE_LENGTH:
         raise HTTPException(422, "note_too_long")
-    try:
-        cleaned = clean_photo(photo.file.read(MAX_PHOTO_BYTES + 1))
-    except PhotoError as error:
-        raise HTTPException(422, str(error)) from error
+    cleaned = read_photo(photo)
+    screener: PhotoScreener = request.app.state.screener
+    screening = screener.try_screen(cleaned, SEND_SECONDS)
+    if screening and not screening.qualifies:
+        raise HTTPException(422, "photo_not_recognised")
 
     storage: PhotoStorage = request.app.state.storage
     report_id = uuid.uuid4()
@@ -84,8 +106,11 @@ def create_report(
         if isinstance(error, ForeignKeyViolation):
             raise HTTPException(422, "area_unknown") from error
         raise
-    # Runs after the answer is sent, so the resident never waits for the AI.
-    background.add_task(screen_report, request.app.state.screener, request.app.state.pool, report_id, cleaned)
+    # Both run after the answer is sent, so the resident waits no longer.
+    if screening:
+        background.add_task(save_result, request.app.state.pool, report_id, screening)
+    else:
+        background.add_task(screen_report, screener, request.app.state.pool, report_id, cleaned)
     return ReportCreated(tracking_code=code, **report)
 
 

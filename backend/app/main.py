@@ -29,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.storage.close()
         app.state.screener.close()
 
-    app = FastAPI(title="MoshaMukto API", version="0.4.0", lifespan=lifespan)
+    app = FastAPI(title="MoshaMukto API", version="0.5.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.pool = create_pool(settings)
     app.state.storage = PhotoStorage(settings)
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.tokens = TokenVerifier(settings)
     # Generous enough for people sharing one network, such as a campus.
     app.state.report_limiter = RateLimiter(limit=20, seconds=3600)
+    app.state.check_limiter = RateLimiter(limit=60, seconds=3600)
     app.state.track_limiter = RateLimiter(limit=30, seconds=60)
 
     app.middleware("http")(limit_body_size)

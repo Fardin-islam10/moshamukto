@@ -1,8 +1,9 @@
 """Ask the separate AI service (ai-service/) whether a photo shows a potential
 breeding site.
 
-A report is always saved first. If the AI service is missing, asleep, slow or
-broken, the report simply stays "not screened" and people still see it.
+A photo in which the AI recognises nothing is refused before anything is saved.
+If the AI service is missing, asleep, slow or broken, the report is saved anyway
+and stays "not screened", so people still see it.
 """
 
 import logging
@@ -25,6 +26,10 @@ logger = logging.getLogger(__name__)
 TIMEOUT_SECONDS = 75
 RETRY_PAUSES = (5, 15, 30)
 WAKE_INTERVAL_SECONDS = 60
+
+# How long a resident may wait for an answer: while filling in the form, and when sending it.
+CHECK_SECONDS = 60
+SEND_SECONDS = 20
 
 # The object the model recognises, as the closest site type in a report.
 SITE_TYPES = {"Tire": "tyre", "Drain-Inlet": "drain", "Bottle": "container", "Vase": "container", "Coconut-Exocarp": "container"}
@@ -87,12 +92,26 @@ class PhotoScreener:
         except httpx.HTTPError as error:
             logger.warning("AI service did not wake up: %s", type(error).__name__)
 
-    def screen(self, photo: bytes) -> Screening:
+    def try_screen(self, photo: bytes, seconds: float) -> Screening | None:
+        """Screen while a resident waits. None means there was no answer in time."""
+        try:
+            return self.screen(photo, seconds)
+        except ScreeningError as error:
+            logger.warning("Photo not checked while the resident waited: %s", error)
+            return None
+
+    def screen(self, photo: bytes, seconds: float | None = None) -> Screening:
+        """Ask the AI service, again if needed, but for no longer than `seconds`."""
         if self._client is None:
             raise ScreeningError("not configured")
+        end = time.monotonic() + seconds if seconds else float("inf")
         for pause in (*self._pauses, None):
             try:
-                response = self._client.post("/predict", files={"image": ("photo.jpg", photo, "image/jpeg")})
+                response = self._client.post(
+                    "/predict",
+                    files={"image": ("photo.jpg", photo, "image/jpeg")},
+                    timeout=max(1, min(TIMEOUT_SECONDS, end - time.monotonic())),
+                )
                 response.raise_for_status()
                 return Screening.model_validate_json(response.content)
             except ValidationError as error:
@@ -103,7 +122,7 @@ class PhotoScreener:
                 reason, final = f"status {status}", status < 500 and status != 429
             except httpx.HTTPError as error:
                 reason, final = type(error).__name__, False
-            if final or pause is None:
+            if final or pause is None or time.monotonic() + pause >= end:
                 raise ScreeningError(reason)
             time.sleep(pause)
         raise AssertionError("unreachable")
@@ -113,15 +132,24 @@ class PhotoScreener:
             self._client.close()
 
 
+def save_result(pool: ConnectionPool | None, report_id: UUID, result: Screening) -> None:
+    """Keep an answer with its saved report."""
+    try:
+        save_screening(pool, report_id, result)
+    except Exception:  # nothing here may ever affect the saved report
+        logger.exception("Report %s stays not screened", report_id)
+
+
 def screen_report(screener: PhotoScreener, pool: ConnectionPool | None, report_id: UUID, photo: bytes) -> None:
-    """Screen a saved report's photo. Runs after the resident has had an answer."""
+    """Try again, patiently, after a report was saved without an AI answer."""
     try:
         result = screener.screen(photo)
-        save_screening(pool, report_id, result)
     except ScreeningError as error:
         logger.warning("Report %s stays not screened: %s", report_id, error)
     except Exception:  # nothing here may ever affect the saved report
         logger.exception("Report %s stays not screened", report_id)
+    else:
+        save_result(pool, report_id, result)
 
 
 def save_screening(pool: ConnectionPool | None, report_id: UUID, result: Screening) -> None:

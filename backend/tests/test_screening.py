@@ -62,8 +62,66 @@ def test_flagged_photo_is_suggested_but_never_decided(client, photo, staff, data
     assert client.app.state.storage.photos[f"{report['id']}.jpg"] in sent
 
 
-def test_photo_below_the_threshold_is_kept_and_a_person_can_still_review_it(client, photo, staff):  # noqa: F811
+def check(client, photo):
+    return client.post("/api/v1/photos/check", files={"photo": ("a.jpg", photo, "image/jpeg")})
+
+
+def test_photo_below_the_threshold_is_refused_and_nothing_is_saved(client, photo, database_url):
     use_service(client, lambda request: httpx.Response(200, json=NOTHING))
+    refused = send(client, photo)
+    assert (refused.status_code, refused.json()) == (422, {"detail": "photo_not_recognised"})
+    assert query(database_url, "select count(*) from reports") == [(0,)]
+    assert client.app.state.storage.photos == {}
+
+
+@pytest.mark.parametrize(
+    ("handler", "result"),
+    [
+        (lambda request: httpx.Response(200, json=ANSWER), "accepted"),
+        (lambda request: httpx.Response(200, json=NOTHING), "rejected"),
+        (lambda request: httpx.Response(503), "not_screened"),
+    ],
+    ids=["accepted", "rejected", "not screened"],
+)
+def test_photo_check_answers_early_and_saves_nothing(client, photo, database_url, handler, result):
+    use_service(client, handler)
+    assert check(client, photo).json() == {"result": result}  # and never what the AI saw
+    assert query(database_url, "select count(*) from reports") == [(0,)]
+    assert client.app.state.storage.photos == {}
+
+
+def test_photo_check_without_an_ai_service_or_with_a_broken_file(client, photo):
+    assert check(client, photo).json() == {"result": "not_screened"}
+    broken = check(client, b"not a photo")
+    assert (broken.status_code, broken.json()) == (422, {"detail": "photo_invalid"})
+
+
+def test_photo_checks_are_limited(client, photo):
+    client.app.state.check_limiter.limit = 1
+    assert [check(client, photo).status_code for _ in range(2)] == [200, 429]
+
+
+def test_resident_does_not_wait_longer_than_allowed(client):
+    calls = []
+    screener = use_service(client, lambda request: (calls.append(1), httpx.Response(503))[1])
+    screener._pauses = (5, 15, 30)
+    assert screener.try_screen(b"x", 2) is None  # the 5-second pause would already be too long
+    assert len(calls) == 1
+
+
+def after_saving(answer):
+    """Fails while the resident waits (3 tries), then answers."""
+    tries = []
+
+    def handler(request):
+        tries.append(1)
+        return httpx.Response(503) if len(tries) <= 3 else answer()
+
+    return handler
+
+
+def test_late_answer_below_the_threshold_keeps_the_report_for_staff(client, photo, staff):  # noqa: F811
+    use_service(client, after_saving(lambda: httpx.Response(200, json=NOTHING)))
     assert send(client, photo).status_code == 201
     (report,) = reports(client, staff)
     assert report["screening"]["flagged"] is False
@@ -136,11 +194,11 @@ def test_residents_never_see_the_screening(client, photo):
 
 
 def test_result_for_a_deleted_report_is_ignored(client, photo, database_url):
-    def delete_then_answer(request):
+    def delete_then_answer():
         with psycopg.connect(database_url) as conn:
             conn.execute("delete from reports")
         return httpx.Response(200, json=ANSWER)
 
-    use_service(client, delete_then_answer)
+    use_service(client, after_saving(delete_then_answer))
     assert send(client, photo).status_code == 201
     assert query(database_url, "select count(*) from ai_assessments") == [(0,)]

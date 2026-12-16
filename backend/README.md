@@ -30,7 +30,8 @@ Interactive API docs: <http://localhost:8000/docs>
 | `GET /health/ready` | The server can reach the database (503 if not) |
 | `POST /wake` | Wakes the photo screening service when someone opens the report form |
 | `GET /api/v1/areas` | Area ids for the report form |
-| `POST /api/v1/reports` | Send a report (form data: `photo`, `siteType`, `lat`, `lng`, optional `area` and `description`). Returns a tracking code, shown once |
+| `POST /api/v1/photos/check` | Ask the AI about a photo before sending: `accepted`, `rejected` or `not_screened`. Nothing is saved |
+| `POST /api/v1/reports` | Send a report (form data: `photo`, `siteType`, `lat`, `lng`, optional `area` and `description`). Returns a tracking code, shown once. Refused with `photo_not_recognised` when the AI recognises nothing in the photo |
 | `POST /api/v1/track` | Status and dates of one report, given `{"trackingCode": "..."}` |
 | `GET /api/v1/map` | Verified reports only, rounded to about 100 m |
 
