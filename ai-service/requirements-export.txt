@@ -1,0 +1,5 @@
+# Only for scripts/export_onnx.py, on a developer's computer. Large (PyTorch).
+ultralytics==8.4.239
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxslim==0.1.99
