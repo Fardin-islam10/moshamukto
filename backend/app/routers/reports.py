@@ -8,29 +8,33 @@ import logging
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, Response, UploadFile
+from psycopg import Connection
 from psycopg.errors import ForeignKeyViolation
 
 from app.db import Database, transaction
 from app.domain import PUBLIC_STATUSES
 from app.limits import visitor_address
-from app.schemas import MapReport, PhotoCheck, ReportCreated, SiteType, StatusChange, TrackedReport, TrackRequest
-from app.services.photos import MAX_PHOTO_BYTES, PhotoError, clean_photo
+from app.schemas import (
+    AnswerRequest,
+    CleanUp,
+    MapReport,
+    PhotoCheck,
+    ReportCreated,
+    SiteType,
+    StatusChange,
+    TrackedReport,
+    TrackRequest,
+)
+from app.services.photos import read_photo
 from app.services.screening import CHECK_SECONDS, SEND_SECONDS, PhotoScreener, save_result, screen_report
-from app.services.storage import PhotoStorage, StorageError
+from app.services.storage import PhotoStorage, StorageError, photo_response
 from app.services.tracking import hash_code, new_code
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["residents"])
 
 MAX_NOTE_LENGTH = 500
-
-
-def read_photo(photo: UploadFile) -> bytes:
-    try:
-        return clean_photo(photo.file.read(MAX_PHOTO_BYTES + 1))
-    except PhotoError as error:
-        raise HTTPException(422, str(error)) from error
 
 
 @router.post("/photos/check")
@@ -118,19 +122,81 @@ def create_report(
 # where browser history and server logs would keep it.
 @router.post("/track")
 def track_report(request: Request, body: TrackRequest, db: Database) -> TrackedReport:
-    """Show the progress of one report. Never returns the photo, note or position."""
+    """Show the progress of one report. Never returns the resident's photo, note or position."""
     request.app.state.track_limiter.check(visitor_address(request))
+    return tracked(db, find_report(db, body.tracking_code))
+
+
+@router.post("/track/photo", response_class=Response)
+def clean_up_photo(request: Request, body: TrackRequest, db: Database) -> Response:
+    """The photo an officer took after the latest clean-up."""
+    request.app.state.track_limiter.check(visitor_address(request))
+    action = last_clean_up(db, find_report(db, body.tracking_code)["id"])
+    return photo_response(request.app.state.storage, action and action["after_photo_key"])
+
+
+@router.post("/track/answer")
+def answer_clean_up(request: Request, body: AnswerRequest, db: Database) -> TrackedReport:
+    """The resident says whether the site is clean now, once for each clean-up.
+
+    "Not clean" sends the report back to the officers as verified, because a
+    reviewer has already confirmed the site: it only needs another action.
+    """
+    request.app.state.track_limiter.check(visitor_address(request))
+    report = find_report(db, body.tracking_code, lock=True)
+    action = last_clean_up(db, report["id"])
+    if report["status"] != "resolved" or action is None or action["resident_answer"]:
+        raise HTTPException(409, "answer_not_allowed")
+    db.execute(
+        "update actions set resident_answer = %s, answered_at = now() where id = %s", (body.answer, action["id"])
+    )
+    if body.answer == "not_clean":
+        db.execute("update reports set status = 'verified' where id = %s", (report["id"],))
+        db.execute(
+            "insert into status_history (report_id, from_status, to_status) values (%s, 'resolved', 'verified')",
+            (report["id"],),
+        )
+    return tracked(db, find_report(db, body.tracking_code))
+
+
+def find_report(db: Connection, code: str, lock: bool = False) -> dict:
     report = db.execute(
-        "select id, reference, site_type, area_id as area, status, created_at from reports where tracking_hash = %s",
-        (hash_code(body.tracking_code),),
+        "select id, reference, site_type, area_id as area, status, created_at from reports where tracking_hash = %s"
+        + (" for update" if lock else ""),
+        (hash_code(code),),
     ).fetchone()
     if report is None:
         raise HTTPException(404, "report_not_found")
+    return report
+
+
+def last_clean_up(db: Connection, report_id: uuid.UUID) -> dict | None:
+    return db.execute(
+        """
+        select id, completed_at, after_photo_key, resident_answer from actions
+        where report_id = %s and status = 'done' order by completed_at desc limit 1
+        """,
+        (report_id,),
+    ).fetchone()
+
+
+def tracked(db: Connection, report: dict) -> TrackedReport:
+    """Only what a resident may see: no staff names, notes or exact position."""
     history = db.execute(
         "select to_status as status, changed_at from status_history where report_id = %s order by changed_at, id",
-        (report.pop("id"),),
+        (report["id"],),
     ).fetchall()
-    return TrackedReport(**report, history=[StatusChange(**change) for change in history])
+    action = last_clean_up(db, report["id"])
+    return TrackedReport(
+        **{key: value for key, value in report.items() if key != "id"},
+        history=[StatusChange(**change) for change in history],
+        clean_up=action
+        and CleanUp(
+            completed_at=action["completed_at"],
+            has_photo=action["after_photo_key"] is not None,
+            answer=action["resident_answer"],
+        ),
+    )
 
 
 @router.get("/map")

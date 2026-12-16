@@ -1,16 +1,19 @@
 """What signed-in staff can do: see reports, review them and track clean-ups."""
 
 import logging
+import uuid
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, File, HTTPException, Request, Response, UploadFile
 from psycopg import Connection
 
 from app.auth import AnyStaff, Officer, Reviewer, Staff
 from app.db import Database
 from app.domain import can_transition
 from app.schemas import ActionUpdate, AssignRequest, ReviewRequest, StaffMember, StaffReport
-from app.services.storage import StorageError
+from app.services.photos import read_photo
+from app.services.storage import PhotoStorage, StorageError, photo_response
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/staff", tags=["staff"])
@@ -35,7 +38,8 @@ def with_details(db: Connection, reports: list[dict]) -> list[StaffReport]:
         by_id[row.pop("report_id")]["screening"] = row
     for row in db.execute(
         """
-        select a.report_id, a.id, a.action_type, s.display_name as assigned_to, a.status, a.created_at, a.completed_at
+        select a.report_id, a.id, a.action_type, s.display_name as assigned_to, a.status, a.created_at, a.completed_at,
+               a.after_photo_key is not null as has_photo, a.resident_answer
         from actions a join staff s on s.id = a.assigned_to
         where a.report_id = any(%s) order by a.created_at
         """,
@@ -101,15 +105,7 @@ def list_reports(staff: AnyStaff, db: Database) -> list[StaffReport]:
 @router.get("/reports/{report_id}/photo", response_class=Response)
 def report_photo(report_id: UUID, request: Request, staff: AnyStaff, db: Database) -> Response:
     report = db.execute("select photo_key from reports where id = %s", (report_id,)).fetchone()
-    if report is None or report["photo_key"] is None:
-        raise HTTPException(404, "photo_not_found")
-    try:
-        photo = request.app.state.storage.load(report["photo_key"])
-    except StorageError as error:
-        logger.error("Photo not loaded: %s", error)
-        raise HTTPException(503, "photo_storage_unavailable") from error
-    # The browser must not keep a copy after the person signs out.
-    return Response(photo, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    return photo_response(request.app.state.storage, report and report["photo_key"])
 
 
 @router.post("/reports/{report_id}/reviews")
@@ -133,23 +129,61 @@ def assign_action(report_id: UUID, body: AssignRequest, staff: Officer, db: Data
     return load_report(db, report_id)
 
 
-@router.patch("/actions/{action_id}")
-def update_action(action_id: UUID, body: ActionUpdate, staff: Officer, db: Database) -> StaffReport:
-    """Start or finish an action. Finishing it resolves the report."""
+def lock_action(db: Connection, action_id: UUID, *allowed: str) -> UUID:
+    """Hold an action until this request ends, and return its report's id."""
     action = db.execute("select report_id, status from actions where id = %s for update", (action_id,)).fetchone()
     if action is None:
         raise HTTPException(404, "action_not_found")
-    if action["status"] == "done" or action["status"] == body.status:
+    if action["status"] not in allowed:
         raise HTTPException(409, "status_not_allowed")
-    if body.status == "in_progress":
+    return action["report_id"]
+
+
+@router.patch("/actions/{action_id}")
+def start_action(action_id: UUID, body: ActionUpdate, staff: Officer, db: Database) -> StaffReport:
+    report_id = lock_action(db, action_id, "assigned")
+    db.execute(
+        "update actions set status = %s, started_at = now(), started_by = %s where id = %s",
+        (body.status, staff.id, action_id),
+    )
+    return load_report(db, report_id)
+
+
+@router.post("/actions/{action_id}/finish")
+def finish_action(
+    action_id: UUID, request: Request, photo: Annotated[UploadFile, File()], staff: Officer, db: Database
+) -> StaffReport:
+    """Finish an action with a photo taken after the work. This resolves the report."""
+    cleaned = read_photo(photo)
+    report_id = lock_action(db, action_id, "assigned", "in_progress")
+    storage: PhotoStorage = request.app.state.storage
+    photo_key = f"after-{uuid.uuid4()}.jpg"
+    try:
+        storage.save(photo_key, cleaned)
+    except StorageError as error:
+        logger.error("Photo not saved: %s", error)
+        raise HTTPException(503, "photo_storage_unavailable") from error
+    try:
         db.execute(
-            "update actions set status = 'in_progress', started_at = now(), started_by = %s where id = %s",
-            (staff.id, action_id),
+            """
+            update actions set status = 'done', completed_at = now(), completed_by = %s, after_photo_key = %s
+            where id = %s
+            """,
+            (staff.id, photo_key, action_id),
         )
-    else:
-        db.execute(
-            "update actions set status = 'done', completed_at = now(), completed_by = %s where id = %s",
-            (staff.id, action_id),
-        )
-        change_status(db, action["report_id"], "resolved", staff)
-    return load_report(db, action["report_id"])
+        change_status(db, report_id, "resolved", staff)
+        return load_report(db, report_id)
+    except Exception:
+        # The action was not finished, so do not keep a photo nobody can find.
+        try:
+            storage.delete(photo_key)
+        except StorageError:
+            logger.error("Unused photo %s could not be deleted", photo_key)
+        raise
+
+
+@router.get("/actions/{action_id}/photo", response_class=Response)
+def after_photo(action_id: UUID, request: Request, staff: AnyStaff, db: Database) -> Response:
+    """The private photo taken after the work."""
+    action = db.execute("select after_photo_key from actions where id = %s", (action_id,)).fetchone()
+    return photo_response(request.app.state.storage, action and action["after_photo_key"])

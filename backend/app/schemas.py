@@ -34,6 +34,18 @@ class StatusChange(ApiModel):
     changed_at: datetime
 
 
+class CleanUp(ApiModel):
+    """The latest finished clean-up, as the resident sees it."""
+
+    completed_at: datetime
+    has_photo: bool
+    answer: Literal["clean", "not_clean"] | None = Field(description="What the resident said, once")
+
+
+class AnswerRequest(TrackRequest):
+    answer: Literal["clean", "not_clean"]
+
+
 class TrackedReport(ApiModel):
     reference: str
     site_type: str
@@ -41,6 +53,7 @@ class TrackedReport(ApiModel):
     status: str
     created_at: datetime
     history: list[StatusChange]
+    clean_up: CleanUp | None
 
 
 class MapReport(ApiModel):
@@ -70,6 +83,8 @@ class StaffAction(ApiModel):
     status: str
     created_at: datetime
     completed_at: datetime | None
+    has_photo: bool = Field(description="True when there is a photo taken after the work")
+    resident_answer: Literal["clean", "not_clean"] | None
 
 
 class DetectedObject(ApiModel):
@@ -115,4 +130,5 @@ class AssignRequest(ApiModel):
 
 
 class ActionUpdate(ApiModel):
-    status: Literal["in_progress", "done"]
+    # Finishing needs a photo, so it has an address of its own.
+    status: Literal["in_progress"]

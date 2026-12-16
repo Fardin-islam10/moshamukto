@@ -3,6 +3,7 @@
 from io import BytesIO
 from threading import Lock
 
+from fastapi import HTTPException, UploadFile
 from PIL import Image, ImageOps
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024  # the same limit as the report form
@@ -18,6 +19,14 @@ _one_at_a_time = Lock()
 
 class PhotoError(ValueError):
     """The upload cannot be used. The message is a code the frontend translates."""
+
+
+def read_photo(upload: UploadFile) -> bytes:
+    """The cleaned photo from a request, or an error the frontend translates."""
+    try:
+        return clean_photo(upload.file.read(MAX_PHOTO_BYTES + 1))
+    except PhotoError as error:
+        raise HTTPException(422, str(error)) from error
 
 
 def clean_photo(data: bytes) -> bytes:

@@ -29,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.storage.close()
         app.state.screener.close()
 
-    app = FastAPI(title="MoshaMukto API", version="0.5.0", lifespan=lifespan)
+    app = FastAPI(title="MoshaMukto API", version="0.6.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.pool = create_pool(settings)
     app.state.storage = PhotoStorage(settings)

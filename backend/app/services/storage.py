@@ -1,8 +1,13 @@
 """Private photo storage in Supabase."""
 
+import logging
+
 import httpx
+from fastapi import HTTPException, Response
 
 from app.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class StorageError(RuntimeError):
@@ -61,3 +66,16 @@ class PhotoStorage:
     def close(self) -> None:
         if self._client:
             self._client.close()
+
+
+def photo_response(storage: PhotoStorage, key: str | None) -> Response:
+    """A private photo for someone who was allowed to ask for it."""
+    if key is None:
+        raise HTTPException(404, "photo_not_found")
+    try:
+        photo = storage.load(key)
+    except StorageError as error:
+        logger.error("Photo not loaded: %s", error)
+        raise HTTPException(503, "photo_storage_unavailable") from error
+    # The browser must not keep a copy after the person leaves.
+    return Response(photo, media_type="image/jpeg", headers={"Cache-Control": "no-store"})

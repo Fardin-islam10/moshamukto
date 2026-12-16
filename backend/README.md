@@ -32,7 +32,9 @@ Interactive API docs: <http://localhost:8000/docs>
 | `GET /api/v1/areas` | Area ids for the report form |
 | `POST /api/v1/photos/check` | Ask the AI about a photo before sending: `accepted`, `rejected` or `not_screened`. Nothing is saved |
 | `POST /api/v1/reports` | Send a report (form data: `photo`, `siteType`, `lat`, `lng`, optional `area` and `description`). Returns a tracking code, shown once. Refused with `photo_not_recognised` when the AI recognises nothing in the photo |
-| `POST /api/v1/track` | Status and dates of one report, given `{"trackingCode": "..."}` |
+| `POST /api/v1/track` | Status, dates and latest clean-up of one report, given `{"trackingCode": "..."}` |
+| `POST /api/v1/track/photo` | The officer's photo of the latest clean-up, given the tracking code |
+| `POST /api/v1/track/answer` | The resident's `answer`, `clean` or `not_clean`, once for each clean-up. `not_clean` makes the report verified again |
 | `GET /api/v1/map` | Verified reports only, rounded to about 100 m |
 
 Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
@@ -45,7 +47,9 @@ Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
 | `GET /api/v1/staff/officers` | any | People an action can be assigned to |
 | `POST /api/v1/staff/reports/{id}/reviews` | reviewer | Start a review, verify, reject or ask for a follow-up |
 | `POST /api/v1/staff/reports/{id}/actions` | officer | Assign an action |
-| `PATCH /api/v1/staff/actions/{id}` | officer | Mark it in progress or done; done resolves the report |
+| `PATCH /api/v1/staff/actions/{id}` | officer | Mark it in progress |
+| `POST /api/v1/staff/actions/{id}/finish` | officer | Finish it with a `photo` taken after the work; this resolves the report |
+| `GET /api/v1/staff/actions/{id}/photo` | any | The private photo taken after the work |
 
 Admins can do everything.
 
