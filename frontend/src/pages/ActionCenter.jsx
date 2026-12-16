@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, SearchX } from 'lucide-react'
+import { ScreeningBadge } from '../components/PhotoScreening.jsx'
 import ReportDetail from '../components/ReportDetail.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
@@ -9,7 +10,7 @@ import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
-import { REVIEW_STATUSES } from '../utils/constants.js'
+import { isSetAside, needsReview } from '../utils/screening.js'
 
 // Action Center — report management (F4, F5). Lists every report with its
 // status and work priority; selecting one opens review and action tools.
@@ -22,7 +23,9 @@ const ERRORS = {
 
 const TABS = [
   { key: 'all', match: () => true },
-  { key: 'needs_review', match: (r) => REVIEW_STATUSES.includes(r.status) },
+  { key: 'needs_review', match: needsReview },
+  // Real reports only: the photo screening found nothing, and nobody has looked yet.
+  { key: 'not_flagged', match: isSetAside, realOnly: true },
   { key: 'verified', match: (r) => r.status === 'verified' },
   { key: 'action_assigned', match: (r) => r.status === 'action_assigned' },
   { key: 'resolved', match: (r) => r.status === 'resolved' },
@@ -96,7 +99,7 @@ export default function ActionCenter() {
 
       {/* Status tabs */}
       <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 dark:border-navy-700 dark:bg-navy-900" role="tablist" aria-label={t('actionCenter.tabsLabel')}>
-        {TABS.map(({ key, match }) => {
+        {TABS.filter((x) => !(x.realOnly && isSample)).map(({ key, match }) => {
           const active = tab === key
           return (
             <button
@@ -117,6 +120,8 @@ export default function ActionCenter() {
           )
         })}
       </div>
+
+      {tab === 'not_flagged' && <p className="muted mb-4 max-w-3xl text-sm">{t('screening.setAside')}</p>}
 
       {/* Toolbar */}
       <div className="mb-4 flex flex-wrap items-end gap-3">
@@ -193,6 +198,7 @@ export default function ActionCenter() {
                             <SiteTypeIcon type={r.siteType} className="h-4 w-4 shrink-0 text-slate-400" />
                             {t(`siteType.${r.siteType}`)}
                           </span>
+                          {needsReview(r) && <span className="mt-1.5 block"><ScreeningBadge report={r} /></span>}
                         </td>
                         <td className="px-3 py-3">{areaName(r)}</td>
                         <td className="whitespace-nowrap px-3 py-3 text-slate-600 dark:text-slate-400">{formatDate(r.createdAt)}</td>
@@ -224,8 +230,9 @@ export default function ActionCenter() {
                         <span className="text-sm">
                           {t(`siteType.${r.siteType}`)} · {areaName(r)} · {formatDate(r.createdAt)}
                         </span>
-                        <span className="self-start">
+                        <span className="flex flex-wrap gap-2 self-start">
                           <StatusBadge status={r.status} />
+                          {needsReview(r) && <ScreeningBadge report={r} />}
                         </span>
                       </button>
                     </li>

@@ -52,7 +52,7 @@
   "home": {
     "ctaReport": "Report standing water",
     "headline": "Seen standing water?\nSend us a photo.",
-    "subhead": "Report it from anywhere in Bangladesh: your home, the street, a building site or a roof. A person checks every report, and you can follow yours with a private code.",
+    "subhead": "Report it from anywhere in Bangladesh: your home, the street, a building site or a roof. A person makes every decision, and you can follow your report with a private code.",
     "scene": {
       "label": "Illustrated map with standing water in five places",
       "start": "Water can collect anywhere after rain. Tap the 5 pins to clear it.",
@@ -84,7 +84,7 @@
         "title": "The clean-up is tracked",
         "text": "An officer gets the job and updates it until it is done. Your private code shows you each step."
       },
-      "planned": "Planned: AI will point out blurry photos and suggest the type of site. A person will still decide."
+      "ai": "AI looks at each photo first and flags potential breeding sites. It can be wrong, so a person always decides."
     },
     "residents": {
       "title": "For residents",
@@ -140,7 +140,7 @@
       "sizeMb": "{size} MB",
       "sizeKb": "{size} KB",
       "formats": "JPEG, PNG or WebP",
-      "analysisNote": "A photo can only show a potential water-holding environment; it cannot confirm that mosquitoes are breeding. No image analysis runs yet. A person looks at every report.",
+      "analysisNote": "A photo can only show a potential water-holding environment; it cannot confirm that mosquitoes are breeding. AI looks at the photo first and can make mistakes. A person makes every decision.",
       "preparing": "Preparing your photo…",
       "takePhoto": "Take a photo",
       "fromGallery": "Choose from gallery",
@@ -166,12 +166,12 @@
       "placeholder": "For example: water has been standing here for a week.",
       "count": "{count} / {max} characters"
     },
-    "consent": "By submitting, you agree that we store your photo, location and note online so that our review team can plan dengue prevention. If your report is verified, the public map shows only its type, status and approximate location.",
+    "consent": "By submitting, you agree that we store your photo, location and note online so that our review team can plan dengue prevention, and that AI software checks the photo. If your report is verified, the public map shows only its type, status and approximate location.",
     "submit": "Submit report",
     "submitting": "Sending…",
     "success": {
       "title": "Thank you, your report was received",
-      "text": "A member of our team will check it. Reports describe possible breeding sites, not dengue cases.",
+      "text": "Our team reviews reports with the help of AI photo screening. Reports describe possible breeding sites, not dengue cases.",
       "id": "Report ID",
       "area": "Area",
       "another": "Report another site",
@@ -185,7 +185,7 @@
     "aside": {
       "nextTitle": "What happens next",
       "next": {
-        "review": "A member of our team checks your report.",
+        "review": "AI looks at the photo for objects that can hold water. Our team then reviews reports and makes every decision.",
         "action": "In a full rollout, the city corporation would then assign a clean-up. That does not happen in this prototype.",
         "map": "If it is verified, it appears on the public map. You can follow its progress with your code."
       },
@@ -260,6 +260,29 @@
     "abstained": "No suggestion — review manually.",
     "none": "No AI suggestion for this report.",
     "demoLabel": "Demo — not a real model output"
+  },
+  "screening": {
+    "title": "AI photo screening",
+    "badge": {
+      "flagged": "Potential breeding site",
+      "not_flagged": "Not flagged",
+      "not_screened": "Not screened"
+    },
+    "confidence": "{value}% confidence",
+    "text": {
+      "flagged": "The AI recognised objects that can hold water ({value}% confidence or more). It cannot see mosquitoes and it makes mistakes, so please check the photo yourself.",
+      "not_flagged": "The AI recognised nothing with {value}% confidence or more. That does not mean the place is safe.",
+      "not_screened": "The AI has not checked this photo. Please review it in the usual way."
+    },
+    "setAside": "The AI did not flag these photos, so they were not sent for review automatically. It knows only a few kinds of object and can miss real sites, so please look through this list regularly.",
+    "objects": {
+      "Bottle": "Bottle",
+      "Coconut-Exocarp": "Coconut shell",
+      "Drain-Inlet": "Drain opening",
+      "Tire": "Tyre",
+      "Vase": "Pot or vase",
+      "other": "Other object"
+    }
   },
   "map": {
     "title": "Intelligence map",
@@ -434,7 +457,7 @@
       "f4": "Report verification workflow",
       "f5": "Action assignment and tracking",
       "f6": "Online reporting server and database",
-      "f7": "AI image classification (suggestion only)",
+      "f7": "AI photo screening for potential breeding sites (suggestion only)",
       "f8": "Image quality and duplicate checks",
       "f9": "Automatic face and number-plate blurring",
       "f10": "Area Attention Indicator (explainable)",
@@ -449,7 +472,7 @@
     "principles": {
       "human": {
         "title": "Humans decide",
-        "text": "AI will only ever suggest. A trained reviewer makes every decision."
+        "text": "AI only suggests. A trained reviewer makes every decision."
       },
       "observations": {
         "title": "Observations, not cases",
@@ -461,7 +484,7 @@
       },
       "sample": {
         "title": "Honest about the data",
-        "text": "Reports sent through the form are real. The admin demo and sample map use made-up data, and any AI output is marked as a demo."
+        "text": "Reports sent through the form are real. The admin demo and sample map use made-up data, and the AI output there is marked as a demo."
       }
     },
     "languageTitle": "English and Bangla",
@@ -526,6 +549,7 @@
     "tabs": {
       "all": "All",
       "needs_review": "Needs review",
+      "not_flagged": "Not flagged",
       "verified": "Verified",
       "action_assigned": "Action assigned",
       "resolved": "Resolved",
@@ -729,7 +753,7 @@
       },
       "rows": {
         "photoReports": "Residents report with photo and location",
-        "verification": "Each report checked by a person",
+        "verification": "A person makes every decision",
         "assignTrack": "Clean-up assigned and tracked to completion",
         "feedback": "Resident told the outcome",
         "bangla": "Bangla interface"

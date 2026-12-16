@@ -4,8 +4,8 @@ import { useTranslation } from '../hooks/useTranslation.js'
 // What the prototype does and does not do. Mirrors the feature table in the
 // README; statuses here describe this build, not the planned system.
 
-const BUILT = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f11', 'f12', 'f14']
-const PLANNED = ['f7', 'f8', 'f9']
+const BUILT = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f11', 'f12', 'f14']
+const PLANNED = ['f8', 'f9']
 const RESEARCH = ['f10', 'f13', 'f15', 'f16']
 const PRINCIPLES = ['human', 'observations', 'privacy', 'sample']
 const DATA_TOPICS = ['what', 'clean', 'who', 'where', 'code']

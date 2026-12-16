@@ -9,7 +9,7 @@ import ReportSent from '../components/ReportSent.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
-import { submitReport, wakeServer } from '../services/api.js'
+import { submitReport, wakeForReport } from '../services/api.js'
 import { rememberReport } from '../utils/savedReports.js'
 import { BANGLADESH_BOUNDS, MAP_CENTRE, MAP_ZOOM, MAX_NOTE_LENGTH, SITE_TYPES } from '../utils/constants.js'
 
@@ -61,7 +61,7 @@ export default function ReportSite() {
   const [map, setMap] = useState(null)
   const ids = { photo: useId(), location: useId(), siteType: useId(), note: useId() }
 
-  useEffect(wakeServer, [])
+  useEffect(wakeForReport, [])
 
   // After a few seconds, explain why sending is taking a while.
   useEffect(() => {

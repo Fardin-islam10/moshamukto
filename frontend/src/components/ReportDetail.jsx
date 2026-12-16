@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Check, MapPin, Wrench, X } from 'lucide-react'
 import AiSuggestion from './AiSuggestion.jsx'
+import PhotoScreening from './PhotoScreening.jsx'
 import ReportPhoto from './ReportPhoto.jsx'
 import SiteTypeIcon from './SiteTypeIcon.jsx'
 import StatusBadge from './StatusBadge.jsx'
@@ -85,6 +86,7 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
 
       <div className="space-y-5 p-5 text-sm">
         {!isSample && report.hasPhoto && <ReportPhoto report={report} load={loadPhoto} />}
+        {!isSample && <PhotoScreening report={report} />}
         {/* Review details */}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
           <dt className="text-slate-500 dark:text-slate-400">{t('dashboard.detail.area')}</dt>

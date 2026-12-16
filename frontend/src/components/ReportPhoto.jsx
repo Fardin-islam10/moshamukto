@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ImageOff } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
+import { flaggedObjects, objectKey } from '../utils/screening.js'
 
 // A private photo. It needs the sign-in token, so a plain image address would
 // not work: the file is fetched first and then shown from memory.
@@ -43,8 +44,24 @@ export default function ReportPhoto({ report, load }) {
     )
   }
   return (
-    <a href={url} target="_blank" rel="noreferrer" title={t('staff.photoOpen')} className="block overflow-hidden rounded-xl bg-navy-950">
-      <img src={url} alt={t('staff.photoAlt', { id: report.id })} className="max-h-80 w-full object-contain" />
+    <a href={url} target="_blank" rel="noreferrer" title={t('staff.photoOpen')} className="flex justify-center overflow-hidden rounded-xl bg-navy-950">
+      <span className="relative">
+        <img src={url} alt={t('staff.photoAlt', { id: report.id })} className="max-h-80 max-w-full" />
+        {/* Where the model saw something. The same objects are listed as text below the photo. */}
+        {report.screening?.flagged &&
+          flaggedObjects(report.screening).map(({ object, box: [left, top, right, bottom] }, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="absolute rounded-sm border-2 border-amber-400 shadow-[0_0_0_1px_rgb(0_0_0/0.5)]"
+              style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${(right - left) * 100}%`, height: `${(bottom - top) * 100}%` }}
+            >
+              <span className="absolute left-0 top-0 whitespace-nowrap bg-amber-400 px-1 text-[11px] font-semibold leading-4 text-navy-950">
+                {t(objectKey(object))}
+              </span>
+            </span>
+          ))}
+      </span>
     </a>
   )
 }

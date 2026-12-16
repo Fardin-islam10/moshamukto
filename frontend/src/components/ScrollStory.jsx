@@ -9,7 +9,7 @@ import { CheckDrawing, CleanUpDrawing, ReportDrawing, StoryStage } from './Story
 
 const STEPS = [
   { key: 'report', Drawing: ReportDrawing },
-  { key: 'check', Drawing: CheckDrawing, planned: true },
+  { key: 'check', Drawing: CheckDrawing, usesAi: true },
   { key: 'cleanUp', Drawing: CleanUpDrawing },
 ]
 
@@ -65,7 +65,7 @@ function StepText({ step, number }) {
         {formatNumber(number)}. {t(`home.story.${step.key}.title`)}
       </h3>
       <p className="muted mt-2 text-lg">{t(`home.story.${step.key}.text`)}</p>
-      {step.planned && <p className="mt-4 border-l-2 border-blue-500 pl-3 text-slate-600 dark:text-slate-400">{t('home.story.planned')}</p>}
+      {step.usesAi && <p className="mt-4 border-l-2 border-teal-500 pl-3 text-slate-600 dark:text-slate-400">{t('home.story.ai')}</p>}
     </>
   )
 }

@@ -67,7 +67,7 @@ export async function createReport({ lat, lng, siteType, description, hasPhoto, 
     area: area ?? null,
     createdAt: now(),
     hasPhoto: Boolean(hasPhoto),
-    aiSuggestion: null, // no model exists; new reports never get an AI suggestion
+    aiSuggestion: null, // demo reports are never sent to the real model
     actions: [],
   }
   reports = save([report, ...reports])

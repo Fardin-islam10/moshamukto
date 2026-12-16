@@ -1,8 +1,8 @@
 import { Bot } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
 
-// Shows the MOCK AI suggestion from the sample data. No model exists yet
-// (architecture §8), so every suggestion carries the demo label.
+// Shows the MOCK AI suggestion in the sample data (real reports use PhotoScreening),
+// so every suggestion carries the demo label.
 export default function AiSuggestion({ suggestion }) {
   const { t, formatNumber } = useTranslation()
 

@@ -37,6 +37,13 @@ export function wakeServer() {
   })
 }
 
+// Opening the report form also wakes the separate photo screening service.
+export function wakeForReport() {
+  request('/wake', { method: 'POST' }).catch(() => {
+    /* only a head start */
+  })
+}
+
 // Returns { reference, trackingCode, status, createdAt }.
 export function submitReport({ photo, siteType, lat, lng, area, description }) {
   const form = new FormData()
