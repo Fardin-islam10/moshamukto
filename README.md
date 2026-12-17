@@ -76,7 +76,7 @@ MoshaMukto closes the loop between **community observation** and **official acti
 An **AI photo screening** step checks each photo before the report is sent. It looks for five kinds of object that can hold water and accepts only photos that show a **potential breeding site**; otherwise the resident is asked for another photo and nothing is saved. It cannot confirm mosquito breeding. *(Planned, not built:)* photo quality checks, and blurring of faces and number plates.
 
 ```mermaid
-flowchart LR
+flowchart TD
     C[Citizen] -->|Photo| AI[AI photo screening]
     AI -->|Nothing recognised| C
     AI -->|Potential site, or AI not available| R[Report with location]
