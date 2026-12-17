@@ -68,11 +68,12 @@ Dengue is a serious and recurring public-health problem in Bangladesh, and 2023 
 MoshaMukto closes the loop between **community observation** and **official action**:
 
 1. **Report.** A citizen photographs a possible breeding site and marks its location.
-2. **Verify.** A trained reviewer checks the report. **AI only suggests; humans decide.**
-3. **Act.** Verified reports become tracked actions (clean-up, larvicide, follow-up visit).
-4. **See.** A map and dashboard show where verified sites are, so limited field effort goes where it is needed.
+2. **Verify.** AI checks the photo before it is sent, and a trained reviewer decides about every report.
+3. **Act.** An officer clears the site within a 7-day target and finishes with a photo. Where it is safe, the resident can clear it and send the photo instead.
+4. **Confirm.** The resident sees the officer's photo and answers "Is it clean now?". "No" opens the report again.
+5. **See.** A 3D map and a dashboard show which sites are still waiting and for how long.
 
-An **AI photo screening** step checks each photo before the report is sent. It looks for five kinds of object that can hold water and accepts only photos that show a **potential breeding site**; otherwise the resident is asked for another photo and nothing is saved. It cannot confirm mosquito breeding. *(Planned, not built:)* image quality checks, duplicate detection, and blurring of faces and number plates.
+An **AI photo screening** step checks each photo before the report is sent. It looks for five kinds of object that can hold water and accepts only photos that show a **potential breeding site**; otherwise the resident is asked for another photo and nothing is saved. It cannot confirm mosquito breeding. *(Planned, not built:)* photo quality checks, and blurring of faces and number plates.
 
 ```mermaid
 flowchart LR
@@ -80,12 +81,14 @@ flowchart LR
     AI -->|Nothing recognised| C
     AI -->|Potential site, or AI not available| R[Report with location]
     R --> V{Human review}
-    V -->|Verified| A[Action assigned]
+    V -->|Verified| A[Officer cleans<br/>and sends a photo]
     V -->|Rejected| X[Closed]
     V -->|Needs follow-up| F[Field visit] --> V
-    A --> D[Resolved]
-    R --> M[Map + dashboard]
-    A --> M
+    R -->|Safe to clear| Y[Resident cleans<br/>and sends a photo] --> V
+    V -->|Photo shows it is clean| D[Resolved]
+    A --> D
+    D -->|Resident: not clean| A
+    V --> M[3D map + dashboard]
 ```
 
 Full design: **[docs/architecture.md](docs/architecture.md)**.
@@ -153,7 +156,7 @@ Taken on 18 December 2026 from the running app. The maps, dashboards and Action 
 **How it works**
 
 - An **English / বাংলা** switch on every page changes the whole interface immediately. Bangla is the default; a visitor's own choice is remembered in the browser. A link ending in `?lang=en` opens the app in English.
-- All interface text lives in `frontend/src/translations/en.json` and `bn.json` (598 keys each). `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
+- All interface text lives in `frontend/src/translations/en.json` and `bn.json`. `npm run build` fails if the two files ever have different keys, or if the code uses a key that does not exist.
 - Both languages use the **Anek Bangla** typeface, which was designed for Bangla and Latin script together (bundled with the app, no external font request). Bangla text has Bangla digits and dates.
 - Allowed exceptions: proper names (MoshaMukto, OpenStreetMap), report IDs, place names printed on the map tiles, and notes written by citizens, which are shown as written and never machine-translated.
 - The Bangla wording is the team's draft and still needs review by a native Bangla speaker.
@@ -164,18 +167,19 @@ Design details: [architecture §3.1](docs/architecture.md#31-bilingual-interface
 
 Full table with rationale: [architecture §5](docs/architecture.md#5-technology-stack).
 
-| Layer | Prototype (this repository) | Target (planned) |
+| Layer | Built and online | Planned later |
 |---|---|---|
-| Frontend | React 19 (Vite), Tailwind CSS 4, React Router, Lucide React icons | Same, plus PWA with offline report queue |
-| Design | Anek Bangla for both languages, self-hosted; light theme by default, optional dark theme | Same |
-| Language | React Context API + JSON translation files | Same, plus bilingual server messages |
-| Maps | Leaflet + react-leaflet with OpenStreetMap tiles | Same, plus PostGIS spatial queries |
-| Charts | Recharts | Same |
-| Data | Synthetic sample JSON + browser `localStorage`, behind a service layer | FastAPI + PostgreSQL/PostGIS |
-| AI | YOLO11n (trained with Ultralytics), run with ONNX Runtime in a separate FastAPI service; mock values in the open demo | Same, plus quality checks, duplicates and blurring |
-| Images | Previewed in the browser only; not uploaded or stored | S3-compatible object storage |
-| Auth | None (demo views labelled) | JWT with role-based access |
-| Hosting | Vercel (website), Render (API) | Docker, GitHub Actions CI |
+| Frontend | React 19 (Vite), Tailwind CSS 4, React Router, Lucide React icons | Offline report queue (PWA) |
+| Design | Anek Bangla for both languages, self-hosted; light theme by default, optional dark theme | — |
+| Language | React Context API + JSON translation files | — |
+| Maps | MapLibre with OpenFreeMap data (3D map); Leaflet with OpenStreetMap tiles (report form and backup map) | Ward boundaries with PostGIS |
+| Charts | Recharts | — |
+| API | FastAPI (Python 3.13) | Docker, GitHub Actions CI |
+| Data | PostgreSQL on Supabase; synthetic sample JSON + browser `localStorage` for the open admin demo only | — |
+| Photos | Hidden details such as GPS removed, then stored in a private Supabase bucket | Blurring of faces and number plates |
+| AI | YOLO11n (trained with Ultralytics), run with ONNX Runtime in a separate FastAPI service; mock values in the open demo | Photo quality checks; a second model trained on local photos |
+| Staff sign-in | Supabase Auth; the API checks three roles: reviewer, officer and admin | — |
+| Hosting | Vercel (website), Render (API and AI service) | — |
 
 ## Getting started
 
@@ -189,8 +193,10 @@ npm run dev          # local dev server at http://localhost:5173
 npm run build        # checks translations, then builds to dist/
 npm run preview      # serves the production build at http://localhost:4173
 npm run i18n:check   # checks that en.json and bn.json have the same keys
-npm test             # unit tests for response times and screening rules
+npm test             # unit tests for the 7-day clock, response times, routes and screening rules
 ```
+
+The API and the photo screening service run separately, each with its own Python environment and tests: see [backend/README.md](backend/README.md#run-locally) and [ai-service/README.md](ai-service/README.md).
 
 - **The website needs no API keys or secrets.** In development it expects the API at `http://localhost:8000` ([how to run it](backend/README.md)); set `VITE_API_URL` to use another address. The admin area and guided demo work without it.
 - Pages: `/` home · `/report` report form · `/track` track a report · `/map` intelligence map · `/for-cities` for city corporations (proposed plans and cost calculator) · `/about` · `/staff` and `/staff/dashboard` real reports (staff sign-in) · `/admin` and `/admin/actions` open admin demo on sample data.
@@ -209,46 +215,68 @@ The website runs on Vercel; the API and the photo screening service run on Rende
 
 ## Repository structure
 
-```
-moshamukto/
-├── docs/
-│   ├── project-idea.md        # Project Idea Document
-│   ├── architecture.md        # Architecture and design decisions
-│   ├── pitch-deck-draft.md    # Round 1 deck content (draft)
-│   ├── business-model.md      # Costs, proposed prices and break-even
-│   ├── market-evidence.md     # Published evidence for the problem and alternatives
-│   ├── user-survey.md         # Quick user survey for market evidence
-│   └── images/                # README screenshots
-├── ai-service/                # Photo screening: trained model, FastAPI service, tests (AGPL-3.0)
-├── backend/                   # FastAPI service, database migrations, tests
-├── frontend/
-│   ├── public/                # favicon
-│   ├── scripts/
-│   │   ├── check-i18n.mjs            # en/bn key-parity check (runs before every build)
-│   │   └── generate-sample-data.mjs  # regenerates the synthetic sample data
-│   ├── src/
-│   │   ├── components/        # Layout (public), AdminLayout, ui (Card, StatCard, badges…), ReportDetail, HeroVisual, StoryVisual, ScrollStory,
-│   │   │                      # LanguageSwitcher, ThemeToggle, StatusBadge, AiSuggestion (demo), PhotoScreening, MapControls, SiteTypeIcon, ErrorBoundary
-│   │   ├── context/           # LanguageContext (language + t()), ThemeContext, ReportsContext, ToastContext
-│   │   ├── translations/      # en.json, bn.json — all user-facing text
-│   │   ├── pages/             # Home, ReportSite, MapPage, About, Dashboard, ActionCenter, NotFound
-│   │   ├── services/          # api.js, staffApi.js and auth.js (real reports), reportService.js (sample data)
-│   │   ├── data/              # sampleReports.json — synthetic, not real reports
-│   │   ├── hooks/             # useTranslation
-│   │   ├── utils/             # constants (statuses, site types, colours), priority and screening rules
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   ├── vercel.json
-│   └── vite.config.js
-├── .gitignore
-├── LICENSE
-├── README.md
-└── render.yaml                # API and photo screening deployment settings
+The project has three parts that run separately: the website, the API and the photo screening service.
+
+```mermaid
+flowchart LR
+    W["<b>frontend/</b><br/>React website<br/>(Vercel)"] -->|reports, photos| B["<b>backend/</b><br/>FastAPI service<br/>(Render)"]
+    B -->|photo| A["<b>ai-service/</b><br/>YOLO11n model<br/>(Render)"]
+    B --> S[("Supabase<br/>database, private photos,<br/>staff sign-in")]
+    W -->|map data| O["OpenFreeMap,<br/>OpenStreetMap"]
 ```
 
-The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md) for its structure and how to run it.
+```
+moshamukto/
+├── frontend/                       # Website: React, Vite, Tailwind CSS
+│   ├── public/                     # Favicon
+│   ├── scripts/
+│   │   ├── check-i18n.mjs          # Checks before every build that both languages are complete
+│   │   └── generate-sample-data.mjs
+│   ├── src/
+│   │   ├── pages/                  # One file per page: Home, ReportSite, TrackReport, MapPage,
+│   │   │                           #   ForCities, About, StaffSignIn, Dashboard, ActionCenter
+│   │   ├── components/             # Building blocks, for example:
+│   │   │                           #   MapStage, CityMap (3D), FlatMap (backup)
+│   │   │                           #   CleanUpClock (7-day target), PhotoStep (AI check)
+│   │   │                           #   SelfCleanUp (fix it yourself), CleanUpResult ("Is it clean now?")
+│   │   │                           #   ReportDetail, ResidentPhotoReview, SamePlace (staff)
+│   │   ├── context/                # Shared state: language, theme, sample reports, real reports
+│   │   ├── services/               # api.js, staffApi.js, auth.js (real); reportService.js (sample data)
+│   │   ├── utils/                  # Rules with unit tests: clock, response times, routes, screening
+│   │   ├── translations/           # en.json and bn.json: all text of the interface
+│   │   ├── data/                   # Synthetic sample reports
+│   │   └── hooks/                  # useTranslation
+│   └── vercel.json
+├── backend/                        # API: FastAPI, PostgreSQL
+│   ├── app/
+│   │   ├── main.py                 # Starts the API
+│   │   ├── routers/                # reports.py (residents), staff.py, areas.py, health.py
+│   │   ├── services/               # Photo cleaning, AI screening, private storage, tracking codes
+│   │   ├── domain.py               # Allowed statuses and steps
+│   │   ├── auth.py                 # Staff sign-in and roles
+│   │   └── migrate.py              # Applies new database migrations when the API starts
+│   ├── migrations/                 # Database tables, as numbered SQL files
+│   └── tests/
+├── ai-service/                     # Photo screening (AGPL-3.0)
+│   ├── app/                        # FastAPI service around the model
+│   ├── models/                     # moshamukto_v1: trained model and the version that runs online
+│   ├── training/                   # Tools and notebook for training the next version
+│   ├── scripts/                    # Converts a trained model for the server
+│   └── tests/
+├── docs/
+│   ├── project-idea.md             # Project Idea Document
+│   ├── architecture.md             # Architecture and design decisions
+│   ├── business-model.md           # Costs, proposed prices and break-even
+│   ├── market-evidence.md          # Published evidence for the problem and alternatives
+│   ├── user-survey.md              # Quick user survey
+│   ├── pitch-deck-draft.md         # Round 1 deck content
+│   └── images/                     # README screenshots
+├── render.yaml                     # Deployment settings for the API and the AI service
+├── LICENSE                         # MIT (ai-service/ has its own licence)
+└── README.md
+```
+
+More detail: [backend/README.md](backend/README.md) and [ai-service/README.md](ai-service/README.md).
 
 ## Known limitations
 
@@ -283,8 +311,8 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 
 - **Human-in-the-loop.** The AI decides only whether a photo is accepted, and the resident is told at once and can try another. Every accepted report is verified, rejected and acted on by a person.
 - **No overclaiming.** The app says "potential breeding site", never "confirmed". The [model card](ai-service/README.md#model-card-moshamukto_v1) gives the data source, results and known limits, including false alarms.
-- **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only in the reviewer view.
-- **Image privacy (planned).** Reviewers will see blurred images by default; raw images will be admin-only, logged, and deleted after a retention period.
+- **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only to signed-in staff. The map shows the day of a report, never the time.
+- **Image privacy.** Photos are private and only signed-in staff can open them; the resident who reported a site can also see the officer's photo of it. Hidden details such as GPS are removed. *Planned:* blurred faces and number plates, and deletion after a fixed time.
 - **Observations are not cases.** Reports describe *possible breeding environments*. They are not dengue cases or a measure of incidence, and the map and dashboard say so.
 - **Real reports, kept small.** The form stores a photo, location, category and note, and asks for no names or contact details. Everything in the open admin demo is synthetic, and there is no real case data.
 
