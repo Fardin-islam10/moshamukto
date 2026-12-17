@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Check, MapPin, Navigation, RotateCcw, Wrench, X } from 'lucide-react'
 import AiSuggestion from './AiSuggestion.jsx'
+import CleanUpClock from './CleanUpClock.jsx'
 import FinishAction from './FinishAction.jsx'
 import PhotoScreening from './PhotoScreening.jsx'
 import PrivatePhoto from './PrivatePhoto.jsx'
@@ -95,6 +96,7 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
             {t('actions.reopened')}
           </p>
         )}
+        <CleanUpClock report={report} />
         {!isSample && report.hasPhoto && <ReportPhoto report={report} load={loadPhoto} />}
         {!isSample && <PhotoScreening report={report} />}
         {/* Review details */}

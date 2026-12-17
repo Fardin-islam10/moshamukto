@@ -8,22 +8,29 @@
 
 import sample from '../data/sampleReports.json'
 import { STATUS_TRANSITIONS } from '../utils/constants.js'
+import { moveDates, today } from '../utils/cleanUpClock.js'
 
-const STORAGE_KEY = 'dw.reports.v1'
+const STORAGE_KEY = 'dw.reports.v2'
+// The day of the newest sample report. The samples are moved so that this day is
+// always yesterday; otherwise every sample would look weeks overdue.
+const SAMPLE_DAY = '2026-12-02'
+
+const yesterday = () => today(Date.now() - 24 * 60 * 60 * 1000)
+const original = () => moveDates(sample.reports, SAMPLE_DAY, yesterday())
 
 function load() {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) return JSON.parse(stored)
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (stored) return moveDates(stored.reports, stored.day, today())
   } catch {
     /* corrupted or unavailable storage: fall back to the sample data */
   }
-  return structuredClone(sample.reports)
+  return original()
 }
 
 function save(reports) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ day: today(), reports }))
   } catch {
     /* storage full or unavailable: changes last until the page is closed */
   }
@@ -112,6 +119,6 @@ export async function updateActionStatus(reportId, actionId, nextStatus) {
 
 // Restores the original synthetic data set (useful before a demo).
 export async function resetDemoData() {
-  reports = save(structuredClone(sample.reports))
+  reports = save(original())
   return structuredClone(reports)
 }

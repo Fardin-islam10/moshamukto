@@ -13,12 +13,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ArrowRight, CheckCircle2, ClipboardList, Clock, Hourglass, Inbox, ShieldCheck, Timer } from 'lucide-react'
+import { AlarmClock, ArrowRight, CheckCircle2, ClipboardList, Clock, Hourglass, Inbox, ShieldCheck, Timer } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
 import { EmptyState, PageTitle, PriorityBadge, RealBadge, SampleBadge, StatCard } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
+import { targetResults } from '../utils/cleanUpClock.js'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
 import { dhakaDay, readableDuration, responseTimes } from '../utils/responseTimes.js'
 import { REPORT_STATUSES, REVIEW_STATUSES, SITE_TYPES, STATUS_COLOURS } from '../utils/constants.js'
@@ -78,6 +79,36 @@ function ResponseTimes({ reports }) {
       {Math.min(times.decision.count, times.cleanUp.count) < ENOUGH_REPORTS && (
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('dashboard.times.fewReports')}</p>
       )}
+    </section>
+  )
+}
+
+// The 7-day target: how many confirmed sites were cleaned in time.
+function CleanUpTarget({ reports }) {
+  const { t, formatNumber } = useTranslation()
+  const { met, total, overdue, waiting } = targetResults(reports)
+  const figures = [
+    ['met', total === 0 ? '—' : t('clock.target.ratio', { met: formatNumber(met), total: formatNumber(total) })],
+    ['overdue', formatNumber(overdue)],
+    ['waiting', formatNumber(waiting)],
+  ]
+  return (
+    <section className="card flex flex-wrap items-center gap-x-10 gap-y-4 p-5" aria-labelledby="clean-up-target">
+      <div className="min-w-60 max-w-2xl flex-1">
+        <h2 id="clean-up-target" className="flex items-center gap-2 font-semibold">
+          <AlarmClock className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          {t('clock.target.title')}
+        </h2>
+        <p className="muted mt-1 text-sm">{t('clock.why')}</p>
+      </div>
+      <dl className="flex flex-wrap gap-x-8 gap-y-3">
+        {figures.map(([key, value]) => (
+          <div key={key}>
+            <dt className="muted text-sm">{t(`clock.target.${key}`)}</dt>
+            <dd className={`text-2xl font-bold ${key === 'overdue' && overdue > 0 ? 'text-rose-700 dark:text-rose-400' : ''}`}>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }
@@ -189,6 +220,8 @@ export default function Dashboard() {
             <StatCard Icon={CheckCircle2} label={t('dashboard.cards.resolved')} value={formatNumber(count(['resolved']))} tone="green" />
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('dashboard.observationsNote')}</p>
+
+          <CleanUpTarget reports={data} />
 
           {/* Sample reports have no full history, so there is nothing to measure */}
           {!isSample && <ResponseTimes reports={data} />}

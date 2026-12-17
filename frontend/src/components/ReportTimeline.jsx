@@ -1,4 +1,5 @@
 import { Check, Circle, Info, MapPin, X } from 'lucide-react'
+import CleanUpClock from './CleanUpClock.jsx'
 import SiteTypeIcon from './SiteTypeIcon.jsx'
 import { SampleBadge } from './ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
@@ -44,6 +45,8 @@ export default function ReportTimeline({ report, areaName, isSample = false }) {
         </div>
         {isSample && <SampleBadge />}
       </div>
+
+      <CleanUpClock report={report} className="mx-5 mt-5" />
 
       <ol className="p-5">
         {(rejected ? ['received', 'under_review', 'not_confirmed'] : STAGES).map((stage, i, list) => {

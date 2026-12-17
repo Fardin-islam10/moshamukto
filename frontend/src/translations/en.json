@@ -305,35 +305,22 @@
   },
   "map": {
     "title": "Intelligence map",
-    "intro": "Each dot is a citizen report of a possible breeding site. Select a dot to see its details.",
-    "filters": "Filters",
-    "showAll": "Show all",
-    "clearAll": "Clear all",
+    "intro": "Citizen reports of possible mosquito breeding sites. Select one to see its details.",
     "siteTypeFilter": "Site type",
     "allSiteTypes": "All site types",
-    "showing": "Showing {shown} of {total} reports",
-    "popup": {
-      "area": "Area",
-      "reported": "Reported"
-    },
     "disclaimer": "These are observations reported by citizens, not dengue cases. Locations are shown approximately (to about 100 m) to protect privacy.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "resetFilters": "Reset filters",
-    "ripple": "A rippling dot still needs a check or a clean-up.",
     "areaFilter": "Area",
     "allAreas": "All areas",
-    "legend": "Status",
     "panel": {
       "reportedOn": "Reported {date}",
-      "privacy": "Location rounded to about 100 m. Photos and notes are not shown publicly.",
-      "open": "Open in Action Center",
-      "emptyTitle": "Select a report",
-      "emptyText": "Click a dot on the map to see its details here."
+      "open": "Open in Action Center"
     },
     "empty": {
       "title": "No reports match these filters",
-      "text": "Try another area, category or status."
+      "text": "Try another area or site type."
     },
     "view": {
       "label": "Choose which reports to show",
@@ -348,7 +335,22 @@
       "waitingTitle": "Real reports are not available yet",
       "showSample": "Show sample data"
     },
-    "disclaimerSample": "All data here is synthetic sample data."
+    "disclaimerSample": "All data here is synthetic sample data.",
+    "question": "How long has each site waited?",
+    "howToRead": "Each column is a reported site. The taller it is, the longer since the report.",
+    "howToReadFlat": "Each dot is a reported site. Dots with ripples are still waiting.",
+    "group": {
+      "waiting": "within 7 days",
+      "overdue": "over 7 days",
+      "clean": "cleaned"
+    },
+    "play": "Play",
+    "pause": "Pause",
+    "flat": "Flat view",
+    "tilted": "3D view",
+    "north": "Turn the map to face north",
+    "credits": "Map credits",
+    "twoFingers": "Use two fingers to move the map"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -608,7 +610,8 @@
       "text": "Choose a report from the list to see its details, review it and manage its action."
     },
     "progress": "Progress",
-    "daysAgo": "{days} days ago"
+    "daysAgo": "{days} days ago",
+    "sortDeadline": "Least time left"
   },
   "tour": {
     "launch": "See it in 60 seconds",
@@ -630,7 +633,7 @@
       },
       "map": {
         "title": "2 · It appears on the intelligence map",
-        "text": "The new report is now on the map. Public views round the location to about 100 m to protect privacy."
+        "text": "The new report is now on the map and its 7-day clock has started. Public views round the location to about 100 m to protect privacy."
       },
       "tracking": {
         "title": "3 · The resident can track it",
@@ -925,5 +928,36 @@
       }
     },
     "reopened": "Resident: still not clean"
+  },
+  "clock": {
+    "left": {
+      "none": "Last day",
+      "one": "1 day left",
+      "many": "{n} days left"
+    },
+    "over": {
+      "one": "1 day late",
+      "many": "{n} days late"
+    },
+    "cleaned": {
+      "none": "Cleaned the same day",
+      "one": "Cleaned in 1 day",
+      "many": "Cleaned in {n} days"
+    },
+    "detail": {
+      "waiting": "Target: clean this site by {date}.",
+      "overdue": "The target was {date}. This site still needs a check or a clean-up.",
+      "on_time": "Cleaned within the 7-day target.",
+      "late": "Cleaned after the 7-day target of {date}."
+    },
+    "why": "A mosquito egg takes about 7 to 10 days to become an adult, so the target is to clean each site within 7 days of the report. We do not know when the water collected, so this is a target, not a prediction.",
+    "source": "Source: US Centers for Disease Control and Prevention",
+    "target": {
+      "title": "7-day clean-up target",
+      "met": "Cleaned in time",
+      "ratio": "{met} of {total}",
+      "overdue": "Open after day 7",
+      "waiting": "Still within 7 days"
+    }
   }
 }

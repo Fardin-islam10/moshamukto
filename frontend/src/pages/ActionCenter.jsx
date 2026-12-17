@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, SearchX } from 'lucide-react'
+import { ClockBadge } from '../components/CleanUpClock.jsx'
 import { ScreeningBadge } from '../components/PhotoScreening.jsx'
 import ReportDetail from '../components/ReportDetail.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
@@ -9,6 +10,7 @@ import { EmptyState, PageTitle, PriorityBadge, RealBadge, SampleBadge } from '..
 import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
+import { clockOf } from '../utils/cleanUpClock.js'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
 import { isSetAside, needsReview } from '../utils/screening.js'
 
@@ -34,6 +36,13 @@ const TABS = [
   { key: 'rejected', match: (r) => r.status === 'rejected' },
 ]
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 }
+const FINISHED = 99_999 // closed reports have no days left, so they go last
+const newest = (a, b) => b.createdAt.localeCompare(a.createdAt)
+const SORTS = {
+  deadline: (a, b) => (clockOf(a)?.daysLeft ?? FINISHED) - (clockOf(b)?.daysLeft ?? FINISHED) || newest(a, b),
+  priority: (a, b) => (PRIORITY_RANK[priorityOf(a)] ?? 3) - (PRIORITY_RANK[priorityOf(b)] ?? 3) || newest(a, b),
+  newest,
+}
 
 export default function ActionCenter() {
   const { t, formatNumber, formatDate, pick } = useTranslation()
@@ -44,7 +53,7 @@ export default function ActionCenter() {
   // counts match; otherwise the reviewer's queue is the default view.
   const [tab, setTab] = useState(searchParams.has('priority') || searchParams.has('report') ? 'all' : 'needs_review')
   const [priority, setPriority] = useState(searchParams.get('priority') ?? 'all')
-  const [sort, setSort] = useState('priority')
+  const [sort, setSort] = useState('deadline')
   const [query, setQuery] = useState('')
   const selectedId = searchParams.get('report')
   const detailRef = useRef(null)
@@ -72,11 +81,7 @@ export default function ActionCenter() {
       .filter((r) => match(r) || r.id === selectedId)
       .filter((r) => priority === 'all' || priorityOf(r) === priority)
       .filter((r) => !q || r.id.toLowerCase().includes(q))
-      .sort((a, b) =>
-        sort === 'priority'
-          ? (PRIORITY_RANK[priorityOf(a)] ?? 3) - (PRIORITY_RANK[priorityOf(b)] ?? 3) || b.createdAt.localeCompare(a.createdAt)
-          : b.createdAt.localeCompare(a.createdAt),
-      )
+      .sort(SORTS[sort])
   }, [reports, tab, priority, query, sort, selectedId])
 
   const selected = reports.find((r) => r.id === selectedId) ?? null
@@ -144,6 +149,7 @@ export default function ActionCenter() {
         <label className="flex flex-col gap-1">
           <span className="label">{t('actionCenter.sort')}</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="field w-auto">
+            <option value="deadline">{t('actionCenter.sortDeadline')}</option>
             <option value="priority">{t('actionCenter.sortPriority')}</option>
             <option value="newest">{t('actionCenter.sortNewest')}</option>
           </select>
@@ -203,7 +209,10 @@ export default function ActionCenter() {
                           {needsReview(r) && <span className="mt-1.5 block"><ScreeningBadge report={r} /></span>}
                         </td>
                         <td className="px-3 py-3">{areaName(r)}</td>
-                        <td className="whitespace-nowrap px-3 py-3 text-slate-600 dark:text-slate-400">{formatDate(r.createdAt)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-slate-600 dark:text-slate-400">
+                          {formatDate(r.createdAt)}
+                          <span className="mt-1.5 block"><ClockBadge report={r} /></span>
+                        </td>
                         <td className="px-3 py-3"><StatusBadge status={r.status} /></td>
                         <td className="px-3 py-3"><PriorityBadge priority={priorityOf(r)} /></td>
                       </tr>
@@ -234,6 +243,7 @@ export default function ActionCenter() {
                         </span>
                         <span className="flex flex-wrap gap-2 self-start">
                           <StatusBadge status={r.status} />
+                          <ClockBadge report={r} />
                           {needsReview(r) && <ScreeningBadge report={r} />}
                         </span>
                       </button>
