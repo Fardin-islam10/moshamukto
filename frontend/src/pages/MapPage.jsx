@@ -251,6 +251,8 @@ export default function MapPage() {
               </div>
             </fieldset>
 
+            <p className="muted text-sm">{t('map.ripple')}</p>
+
             <p className="rounded-xl bg-canvas px-3 py-2 text-sm font-medium dark:bg-navy-950" aria-live="polite">
               {t('map.showing', { shown: formatNumber(visible.length), total: formatNumber(reports.length) })}
             </p>
@@ -273,6 +275,18 @@ export default function MapPage() {
                 <TranslatedZoomControl />
                 <MapAttribution />
                 <FitToReports points={points} trigger={area === 'all' ? null : area} />
+                {/* A ripple marks each site whose water has not been dealt with yet. */}
+                {visible
+                  .filter((report) => !['resolved', 'rejected'].includes(report.status))
+                  .map((report) => (
+                    <CircleMarker
+                      key={`ripple-${report.id}`}
+                      center={[roundForPublic(report.lat), roundForPublic(report.lng)]}
+                      radius={9}
+                      interactive={false}
+                      pathOptions={{ className: 'map-ripple', color: STATUS_COLOURS[report.status], weight: 2, fill: false }}
+                    />
+                  ))}
                 {visible.map((report) => {
                   const isSelected = report.id === selectedId
                   return (
