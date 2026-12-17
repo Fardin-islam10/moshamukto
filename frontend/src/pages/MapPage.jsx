@@ -284,7 +284,8 @@ export default function MapPage() {
                       center={[roundForPublic(report.lat), roundForPublic(report.lng)]}
                       radius={9}
                       interactive={false}
-                      pathOptions={{ className: 'map-ripple', color: STATUS_COLOURS[report.status], weight: 2, fill: false }}
+                      className="map-ripple"
+                      pathOptions={{ color: STATUS_COLOURS[report.status], weight: 2, fill: false }}
                     />
                   ))}
                 {visible.map((report) => {
