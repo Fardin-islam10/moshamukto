@@ -16,7 +16,7 @@ def js_block(name: str, opening: str, closing: str) -> str:
     return source[start : source.index(closing, start)]
 
 
-@pytest.mark.parametrize("name", ["SITE_TYPES", "REPORT_STATUSES", "PUBLIC_STATUSES", "ACTION_TYPES", "ACTION_STATUSES"])
+@pytest.mark.parametrize("name", ["SITE_TYPES", "REPORT_STATUSES", "RESIDENT_CLEAN_UP_STATUSES", "ACTION_TYPES", "ACTION_STATUSES"])
 def test_lists_match_the_frontend(name):
     assert tuple(re.findall(r"'(\w+)'", js_block(name, "[", "]"))) == getattr(domain, name)
 

@@ -95,11 +95,12 @@ def test_every_staff_address_needs_sign_in(client, report):
             continue
         for method in methods:
             url = path.replace("{report_id}", report.id).replace("{action_id}", str(uuid.uuid4()))
+            url = url.replace("{clean_up_id}", str(uuid.uuid4()))
             body = {"status": "done", "actionType": "other", "assignedTo": str(uuid.uuid4())}
             response = client.request(method, url, json=None if method == "get" else body)
             assert (response.status_code, response.json()["detail"]) == (401, "not_signed_in"), path
             checked += 1
-    assert checked == 9
+    assert checked == 12
 
 
 def test_bad_tokens_are_refused(client, staff):

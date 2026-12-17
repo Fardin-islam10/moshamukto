@@ -1,6 +1,9 @@
 """Private photo storage in Supabase."""
 
 import logging
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import httpx
 from fastapi import HTTPException, Response
@@ -66,6 +69,25 @@ class PhotoStorage:
     def close(self) -> None:
         if self._client:
             self._client.close()
+
+
+@contextmanager
+def stored_photo(storage: PhotoStorage, kind: str, photo: bytes) -> Iterator[str]:
+    """Save a photo and give its key. If the work that needs it fails, remove it again."""
+    key = f"{kind}-{uuid.uuid4()}.jpg"
+    try:
+        storage.save(key, photo)
+    except StorageError as error:
+        logger.error("Photo not saved: %s", error)
+        raise HTTPException(503, "photo_storage_unavailable") from error
+    try:
+        yield key
+    except Exception:
+        try:
+            storage.delete(key)
+        except StorageError:
+            logger.error("Unused photo %s could not be deleted", key)
+        raise
 
 
 def photo_response(storage: PhotoStorage, key: str | None) -> Response:

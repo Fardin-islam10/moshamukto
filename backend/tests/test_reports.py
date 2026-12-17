@@ -84,7 +84,8 @@ def test_tracking_works_with_any_spacing_and_hides_private_details(client, photo
     body = client.post("/api/v1/track", json={"trackingCode": untidy}).json()
     assert body["reference"] == created["reference"]
     assert [change["status"] for change in body["history"]] == ["submitted"]
-    assert set(body) == {"reference", "siteType", "area", "status", "createdAt", "history", "cleanUp"}
+    assert set(body) == {"reference", "siteType", "area", "status", "createdAt", "history", "cleanUp",
+                         "residentCleanUp", "shared"}
 
 
 def test_report_number_or_wrong_code_does_not_open_a_report(client, photo):
@@ -111,6 +112,7 @@ def test_map_shows_only_verified_reports_with_rounded_positions(client, photo, d
         "status": "verified",
         "isSample": False,
         "cleanedOn": None,
+        "reports": 1,
     }
 
 

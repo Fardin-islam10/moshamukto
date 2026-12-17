@@ -1,7 +1,6 @@
 """What signed-in staff can do: see reports, review them and track clean-ups."""
 
-import logging
-import uuid
+from math import cos, hypot, radians
 from typing import Annotated
 from uuid import UUID
 
@@ -10,23 +9,31 @@ from psycopg import Connection
 
 from app.auth import AnyStaff, Officer, Reviewer, Staff
 from app.db import Database
-from app.domain import can_transition
-from app.schemas import ActionUpdate, AssignRequest, ReviewRequest, StaffMember, StaffReport
+from app.domain import RESIDENT_CLEAN_UP_STATUSES, can_transition
+from app.schemas import (
+    ActionUpdate,
+    AssignRequest,
+    CleanUpDecision,
+    DuplicateRequest,
+    ReviewRequest,
+    StaffMember,
+    StaffReport,
+)
 from app.services.photos import read_photo
-from app.services.storage import PhotoStorage, StorageError, photo_response
+from app.services.storage import photo_response, stored_photo
 
-logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/staff", tags=["staff"])
 
 REPORT_COLUMNS = """
     id, reference, lat, lng, site_type, area_id as area, description, status,
-    photo_key is not null as has_photo, is_sample, created_at
+    photo_key is not null as has_photo, is_sample, created_at,
+    (select main.reference from reports main where main.id = reports.duplicate_of) as duplicate_of
 """
 
 
 def with_details(db: Connection, reports: list[dict]) -> list[StaffReport]:
     """Add each report's screening, actions and history, using one query for each."""
-    by_id = {report["id"]: report | {"screening": None, "actions": [], "history": []} for report in reports}
+    by_id = {report["id"]: report | {"screening": None, "actions": [], "history": [], "resident_clean_ups": []} for report in reports}
     ids = list(by_id)
     for row in db.execute(
         """
@@ -55,6 +62,11 @@ def with_details(db: Connection, reports: list[dict]) -> list[StaffReport]:
         (ids,),
     ):
         by_id[row.pop("report_id")]["history"].append(row)
+    for row in db.execute(
+        "select report_id, id, sent_at, decision from resident_clean_ups where report_id = any(%s) order by sent_at",
+        (ids,),
+    ):
+        by_id[row.pop("report_id")]["resident_clean_ups"].append(row)
     return [StaffReport(**report) for report in by_id.values()]
 
 
@@ -68,15 +80,19 @@ def change_status(db: Connection, report_id: UUID, following: str, staff: Staff,
     "for update" makes a second person wait until the first has finished, and
     then see the new status, so two people cannot overwrite each other.
     """
-    report = db.execute("select status from reports where id = %s for update", (report_id,)).fetchone()
+    report = db.execute("select status, duplicate_of from reports where id = %s for update", (report_id,)).fetchone()
     if report is None:
         raise HTTPException(404, "report_not_found")
-    if not can_transition(report["status"], following):
+    if report["duplicate_of"] or not can_transition(report["status"], following):
         raise HTTPException(409, "status_not_allowed")
+    record_status(db, report_id, report["status"], following, staff, note)
+
+
+def record_status(db: Connection, report_id: UUID, current: str, following: str, staff: Staff, note: str = "") -> None:
     db.execute("update reports set status = %s where id = %s", (following, report_id))
     db.execute(
         "insert into status_history (report_id, from_status, to_status, changed_by, note) values (%s, %s, %s, %s, %s)",
-        (report_id, report["status"], following, staff.id, note),
+        (report_id, current, following, staff.id, note),
     )
 
 
@@ -126,7 +142,89 @@ def assign_action(report_id: UUID, body: AssignRequest, staff: Officer, db: Data
         "insert into actions (report_id, action_type, assigned_to) values (%s, %s, %s)",
         (report_id, body.action_type, body.assigned_to),
     )
+    # An officer takes over, so a resident's photo no longer waits for an answer.
+    db.execute(
+        "update resident_clean_ups set decision = 'not_enough', decided_at = now(), decided_by = %s"
+        " where report_id = %s and decision is null",
+        (staff.id, report_id),
+    )
     return load_report(db, report_id)
+
+
+@router.get("/resident-clean-ups/{clean_up_id}/photo", response_class=Response)
+def resident_photo(clean_up_id: UUID, request: Request, staff: AnyStaff, db: Database) -> Response:
+    """The private photo a resident took after clearing the place."""
+    row = db.execute("select photo_key from resident_clean_ups where id = %s", (clean_up_id,)).fetchone()
+    return photo_response(request.app.state.storage, row and row["photo_key"])
+
+
+@router.post("/resident-clean-ups/{clean_up_id}/decision")
+def decide_resident_clean_up(clean_up_id: UUID, body: CleanUpDecision, staff: Reviewer, db: Database) -> StaffReport:
+    """Confirm that a resident's clean-up worked, which resolves the report, or ask for more."""
+    row = db.execute("select report_id from resident_clean_ups where id = %s", (clean_up_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "clean_up_not_found")
+    report_id = row["report_id"]
+    status = db.execute("select status from reports where id = %s for update", (report_id,)).fetchone()["status"]
+    decided = db.execute(
+        "update resident_clean_ups set decision = %s, decided_at = now(), decided_by = %s"
+        " where id = %s and decision is null returning id",
+        (body.decision, staff.id, clean_up_id),
+    ).fetchone()
+    if decided is None or status not in RESIDENT_CLEAN_UP_STATUSES:
+        raise HTTPException(409, "status_not_allowed")
+    if body.decision == "confirmed":
+        # The reviewer confirms two things at once: it was a possible breeding
+        # site, and it is clean now. Both steps go into the history.
+        if status != "verified":
+            record_status(db, report_id, status, "verified", staff)
+        record_status(db, report_id, "verified", "resolved", staff)
+    return load_report(db, report_id)
+
+
+SAME_PLACE_METRES = 100
+
+
+@router.post("/reports/{report_id}/duplicate")
+def join_reports(report_id: UUID, body: DuplicateRequest, staff: Reviewer, db: Database) -> StaffReport:
+    """Join a report to an earlier one about the same place, or separate them again."""
+    # Locked in a fixed order, so two people joining the same pair cannot block each other.
+    rows = db.execute(
+        "select id, status, duplicate_of, lat, lng from reports where id = any(%s) order by id for update",
+        ([report_id, body.of or report_id],),
+    ).fetchall()
+    found = {row["id"]: row for row in rows}
+    if report_id not in found or (body.of and body.of not in found):
+        raise HTTPException(404, "report_not_found")
+    report = found[report_id]
+    if body.of is None:
+        db.execute("update reports set duplicate_of = null where id = %s", (report_id,))
+        return load_report(db, report_id)
+    main = found[body.of]
+    waiting = db.execute(
+        "select 1 from resident_clean_ups where report_id = %s and decision is null", (report_id,)
+    ).fetchone()
+    if (
+        body.of == report_id
+        or report["duplicate_of"]
+        or main["duplicate_of"]
+        or report["status"] not in RESIDENT_CLEAN_UP_STATUSES
+        or main["status"] in ("rejected", "resolved")
+        or waiting
+    ):
+        raise HTTPException(409, "status_not_allowed")
+    if metres_between(report, main) > SAME_PLACE_METRES:
+        raise HTTPException(422, "reports_too_far_apart")
+    # Reports already joined to this one follow it to the new main report.
+    db.execute("update reports set duplicate_of = %s where id = %s or duplicate_of = %s", (body.of, report_id, report_id))
+    return load_report(db, report_id)
+
+
+def metres_between(a: dict, b: dict) -> float:
+    """Accurate enough for places a few hundred metres apart."""
+    north = (a["lat"] - b["lat"]) * 110_540
+    east = (a["lng"] - b["lng"]) * 111_320 * cos(radians(a["lat"]))
+    return hypot(north, east)
 
 
 def lock_action(db: Connection, action_id: UUID, *allowed: str) -> UUID:
@@ -156,14 +254,7 @@ def finish_action(
     """Finish an action with a photo taken after the work. This resolves the report."""
     cleaned = read_photo(photo)
     report_id = lock_action(db, action_id, "assigned", "in_progress")
-    storage: PhotoStorage = request.app.state.storage
-    photo_key = f"after-{uuid.uuid4()}.jpg"
-    try:
-        storage.save(photo_key, cleaned)
-    except StorageError as error:
-        logger.error("Photo not saved: %s", error)
-        raise HTTPException(503, "photo_storage_unavailable") from error
-    try:
+    with stored_photo(request.app.state.storage, "after", cleaned) as photo_key:
         db.execute(
             """
             update actions set status = 'done', completed_at = now(), completed_by = %s, after_photo_key = %s
@@ -173,13 +264,6 @@ def finish_action(
         )
         change_status(db, report_id, "resolved", staff)
         return load_report(db, report_id)
-    except Exception:
-        # The action was not finished, so do not keep a photo nobody can find.
-        try:
-            storage.delete(photo_key)
-        except StorageError:
-            logger.error("Unused photo %s could not be deleted", photo_key)
-        raise
 
 
 @router.get("/actions/{action_id}/photo", response_class=Response)

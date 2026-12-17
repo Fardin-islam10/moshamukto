@@ -34,5 +34,9 @@ STATUS_TRANSITIONS: dict[str, tuple[str, ...]] = {
 PUBLIC_STATUSES = ("verified", "action_assigned", "resolved")
 
 
+# A resident may offer an own clean-up until an officer has been given the job.
+RESIDENT_CLEAN_UP_STATUSES = ("submitted", "under_review", "needs_follow_up", "verified")
+
+
 def can_transition(current: str, following: str) -> bool:
     return following in STATUS_TRANSITIONS.get(current, ())

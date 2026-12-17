@@ -13,7 +13,7 @@ from psycopg import Connection
 from psycopg.errors import ForeignKeyViolation
 
 from app.db import Database, transaction
-from app.domain import PUBLIC_STATUSES
+from app.domain import PUBLIC_STATUSES, RESIDENT_CLEAN_UP_STATUSES
 from app.limits import visitor_address
 from app.schemas import (
     AnswerRequest,
@@ -21,6 +21,7 @@ from app.schemas import (
     MapReport,
     PhotoCheck,
     ReportCreated,
+    ResidentCleanUp,
     SiteType,
     StatusChange,
     TrackedReport,
@@ -28,13 +29,14 @@ from app.schemas import (
 )
 from app.services.photos import read_photo
 from app.services.screening import CHECK_SECONDS, SEND_SECONDS, PhotoScreener, save_result, screen_report
-from app.services.storage import PhotoStorage, StorageError, photo_response
+from app.services.storage import PhotoStorage, StorageError, photo_response, stored_photo
 from app.services.tracking import hash_code, new_code
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["residents"])
 
 MAX_NOTE_LENGTH = 500
+MAX_RESIDENT_CLEAN_UPS = 5  # photos one report may collect
 
 
 @router.post("/photos/check")
@@ -159,10 +161,46 @@ def answer_clean_up(request: Request, body: AnswerRequest, db: Database) -> Trac
     return tracked(db, find_report(db, body.tracking_code))
 
 
+@router.post("/track/clean-up")
+def send_resident_clean_up(
+    request: Request,
+    tracking_code: Annotated[str, Form(alias="trackingCode", min_length=1, max_length=40)],
+    photo: Annotated[UploadFile, File()],
+    db: Database,
+) -> TrackedReport:
+    """The resident cleared the place and sends a photo. A reviewer decides if it is clean."""
+    request.app.state.check_limiter.check(visitor_address(request))
+    report = find_report(db, tracking_code, lock=True)
+    sent = db.execute(
+        "select count(*) as photos, count(*) filter (where decision is null) as waiting"
+        " from resident_clean_ups where report_id = %s",
+        (report["id"],),
+    ).fetchone()
+    if (
+        report["status"] not in RESIDENT_CLEAN_UP_STATUSES
+        or sent["waiting"]
+        or sent["photos"] >= MAX_RESIDENT_CLEAN_UPS
+    ):
+        raise HTTPException(409, "clean_up_not_allowed")
+    with stored_photo(request.app.state.storage, "resident", read_photo(photo)) as photo_key:
+        db.execute("insert into resident_clean_ups (report_id, photo_key) values (%s, %s)", (report["id"], photo_key))
+        return tracked(db, report)
+
+
 def find_report(db: Connection, code: str, lock: bool = False) -> dict:
+    """The report a code belongs to.
+
+    When staff joined it to an earlier report of the same place, the id and
+    status are those of the main report, so the resident follows the real work.
+    """
     report = db.execute(
-        "select id, reference, site_type, area_id as area, status, created_at from reports where tracking_hash = %s"
-        + (" for update" if lock else ""),
+        """
+        select main.id, own.reference, own.site_type, own.area_id as area, main.status, own.created_at,
+               own.duplicate_of is not null as shared
+        from reports own join reports main on main.id = coalesce(own.duplicate_of, own.id)
+        where own.tracking_hash = %s
+        """
+        + (" for update of main" if lock else ""),
         (hash_code(code),),
     ).fetchone()
     if report is None:
@@ -186,10 +224,20 @@ def tracked(db: Connection, report: dict) -> TrackedReport:
         "select to_status as status, changed_at from status_history where report_id = %s order by changed_at, id",
         (report["id"],),
     ).fetchall()
+    if report["shared"]:
+        # The main report was received earlier, but this resident cares about their own.
+        history = [{"status": "submitted", "changed_at": report["created_at"]}] + [
+            change for change in history if change["status"] != "submitted"
+        ]
     action = last_clean_up(db, report["id"])
+    own_work = db.execute(
+        "select sent_at, decision from resident_clean_ups where report_id = %s order by sent_at desc limit 1",
+        (report["id"],),
+    ).fetchone()
     return TrackedReport(
         **{key: value for key, value in report.items() if key != "id"},
         history=[StatusChange(**change) for change in history],
+        resident_clean_up=own_work and ResidentCleanUp(**own_work),
         clean_up=action
         and CleanUp(
             completed_at=action["completed_at"],
@@ -210,8 +258,9 @@ def public_map(db: Database) -> list[MapReport]:
                case when status = 'resolved' then (
                    select (max(changed_at) at time zone 'Asia/Dhaka')::date
                    from status_history where report_id = reports.id and to_status = 'resolved'
-               ) end as cleaned_on
-        from reports where status = any(%s) order by created_at desc limit 1000
+               ) end as cleaned_on,
+               1 + (select count(*) from reports other where other.duplicate_of = reports.id) as reports
+        from reports where status = any(%s) and duplicate_of is null order by created_at desc limit 1000
         """,
         (list(PUBLIC_STATUSES),),
     )

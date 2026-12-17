@@ -42,6 +42,13 @@ class CleanUp(ApiModel):
     answer: Literal["clean", "not_clean"] | None = Field(description="What the resident said, once")
 
 
+class ResidentCleanUp(ApiModel):
+    """A resident cleared the place and sent a photo."""
+
+    sent_at: datetime
+    decision: Literal["confirmed", "not_enough"] | None = Field(description="A reviewer's decision, or empty")
+
+
 class AnswerRequest(TrackRequest):
     answer: Literal["clean", "not_clean"]
 
@@ -54,6 +61,8 @@ class TrackedReport(ApiModel):
     created_at: datetime
     history: list[StatusChange]
     clean_up: CleanUp | None
+    resident_clean_up: ResidentCleanUp | None = Field(description="The latest one")
+    shared: bool = Field(description="True when this report was joined to an earlier report of the same place")
 
 
 class MapReport(ApiModel):
@@ -66,6 +75,7 @@ class MapReport(ApiModel):
     # The day only: an exact time could help someone guess who sent a report.
     reported_on: date = Field(description="Day in Bangladesh")
     cleaned_on: date | None = Field(description="Day of the latest clean-up, if the report is resolved")
+    reports: int = Field(description="How many reports were sent about this place")
 
 
 class StaffMember(ApiModel):
@@ -88,6 +98,10 @@ class StaffAction(ApiModel):
     completed_at: datetime | None
     has_photo: bool = Field(description="True when there is a photo taken after the work")
     resident_answer: Literal["clean", "not_clean"] | None
+
+
+class StaffResidentCleanUp(ResidentCleanUp):
+    id: UUID
 
 
 class DetectedObject(ApiModel):
@@ -120,6 +134,8 @@ class StaffReport(ApiModel):
     screening: Screening | None = Field(description="Empty when the photo was not screened")
     actions: list[StaffAction]
     history: list[StaffStatusChange]
+    resident_clean_ups: list[StaffResidentCleanUp]
+    duplicate_of: str | None = Field(description="Reference of the main report about the same place")
 
 
 class ReviewRequest(ApiModel):
@@ -130,6 +146,14 @@ class ReviewRequest(ApiModel):
 class AssignRequest(ApiModel):
     action_type: Literal["clean_up", "larvicide", "follow_up", "other"]
     assigned_to: UUID
+
+
+class CleanUpDecision(ApiModel):
+    decision: Literal["confirmed", "not_enough"]
+
+
+class DuplicateRequest(ApiModel):
+    of: UUID | None = Field(description="The main report about the same place, or null to separate them again")
 
 
 class ActionUpdate(ApiModel):
