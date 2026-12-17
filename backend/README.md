@@ -35,7 +35,8 @@ Interactive API docs: <http://localhost:8000/docs>
 | `POST /api/v1/track` | Status, dates and latest clean-up of one report, given `{"trackingCode": "..."}` |
 | `POST /api/v1/track/photo` | The officer's photo of the latest clean-up, given the tracking code |
 | `POST /api/v1/track/answer` | The resident's `answer`, `clean` or `not_clean`, once for each clean-up. `not_clean` makes the report verified again |
-| `GET /api/v1/map` | Verified reports only, rounded to about 100 m, with the day of the report and of the clean-up but never the time |
+| `POST /api/v1/track/clean-up` | The resident's own clean-up (form data: `trackingCode`, `photo`), until an officer has the job. It waits for a reviewer and closes nothing by itself |
+| `GET /api/v1/map` | Verified reports only, rounded to about 100 m, with the day of the report and of the clean-up but never the time. Joined reports count as one place (`reports`) |
 
 Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
 
@@ -50,6 +51,9 @@ Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
 | `PATCH /api/v1/staff/actions/{id}` | officer | Mark it in progress |
 | `POST /api/v1/staff/actions/{id}/finish` | officer | Finish it with a `photo` taken after the work; this resolves the report |
 | `GET /api/v1/staff/actions/{id}/photo` | any | The private photo taken after the work |
+| `GET /api/v1/staff/resident-clean-ups/{id}/photo` | any | The private photo a resident took after clearing the place |
+| `POST /api/v1/staff/resident-clean-ups/{id}/decision` | reviewer | `confirmed` resolves the report; `not_enough` keeps it open |
+| `POST /api/v1/staff/reports/{id}/duplicate` | reviewer | Join a report to another one about the same place (`of`, at most 100 m away), or separate them again (`of: null`) |
 
 Admins can do everything.
 

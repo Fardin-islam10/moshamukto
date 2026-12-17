@@ -12,7 +12,7 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 
 > [!IMPORTANT]
 > **Project status: hackathon prototype.**
-> Residents can send **real reports** with a photo, follow them with a private code and see verified reports on the map, using our [API](backend/README.md). Signed-in staff review them and track clean-ups. A separate **open admin demo runs on synthetic sample data**, so anyone can explore it without a password. A trained [photo screening model](ai-service/README.md) suggests which reports show a **potential** breeding site; a person makes every decision. There is no official partnership: city corporations do not receive these reports. AI suggestions in the open demo are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
+> Residents can send **real reports** with a photo, follow them with a private code and see verified reports on the map, using our [API](backend/README.md). Signed-in staff review them and track clean-ups. A separate **open admin demo runs on synthetic sample data**, so anyone can explore it without a password. A trained [photo screening model](ai-service/README.md) checks each photo before it is sent and accepts only those that show a **potential** breeding site; a person reviews every report before it goes on the map. There is no official partnership: city corporations do not receive these reports. AI suggestions in the open demo are **mock values**, labelled *"Demo — not a real model output"* on screen. Anything marked 🛠️ *Planned* or 🔬 *Research* below is not built.
 
 | Link | |
 |---|---|
@@ -106,10 +106,10 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F2 | Intelligence map | ✅ Deployed | A 3D map (MapLibre with OpenStreetMap data) in day and night colours, with place names in English or Bangla. Each site is a column that grows with every day it waits and drops when the site is clean; **Play** replays the period. Area, category and state filters; a details panel for the selected report; locations rounded to about 100 m. Devices without 3D get a flat Leaflet map with the same sites and colours. **Real reports** (verified only, from the API) and **sample data** are separate views. |
 | F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. In the staff area it uses real reports and adds **response times**: report to decision, report to clean-up, and the longest current wait. |
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
-| F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. For real reports, an officer gets a link to directions and **can finish only with a photo taken after the work**. |
+| F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. For real reports, an officer gets a link to directions, a **route through the most urgent confirmed sites** (up to four, in Google Maps), and **can finish only with a photo taken after the work**. |
 | F6 | Backend API and persistent database | ✅ Deployed | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews, actions and the staff dashboard use the API. |
 | F7 | AI photo screening | ✅ Deployed | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the photo is accepted and the report goes to the review queue as a potential breeding site, with the object outlined on the photo. Below that the photo is refused and the resident can try another. If the service is down, the report is accepted as "not screened". The open demo still shows mock values. |
-| F8 | Image quality and duplicate detection | 🛠️ Planned | — |
+| F8 | Repeated reports of one place | ✅ Deployed | Staff see other reports within 50 m and can join them. The work is then done once, every resident follows it with their own code, and the map shows one site with the number of reports. A place that was cleaned before is pointed out. A person decides; nothing is joined automatically. Automatic checks for blurred or copied photos are 🛠️ planned. |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
 | F11 | Authentication and role-based access | ✅ Deployed | Staff sign in through Supabase Auth. The API checks every request against its own staff list and one of three roles: reviewer, officer or admin. |
@@ -119,24 +119,26 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F15 | Environmental (weather) data layer | 🔬 Research | — |
 | F16 | Historical dengue case data layer | 🔬 Research | — |
 | F17 | 7-day clean-up clock | ✅ Deployed | A mosquito egg takes [about 7 to 10 days to become an adult](https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html), so every site has a target: clean within 7 days of the report. Residents, staff and the map show the same countdown; the Action Center lists the sites with the least time left first; the dashboard counts confirmed sites cleaned in time. It is a target, **not a prediction**: nobody knows when the water collected. |
+| F18 | Fix it yourself | ✅ Deployed | Until an officer has the job, the resident sees three safe steps for the kind of place they reported, based on [CDC advice](https://www.cdc.gov/mosquitoes/mosquito-control/mosquito-control-at-home.html), and can send a photo of the cleared place. A reviewer compares the photos and confirms it or asks for more. Residents are told **not** to clear drains or building sites. |
+| F19 | Do reviewers agree with the AI? | ✅ Deployed | The staff dashboard shows how many AI-flagged reports reviewers confirmed, out of those already decided. |
 
 **Work priority (not a risk score).** The dashboard and Action Center show *High / Medium / Low* priority. It is a simple, visible rule based only on a report's status and how long it has waited (for example, *verified but no action yet* is High). It tells staff what to look at first; it says nothing about dengue risk.
 
 ## Screenshots
 
-All screenshots show the synthetic sample data. They were taken in Round 1, so the banner text and some pages have changed since.
+Taken on 18 December 2026 from the running app. The maps, dashboards and Action Center show synthetic sample data; the tracking page shows a test report.
 
-| Intelligence map (English) | Admin dashboard (Bangla, dark theme) |
+| Intelligence map (English) | Admin dashboard (Bangla) |
 |---|---|
-| ![Intelligence map with filters, legend and report markers](docs/images/map-en.png) | ![Admin dashboard in Bangla with KPI cards, trend and priority indicators](docs/images/dashboard-bn.png) |
+| ![3D map of Dhaka with a column for each reported site, a legend and a replay bar](docs/images/map-en.png) | ![Admin dashboard in Bangla with KPI cards, trend and priority indicators](docs/images/dashboard-bn.png) |
 
 | Action Center (English) | Dashboard (English) |
 |---|---|
 | ![Action Center with report table and review panel](docs/images/actions-en.png) | ![Admin dashboard in English](docs/images/dashboard-en.png) |
 
-| Report form (Bangla, mobile) | Map (Bangla, mobile) |
-|---|---|
-| ![Citizen report form in Bangla on a phone](docs/images/report-bn-mobile.png) | ![Intelligence map in Bangla on a phone](docs/images/map-bn-mobile.png) |
+| Report form (Bangla, mobile) | Fix it yourself (Bangla, mobile) | Map (Bangla, mobile) |
+|---|---|---|
+| ![Citizen report form in Bangla on a phone](docs/images/report-bn-mobile.png) | ![Three safe steps to clear a tyre, in Bangla on a phone](docs/images/track-bn-mobile.png) | ![3D map in Bangla on a phone](docs/images/map-bn-mobile.png) |
 
 ## Bilingual by design (English and Bangla)
 
@@ -260,10 +262,10 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 - **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
 - **Many buildings on the map have the same height,** because OpenStreetMap often has no height for them. Such buildings are drawn 5 m tall.
 - **Sample dates move.** The sample reports are shifted by whole days so that the newest one is always from yesterday; otherwise all of them would look overdue.
-- **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
+- **Six listed areas only,** all in Dhaka. Reports can come from anywhere in Bangladesh, but outside these areas they show "Outside the listed areas".
 - **Maps need an internet connection.** The 3D map comes from OpenFreeMap, a free public service without an uptime guarantee; if it does not answer, the flat map from OpenStreetMap's servers is shown. Place names come from OpenStreetMap data: the 3D map shows the English or Bangla name where one exists, and the flat maps show the names printed on the tiles.
 - **Bangla wording** has not yet been reviewed by a native speaker or tested with citizens.
-- **Testing.** The backend has an automated test suite; the AI service has its own tests, and the frontend has unit tests for response times and screening rules and scripted in-browser checks for the rest.
+- **Testing.** The backend has an automated test suite; the AI service has its own tests, and the frontend has unit tests for the 7-day clock, response times, routes and screening rules and scripted in-browser checks for the rest.
 
 ## Roadmap
 
@@ -271,7 +273,7 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 |---|---|---|
 | 0 | Hackathon: docs, frontend prototype on sample data (F1–F5) with a complete English / Bangla interface (F12), demo | ✅ Round 1 deliverables ready: prototype deployed, deck and video published |
 | 1 | Working MVP: backend and database (F6), auth and roles (F11), real submissions, private status codes for citizen tracking (F14), all kept bilingual | ✅ Online since 14 December 2026 |
-| 2 | AI assist: quality and duplicates (F8), privacy blur (F9), photo screening (F7) with a published model card | 🛠️ F7 deployed; F8 and F9 planned |
+| 2 | AI assist: photo screening (F7) with a published model card, repeated reports (F8), privacy blur (F9) | 🛠️ F7 and F8 deployed; automatic photo quality checks and F9 planned |
 | 3 | Small supervised pilot, only if a local partner is secured | 🛠️ Planned |
 | 4 | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), further accessibility and localisation work | 🔬 Research |
 

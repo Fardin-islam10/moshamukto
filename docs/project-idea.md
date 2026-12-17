@@ -133,7 +133,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | ✅ Prototype (deployed) |
 | F6 | Backend API and persistent database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
 | F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. A first model checks photos of real reports and refuses those in which it recognises nothing ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
-| F8 | Image quality and duplicate detection | Blur/darkness checks; near-duplicate detection. | 🛠️ Planned |
+| F8 | Repeated reports of one place | Staff join nearby reports, so the work is done once and every resident follows it. Automatic blur and copy checks are planned. | ✅ Prototype (deployed) |
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
 | F11 | Authentication and role-based access | JWT with role claims. | 🛠️ Planned |
@@ -143,6 +143,8 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
 | F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
 | F17 | 7-day clean-up clock | Every site has a target of 7 days from the report, shown to residents, staff and on the map. A target, not a prediction. | ✅ Prototype (deployed) |
+| F18 | Fix it yourself | Safe steps for the resident and a photo of the cleared place, confirmed by a reviewer. | ✅ Prototype (deployed) |
+| F19 | Do reviewers agree with the AI? | Share of AI-flagged reports that reviewers confirmed. | ✅ Prototype (deployed) |
 
 ### 5.1 Bilingual by design
 

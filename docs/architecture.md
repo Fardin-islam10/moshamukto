@@ -249,6 +249,8 @@ Made on 12 December 2026 for a ten-day build with free hosting. Where they diffe
 | PyTorch on the server | Train with PyTorch, run a small exported model | Free servers have about 512 MB of memory. |
 | Leaflet map with status markers | 3D map with MapLibre and OpenFreeMap vector tiles; Leaflet stays as the backup | Waiting time becomes visible as height, labels can follow the language, and the map still works without 3D. The library is about 300 KB compressed and only the map page loads it. |
 | No time target | A 7-day clean-up clock (`frontend/src/utils/cleanUpClock.js`) | One rule used by the map, tracking page, Action Center and dashboard. It counts whole days in Bangladesh, because the public map gives only the day of a report to protect residents. |
+| Only officers clean sites | A resident may clear the place and send a photo (`resident_clean_ups`); a reviewer's confirmation records *verified* and *resolved* together | Most small containers need no officer visit, and a person still decides. |
+| Automatic duplicate detection | Staff join nearby reports by hand (`reports.duplicate_of`) | Distance alone cannot tell two tyres from one. Tracking codes of joined reports show the main report's progress. |
 
 The schema that actually runs is [`backend/migrations/0001_initial.sql`](../backend/migrations/0001_initial.sql).
 
