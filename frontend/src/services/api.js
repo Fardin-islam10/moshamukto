@@ -69,7 +69,7 @@ export function submitReport({ photo, siteType, lat, lng, area, description }) {
   return request('/api/v1/reports', { method: 'POST', body: form })
 }
 
-// Returns { reference, siteType, area, status, createdAt, history, cleanUp }.
+// Returns { reference, siteType, area, status, createdAt, history, cleanUp, residentCleanUp, shared }.
 // The code goes in the body, so it never appears in a web address.
 export const trackReport = (trackingCode) => withCode('', { trackingCode })
 
@@ -78,6 +78,14 @@ export const getCleanUpPhoto = (trackingCode) => withCode('/photo', { trackingCo
 
 // `answer` is 'clean' or 'not_clean'. Returns the report as it is afterwards.
 export const answerCleanUp = (trackingCode, answer) => withCode('/answer', { trackingCode, answer })
+
+// A resident cleared the place and sends a photo of it. Returns the report afterwards.
+export function sendResidentCleanUp(trackingCode, photo) {
+  const body = new FormData()
+  body.append('trackingCode', trackingCode)
+  body.append('photo', photo, 'after.jpg')
+  return request('/api/v1/track/clean-up', { method: 'POST', body })
+}
 
 function withCode(path, body, asBlob = false) {
   return request(`/api/v1/track${path}`, {
@@ -89,7 +97,7 @@ function withCode(path, body, asBlob = false) {
 }
 
 // Verified reports with positions already rounded by the server.
-// Returns [{ lat, lng, siteType, area, status, isSample }].
+// Returns [{ lat, lng, siteType, area, status, isSample, reportedOn, cleanedOn, reports }].
 export function getVerifiedReports() {
   return request('/api/v1/map')
 }

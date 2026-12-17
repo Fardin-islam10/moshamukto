@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AlertCircle, LoaderCircle, RefreshCw, Search, SearchX, Smartphone, Trash2 } from 'lucide-react'
 import CleanUpResult from '../components/CleanUpResult.jsx'
+import SelfCleanUp from '../components/SelfCleanUp.jsx'
 import ReportTimeline from '../components/ReportTimeline.jsx'
 import { EmptyState } from '../components/ui.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
@@ -154,6 +155,13 @@ export default function TrackReport() {
         ) : result ? (
           <>
             <ReportTimeline report={result.report} areaName={areaName(result.report.area)} />
+            {result.report.shared && <p className="mt-3 rounded-xl bg-sky-500/10 p-3 text-sm text-sky-900 dark:text-sky-200">{t('track.shared')}</p>}
+            <SelfCleanUp
+              key={`self ${result.code}`}
+              report={result.report}
+              code={result.code}
+              onSent={(report) => setResult({ code: result.code, report, checkedAt: new Date().toISOString() })}
+            />
             {result.report.cleanUp && (
               <CleanUpResult
                 key={result.code + result.report.cleanUp.completedAt}

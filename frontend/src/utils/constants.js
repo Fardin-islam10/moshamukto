@@ -26,6 +26,9 @@ export const STATUS_TRANSITIONS = {
   resolved: [],
 }
 
+// A resident may clear the place until an officer has the job (backend/app/domain.py).
+export const RESIDENT_CLEAN_UP_STATUSES = ['submitted', 'under_review', 'needs_follow_up', 'verified']
+
 // Statuses that still need a reviewer decision.
 export const REVIEW_STATUSES = ['submitted', 'under_review', 'needs_follow_up']
 

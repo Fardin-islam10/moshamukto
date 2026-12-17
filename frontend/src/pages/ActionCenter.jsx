@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, SearchX } from 'lucide-react'
+import { Route, Search, SearchX } from 'lucide-react'
 import { ClockBadge } from '../components/CleanUpClock.jsx'
 import { ScreeningBadge } from '../components/PhotoScreening.jsx'
 import ReportDetail from '../components/ReportDetail.jsx'
@@ -11,6 +11,7 @@ import { useTranslation } from '../hooks/useTranslation.js'
 import { useReports } from '../context/ReportsContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { clockOf } from '../utils/cleanUpClock.js'
+import { routeLink, todaysRoute } from '../utils/places.js'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
 import { isSetAside, needsReview } from '../utils/screening.js'
 
@@ -23,11 +24,14 @@ const ERRORS = {
   unreachable: 'notify.unreachable',
   photo_invalid: 'report.sendError.photoInvalid',
   photo_too_large: 'report.sendError.photoInvalid',
+  reports_too_far_apart: 'samePlace.tooFar',
 }
 
 const TABS = [
   { key: 'all', match: () => true },
   { key: 'needs_review', match: needsReview },
+  // Real reports only: a resident cleared the place and waits for an answer.
+  { key: 'resident_cleaned', match: (r) => Boolean(r.residentCleanUps?.some((c) => c.decision === null)), realOnly: true },
   // Real reports only: the photo screening found nothing, and nobody has looked yet.
   { key: 'not_flagged', match: isSetAside, realOnly: true },
   { key: 'verified', match: (r) => r.status === 'verified' },
@@ -46,7 +50,7 @@ const SORTS = {
 
 export default function ActionCenter() {
   const { t, formatNumber, formatDate, pick } = useTranslation()
-  const { isSample, reports, areaById, updateReportStatus, assignAction, updateActionStatus } = useReports()
+  const { isSample, canAssign, reports, areaById, updateReportStatus, assignAction, updateActionStatus, decideCleanUp, joinReports } = useReports()
   const notify = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   // Links from the dashboard (?priority= or ?report=) start on "All" so the
@@ -84,6 +88,7 @@ export default function ActionCenter() {
       .sort(SORTS[sort])
   }, [reports, tab, priority, query, sort, selectedId])
 
+  const route = !isSample && canAssign ? todaysRoute(reports) : []
   const selected = reports.find((r) => r.id === selectedId) ?? null
 
   // Resolves to true when the change was saved.
@@ -154,6 +159,12 @@ export default function ActionCenter() {
             <option value="newest">{t('actionCenter.sortNewest')}</option>
           </select>
         </label>
+        {route.length > 0 && (
+          <a href={routeLink(route)} target="_blank" rel="noreferrer" title={t('actionCenter.routeHelp')} className="btn-dark sm:ml-auto">
+            <Route className="h-4 w-4" aria-hidden="true" />
+            {t('actionCenter.route', { n: formatNumber(route.length) })}
+          </a>
+        )}
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
@@ -266,6 +277,14 @@ export default function ActionCenter() {
               onStatus={(status, note) =>
                 run(() => updateReportStatus(selected.id, status, note), 'notify.statusUpdated', { id: selected.id, status: t(`status.${status}`) })
               }
+              onOpen={select}
+              onDecide={(cleanUpId, decision) =>
+                run(() => decideCleanUp(cleanUpId, decision), decision === 'confirmed' ? 'notify.resolved' : 'notify.askedAgain', { id: selected.id })
+              }
+              onJoin={async (id, mainId) => {
+                const done = await run(() => joinReports(id, mainId), mainId ? 'notify.joined' : 'notify.separated', { id, main: mainId })
+                if (done && mainId) select(mainId)
+              }}
               onAssign={(action) => run(() => assignAction(selected.id, action), 'notify.actionAssigned', { id: selected.id })}
               onActionStatus={(actionId, status, photo) =>
                 run(() => updateActionStatus(selected.id, actionId, status, photo), status === 'done' ? 'notify.resolved' : 'notify.actionUpdated', { id: selected.id })

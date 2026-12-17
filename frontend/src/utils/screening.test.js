@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { flaggedObjects, isSetAside, needsReview, objectKey, percent, screeningOf } from './screening.js'
+import { aiAgreement, flaggedObjects, isSetAside, needsReview, objectKey, percent, screeningOf } from './screening.js'
 
 const report = (status, screening) => ({ status, screening })
 const flagged = { flagged: true, threshold: 0.7, detections: [] }
@@ -36,4 +36,15 @@ test('percentages are rounded down and unknown objects get a general name', () =
   assert.equal(percent(0.7), 70)
   assert.equal(objectKey('Tire'), 'screening.objects.Tire')
   assert.equal(objectKey('Boat'), 'screening.objects.other')
+})
+
+test('only decided reports that the AI flagged count as agreement', () => {
+  const decided = (status, screening, ...history) => ({ status, screening, history: history.map((h) => ({ status: h })) })
+  const reports = [
+    decided('resolved', flagged, 'submitted', 'verified', 'resolved'),
+    decided('rejected', flagged, 'submitted', 'rejected'),
+    decided('submitted', flagged, 'submitted'),
+    decided('verified', null, 'submitted', 'verified'),
+  ]
+  assert.deepEqual(aiAgreement(reports), { confirmed: 1, decided: 2 })
 })

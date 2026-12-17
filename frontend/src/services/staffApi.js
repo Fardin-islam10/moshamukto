@@ -44,4 +44,14 @@ export async function finishAction(actionId, photo) {
   return toReport(await staffRequest(`/actions/${actionId}/finish`, { method: 'POST', body }))
 }
 
+export const getResidentPhoto = (cleanUpId) => staffRequest(`/resident-clean-ups/${cleanUpId}/photo`, { asBlob: true })
+
+// `decision` is 'confirmed' or 'not_enough'.
+export const decideCleanUp = async (cleanUpId, decision) =>
+  toReport(await staffRequest(`/resident-clean-ups/${cleanUpId}/decision`, { method: 'POST', body: { decision } }))
+
+// `of` is the key of the main report, or null to separate them again.
+export const joinReports = async (key, of) =>
+  toReport(await staffRequest(`/reports/${key}/duplicate`, { method: 'POST', body: { of } }))
+
 export const getAfterPhoto = (actionId) => staffRequest(`/actions/${actionId}/photo`, { asBlob: true })

@@ -26,5 +26,14 @@ export const needsReview = (report) => REVIEW_STATUSES.includes(report.status) &
 export const flaggedObjects = ({ detections, threshold }) =>
   detections.filter((d) => d.confidence >= threshold - 1e-6).sort((a, b) => b.confidence - a.confidence)
 
+// How often reviewers confirmed what the AI flagged, among reports they have
+// decided. This is checked by people on real photos, unlike the model's test score.
+export function aiAgreement(reports) {
+  const flagged = reports.filter((r) => screeningOf(r) === 'flagged')
+  const confirmed = flagged.filter((r) => r.history.some((change) => change.status === 'verified')).length
+  const rejected = flagged.filter((r) => r.status === 'rejected').length
+  return { confirmed, decided: confirmed + rejected }
+}
+
 // Rounded down, so 69.9% is never shown as 70%.
 export const percent = (confidence) => Math.floor(confidence * 100 + 1e-4)

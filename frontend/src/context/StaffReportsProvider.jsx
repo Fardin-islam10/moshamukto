@@ -10,7 +10,7 @@ const REFRESH_MS = 20_000
 
 export default function StaffReportsProvider({ me, onSignedOut, children }) {
   const { areas, areaById } = useReports()
-  const [reports, setReports] = useState([])
+  const [all, setReports] = useState([])
   const [officers, setOfficers] = useState([])
   const [state, setState] = useState('loading') // 'loading' | 'ready' | 'failed'
   // Counts changes made here, so an older list cannot overwrite a newer change.
@@ -64,11 +64,15 @@ export default function StaffReportsProvider({ me, onSignedOut, children }) {
   )
 
   const value = useMemo(() => {
-    const keyOf = (id) => reports.find((r) => r.id === id).key
+    // Reports joined to another one are not work of their own, so the lists and
+    // figures leave them out. They appear inside their main report.
+    const reports = all.filter((r) => !r.duplicateOf)
+    const keyOf = (id) => all.find((r) => r.id === id).key
     return {
       isSample: false,
       actionsPath: '/staff',
       reports,
+      joined: all.filter((r) => r.duplicateOf),
       areas,
       areaById,
       state,
@@ -80,10 +84,16 @@ export default function StaffReportsProvider({ me, onSignedOut, children }) {
       assignAction: (id, action) => change(() => api.assignAction(keyOf(id), action)),
       updateActionStatus: (id, actionId, status, photo) =>
         change(() => (status === 'done' ? api.finishAction(actionId, photo) : api.startAction(actionId))),
+      decideCleanUp: (cleanUpId, decision) => change(() => api.decideCleanUp(cleanUpId, decision)),
+      joinReports: async (id, mainId) => {
+        await change(() => api.joinReports(keyOf(id), mainId && keyOf(mainId)))
+        await reload() // reports joined earlier may have moved too
+      },
+      loadResidentPhoto: (cleanUp) => guard(() => api.getResidentPhoto(cleanUp.id)),
       loadPhoto: (report) => guard(() => api.getPhoto(report.key)),
       loadAfterPhoto: (action) => guard(() => api.getAfterPhoto(action.id)),
     }
-  }, [reports, areas, areaById, state, reload, officers, me.role, change, guard])
+  }, [all, areas, areaById, state, reload, officers, me.role, change, guard])
 
   return <ReportsContext.Provider value={value}>{children}</ReportsContext.Provider>
 }

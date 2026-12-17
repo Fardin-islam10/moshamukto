@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { AlarmClock, ArrowRight, CheckCircle2, ClipboardList, Clock, Hourglass, Inbox, ShieldCheck, Timer } from 'lucide-react'
+import { AlarmClock, ArrowRight, CheckCircle2, ClipboardList, Clock, Hourglass, Inbox, ScanSearch, ShieldCheck, Timer } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge.jsx'
 import SiteTypeIcon from '../components/SiteTypeIcon.jsx'
 import { EmptyState, PageTitle, PriorityBadge, RealBadge, SampleBadge, StatCard } from '../components/ui.jsx'
@@ -22,6 +22,7 @@ import { useReports } from '../context/ReportsContext.jsx'
 import { targetResults } from '../utils/cleanUpClock.js'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
 import { dhakaDay, readableDuration, responseTimes } from '../utils/responseTimes.js'
+import { aiAgreement } from '../utils/screening.js'
 import { REPORT_STATUSES, REVIEW_STATUSES, SITE_TYPES, STATUS_COLOURS } from '../utils/constants.js'
 
 // F3 — Analytics dashboard, for the open demo (sample data) and the staff area
@@ -79,6 +80,27 @@ function ResponseTimes({ reports }) {
       {Math.min(times.decision.count, times.cleanUp.count) < ENOUGH_REPORTS && (
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('dashboard.times.fewReports')}</p>
       )}
+    </section>
+  )
+}
+
+// People check every photo the AI accepts, which shows how far it can be trusted.
+function AiAgreement({ reports }) {
+  const { t, formatNumber } = useTranslation()
+  const { confirmed, decided } = aiAgreement(reports)
+  return (
+    <section className="card flex flex-wrap items-center gap-x-10 gap-y-3 p-5" aria-labelledby="ai-agreement">
+      <div className="min-w-60 max-w-2xl flex-1">
+        <h2 id="ai-agreement" className="flex items-center gap-2 font-semibold">
+          <ScanSearch className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          {t('dashboard.ai.title')}
+        </h2>
+        <p className="muted mt-1 text-sm">{t('dashboard.ai.text')}</p>
+        {decided < ENOUGH_REPORTS && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('dashboard.times.fewReports')}</p>}
+      </div>
+      <p className="text-2xl font-bold">
+        {decided === 0 ? '—' : t('clock.target.ratio', { met: formatNumber(confirmed), total: formatNumber(decided) })}
+      </p>
     </section>
   )
 }
@@ -225,6 +247,7 @@ export default function Dashboard() {
 
           {/* Sample reports have no full history, so there is nothing to measure */}
           {!isSample && <ResponseTimes reports={data} />}
+          {!isSample && <AiAgreement reports={data} />}
 
           {/* Trend + priority */}
           <div className="grid gap-5 xl:grid-cols-3">

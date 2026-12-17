@@ -2,10 +2,12 @@ import { useRef, useState } from 'react'
 import { Check, MapPin, Navigation, RotateCcw, Wrench, X } from 'lucide-react'
 import AiSuggestion from './AiSuggestion.jsx'
 import CleanUpClock from './CleanUpClock.jsx'
-import FinishAction from './FinishAction.jsx'
+import AfterPhotoForm from './AfterPhotoForm.jsx'
 import PhotoScreening from './PhotoScreening.jsx'
 import PrivatePhoto from './PrivatePhoto.jsx'
 import ReportPhoto from './ReportPhoto.jsx'
+import ResidentPhotoReview from './ResidentPhotoReview.jsx'
+import SamePlace from './SamePlace.jsx'
 import SiteTypeIcon from './SiteTypeIcon.jsx'
 import StatusBadge from './StatusBadge.jsx'
 import { PriorityBadge } from './ui.jsx'
@@ -26,9 +28,9 @@ function progressIndex(status) {
   return PROGRESS.indexOf(status)
 }
 
-export default function ReportDetail({ report, areaName, onStatus, onAssign, onActionStatus, onClose }) {
+export default function ReportDetail({ report, areaName, onStatus, onAssign, onActionStatus, onDecide, onJoin, onOpen, onClose }) {
   const { t, formatNumber, formatDateTime } = useTranslation()
-  const { isSample, officers, canReview, canAssign, loadPhoto, loadAfterPhoto } = useReports()
+  const { isSample, reports, joined, officers, canReview, canAssign, loadPhoto, loadAfterPhoto, loadResidentPhoto } = useReports()
   const [actionType, setActionType] = useState(ACTION_TYPES[0])
   const [chosenOfficer, setChosenOfficer] = useState(null)
   const [note, setNote] = useState('')
@@ -97,6 +99,18 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
           </p>
         )}
         <CleanUpClock report={report} />
+        {!isSample &&
+          report.residentCleanUps.map((cleanUp) => (
+            <ResidentPhotoReview
+              key={cleanUp.id}
+              report={report}
+              cleanUp={cleanUp}
+              canReview={canReview}
+              busy={busy}
+              load={loadResidentPhoto}
+              onDecide={(id, decision) => once(() => onDecide(id, decision))}
+            />
+          ))}
         {!isSample && report.hasPhoto && <ReportPhoto report={report} load={loadPhoto} />}
         {!isSample && <PhotoScreening report={report} />}
         {/* Review details */}
@@ -137,6 +151,9 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
           <dd className="whitespace-pre-line break-words">{report.description || t('common.none')}</dd>
         </dl>
         <p className="text-xs text-slate-500 dark:text-slate-400">{t('dashboard.detail.exactLocationNote')}</p>
+        {!isSample && (
+          <SamePlace report={report} reports={reports} joined={joined} canReview={canReview} busy={busy} onOpen={onOpen} onJoin={(id, mainId) => once(() => onJoin(id, mainId))} />
+        )}
         {isSample && <AiSuggestion suggestion={report.aiSuggestion} />}
 
         {/* Reviewer decision */}
@@ -246,7 +263,13 @@ export default function ReportDetail({ report, areaName, onStatus, onAssign, onA
                           {t('actions.markDone')}
                         </button>
                       ) : (
-                        <FinishAction busy={busy} onFinish={(photo) => once(() => onActionStatus(action.id, 'done', photo))} />
+                        <AfterPhotoForm
+                          title={t('actions.finishTitle')}
+                          help={t('actions.finishHelp')}
+                          sendLabel={t('actions.finish')}
+                          busy={busy}
+                          onSend={(photo) => once(() => onActionStatus(action.id, 'done', photo))}
+                        />
                       )}
                     </div>
                   )}

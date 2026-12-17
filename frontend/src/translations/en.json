@@ -43,7 +43,7 @@
     "loading": "Loading…",
     "optional": "optional",
     "none": "None",
-    "unknownArea": "Outside the sample areas",
+    "unknownArea": "Outside the listed areas",
     "sampleData": "Synthetic sample data",
     "planned": "Planned",
     "prototype": "In prototype",
@@ -421,6 +421,10 @@
       "hours": "{n} hours",
       "days": "{n} days",
       "fewReports": "These figures are based on only a few reports, so they do not show a reliable pattern yet."
+    },
+    "ai": {
+      "title": "Do reviewers agree with the AI?",
+      "text": "Reports the AI marked as potential breeding sites that a reviewer then confirmed, out of those already decided."
     }
   },
   "review": {
@@ -478,7 +482,10 @@
     "dataReset": "Sample data restored.",
     "error": "Something went wrong. Please try again.",
     "conflict": "Someone else has already changed this report. Here is its current state.",
-    "unreachable": "The server could not be reached, so the change may not have been saved. Please refresh and check."
+    "unreachable": "The server could not be reached, so the change may not have been saved. Please refresh and check.",
+    "askedAgain": "{id} stays open. The resident can send another photo.",
+    "joined": "{id} now follows {main}.",
+    "separated": "{id} is a separate report again."
   },
   "about": {
     "title": "About this prototype",
@@ -589,7 +596,8 @@
       "verified": "Verified",
       "action_assigned": "Action assigned",
       "resolved": "Resolved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "resident_cleaned": "Cleaned by residents"
     },
     "priorityFilter": "Priority",
     "allPriorities": "All priorities",
@@ -611,7 +619,9 @@
     },
     "progress": "Progress",
     "daysAgo": "{days} days ago",
-    "sortDeadline": "Least time left"
+    "sortDeadline": "Least time left",
+    "route": "Route for {n} sites",
+    "routeHelp": "Opens Google Maps with the confirmed sites that have the least time left"
   },
   "tour": {
     "launch": "See it in 60 seconds",
@@ -733,7 +743,8 @@
         "not_clean": "You told us the site is not clean. Your report is back with the team."
       },
       "alreadyAnswered": "This question has already been answered. Press “Check again” to see the current status."
-    }
+    },
+    "shared": "Someone else reported this place too. Both reports now follow the same clean-up."
   },
   "cities": {
     "title": "Turn residents’ reports into targeted, tracked prevention work",
@@ -959,5 +970,73 @@
       "overdue": "Open after day 7",
       "waiting": "Still within 7 days"
     }
+  },
+  "selfClean": {
+    "ask": "Can you clear it yourself?",
+    "askText": "Open your report to see safe steps. You can send a photo when it is done.",
+    "title": "Clear it yourself",
+    "leaveTitle": "Please leave this one to an officer",
+    "leave": {
+      "drain": "Open and blocked drains can be dangerous. Do not put your hands in the water.",
+      "construction": "Building sites are dangerous. Please do not go in. You can tell the site manager about the water."
+    },
+    "intro": "Nobody has to wait for an officer if the water can be removed safely.",
+    "number": "1 2 3",
+    "steps": {
+      "container": {
+        "one": "Pour the water out onto dry ground, not into a drain.",
+        "two": "Scrub the inside, because mosquito eggs stay on the walls.",
+        "three": "Turn it upside down, cover it tightly or throw it away."
+      },
+      "tyre": {
+        "one": "Tip the tyre until all the water has run out.",
+        "two": "Scrub the inside to remove mosquito eggs.",
+        "three": "Store it under a roof or cover it, so rain cannot fill it again."
+      },
+      "rooftop": {
+        "one": "Sweep the water away until the surface is dry.",
+        "two": "Clear leaves and rubbish that block the way out for the water.",
+        "three": "Empty pots and buckets, and cover water tanks tightly."
+      },
+      "other": {
+        "one": "Pour or sweep the water away.",
+        "two": "Scrub anything that held the water, because mosquito eggs stay on it.",
+        "three": "Cover it, turn it over or throw it away, so it cannot fill again."
+      }
+    },
+    "safety": "Do this only if it is safe and you are allowed to be there. Stay away from traffic, roof edges, open drains and building sites.",
+    "photoTitle": "Is it done?",
+    "photoHelp": "Send a photo of the same place. A reviewer will check it, so leave out people and house numbers.",
+    "send": "Send the photo",
+    "state": {
+      "waiting": "A photo of the cleared place was sent on {date}. A reviewer will check it.",
+      "confirmed": "A reviewer confirmed that the place is clean. Thank you!",
+      "not_enough": "The photo sent on {date} did not close this report. The place still needs work."
+    },
+    "error": {
+      "notAllowed": "A photo cannot be sent for this report now. Check the status again."
+    }
+  },
+  "residentPhoto": {
+    "title": "A resident cleared this place",
+    "alt": "Photo of {id} after the resident cleared it",
+    "help": "Compare it with the first photo. Confirm only if it shows the same place without standing water.",
+    "confirm": "Yes, it is clean",
+    "refuse": "Not clean enough",
+    "waiting": "Waiting for a reviewer",
+    "decision": {
+      "confirmed": "A reviewer confirmed that it is clean.",
+      "not_enough": "This photo did not close the report."
+    }
+  },
+  "samePlace": {
+    "title": "Same place?",
+    "count": "{n} reports about this place",
+    "nearby": "Other reports within {m} m. Join them if they show the same place.",
+    "distance": "{m} m away",
+    "join": "Same place as {id}",
+    "separate": "Separate",
+    "cameBack": "This place was cleaned before, so the water may have come back.",
+    "tooFar": "These reports are too far apart to be the same place."
   }
 }

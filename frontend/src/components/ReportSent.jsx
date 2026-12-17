@@ -65,7 +65,9 @@ export default function ReportSent({ report, area, onAnother }) {
             <dd className="font-semibold">{area ? pick(area.name) : t('common.unknownArea')}</dd>
           </div>
         </dl>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <p className="mt-6 font-semibold">{t('selfClean.ask')}</p>
+        <p className="muted mt-1 text-sm">{t('selfClean.askText')}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
           {/* The code travels in memory, never in the web address. */}
           <Link to="/track" state={{ trackingCode: report.trackingCode }} className="btn-primary">
             {t('report.success.track')}

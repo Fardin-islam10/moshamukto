@@ -4,9 +4,9 @@ import { useTranslation } from '../hooks/useTranslation.js'
 import { MAX_PHOTO_MB } from '../utils/constants.js'
 import { hasTouchScreen, shrinkPhoto } from '../utils/photo.js'
 
-// An officer finishes a real action with a photo taken after the work. The
-// server refuses to finish one without it.
-export default function FinishAction({ busy, onFinish }) {
+// Choose or take a photo after the work, look at it, then send it. Used by
+// officers who finish an action and by residents who cleared the place themselves.
+export default function AfterPhotoForm({ title, help, sendLabel, busy, onSend }) {
   const { t, formatNumber } = useTranslation()
   const [photo, setPhoto] = useState(null) // { blob, url }
   const [problem, setProblem] = useState(null)
@@ -29,8 +29,8 @@ export default function FinishAction({ busy, onFinish }) {
 
   return (
     <div className="mt-3 w-full border-t border-slate-200 pt-3 dark:border-navy-700">
-      <p className="font-medium">{t('actions.finishTitle')}</p>
-      <p className="muted mt-0.5 text-xs">{t('actions.finishHelp')}</p>
+      <p className="font-medium">{title}</p>
+      <p className="muted mt-0.5 text-xs">{help}</p>
       {photo && <img src={photo.url} alt={t('actions.afterPhotoPreview')} className="mt-3 max-h-56 rounded-lg" />}
       <div className="mt-3 flex flex-wrap gap-2">
         {touch && (
@@ -44,9 +44,9 @@ export default function FinishAction({ busy, onFinish }) {
           {t(photo ? 'report.photo.change' : touch ? 'report.photo.fromGallery' : 'actions.addAfterPhoto')}
         </button>
         {photo && (
-          <button type="button" disabled={busy} onClick={() => onFinish(photo.blob)} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
+          <button type="button" disabled={busy} onClick={() => onSend(photo.blob)} className="btn min-h-9 bg-green-700 px-3 text-white hover:bg-green-800">
             {busy ? <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-            {t('actions.finish')}
+            {sendLabel}
           </button>
         )}
       </div>

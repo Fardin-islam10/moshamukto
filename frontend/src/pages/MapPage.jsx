@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Info, MapPin, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Info, MapPin, Users, X } from 'lucide-react'
 import CleanUpClock from '../components/CleanUpClock.jsx'
 import MapStage from '../components/MapStage.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
@@ -113,6 +113,12 @@ export default function MapPage() {
           <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           {areaName(selected)}
         </li>
+        {selected.reports > 1 && (
+          <li className="flex items-center gap-2">
+            <Users className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            {t('samePlace.count', { n: formatNumber(selected.reports) })}
+          </li>
+        )}
         {reportedAt(selected) && (
           <li className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
