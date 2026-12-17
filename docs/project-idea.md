@@ -127,7 +127,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | # | Feature | Description | Status |
 |---|---|---|---|
 | F1 | Citizen report form | Photo, location (map pin or device GPS), site type, note. Stored in the browser only in the prototype. | ✅ Prototype (deployed) |
-| F2 | Interactive map of reports | Leaflet + OpenStreetMap, markers with status filters. | ✅ Prototype (deployed) |
+| F2 | Interactive map of reports | 3D map (MapLibre + OpenStreetMap data) showing how long each site has waited, with a flat backup map. | ✅ Prototype (deployed) |
 | F3 | Admin dashboard | Summary cards, Recharts charts, report table. | ✅ Prototype (deployed) |
 | F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | ✅ Prototype (deployed) |
 | F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | ✅ Prototype (deployed) |
@@ -142,6 +142,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F14 | Report status feedback for citizens | Citizen checks status with a report ID. The prototype has a *Track your report* page that uses the ID alone; the planned system adds a private status token. | ✅ Prototype (deployed; token: 🛠️ Planned) |
 | F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
 | F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
+| F17 | 7-day clean-up clock | Every site has a target of 7 days from the report, shown to residents, staff and on the map. A target, not a prediction. | ✅ Prototype (deployed) |
 
 ### 5.1 Bilingual by design
 

@@ -35,7 +35,7 @@ Interactive API docs: <http://localhost:8000/docs>
 | `POST /api/v1/track` | Status, dates and latest clean-up of one report, given `{"trackingCode": "..."}` |
 | `POST /api/v1/track/photo` | The officer's photo of the latest clean-up, given the tracking code |
 | `POST /api/v1/track/answer` | The resident's `answer`, `clean` or `not_clean`, once for each clean-up. `not_clean` makes the report verified again |
-| `GET /api/v1/map` | Verified reports only, rounded to about 100 m |
+| `GET /api/v1/map` | Verified reports only, rounded to about 100 m, with the day of the report and of the clean-up but never the time |
 
 Staff endpoints need a Supabase sign-in token (`Authorization: Bearer ...`):
 

@@ -103,7 +103,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | # | Feature | Status | What exists today |
 |---|---|---|---|
 | F1 | Citizen report form | ✅ Deployed | Four-step form: photo from the camera or gallery (shrunk on the device, then uploaded), category, optional description, location from the device or by tapping the map; translated validation; clear messages when sending is slow or fails; a private tracking code on success. No contact details are collected. |
-| F2 | Intelligence map | ✅ Deployed | Leaflet + OpenStreetMap; markers coloured by status; area, category and status filters with legend; zoom to the selected area; a details panel for the selected report; locations rounded to about 100 m. **Real reports** (verified only, from the API) and **sample data** are separate views. |
+| F2 | Intelligence map | ✅ Deployed | A 3D map (MapLibre with OpenStreetMap data) in day and night colours, with place names in English or Bangla. Each site is a column that grows with every day it waits and drops when the site is clean; **Play** replays the period. Area, category and state filters; a details panel for the selected report; locations rounded to about 100 m. Devices without 3D get a flat Leaflet map with the same sites and colours. **Real reports** (verified only, from the API) and **sample data** are separate views. |
 | F3 | Admin dashboard | ✅ Deployed | KPI cards; daily trend; geographic distribution (**raw counts per area, not a risk score**); status breakdown; work-priority indicators; recent reports; area and category filters. In the staff area it uses real reports and adds **response times**: report to decision, report to clean-up, and the longest current wait. |
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. For real reports, an officer gets a link to directions and **can finish only with a photo taken after the work**. |
@@ -118,6 +118,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F14 | Report status feedback for citizens | ✅ Deployed | *Track your report* page: enter the private code to see Received → Under review → Verified → Action taken (or Not confirmed), with dates. Codes are also remembered on the device that sent the report. After a clean-up the resident sees the officer's photo and answers **"Is it clean now?"** once; "No" sends the report back to the officers. |
 | F15 | Environmental (weather) data layer | 🔬 Research | — |
 | F16 | Historical dengue case data layer | 🔬 Research | — |
+| F17 | 7-day clean-up clock | ✅ Deployed | A mosquito egg takes [about 7 to 10 days to become an adult](https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html), so every site has a target: clean within 7 days of the report. Residents, staff and the map show the same countdown; the Action Center lists the sites with the least time left first; the dashboard counts confirmed sites cleaned in time. It is a target, **not a prediction**: nobody knows when the water collected. |
 
 **Work priority (not a risk score).** The dashboard and Action Center show *High / Medium / Low* priority. It is a simple, visible rule based only on a report's status and how long it has waited (for example, *verified but no action yet* is High). It tells staff what to look at first; it says nothing about dengue risk.
 
@@ -257,8 +258,10 @@ The FastAPI service is in `backend/`; see [backend/README.md](backend/README.md)
 - **The AI makes mistakes and misses things.** It knows five kinds of object, not water itself, so **real sites are refused** when they show only a bucket, a drum, a rooftop puddle or a construction pit. It also accepted 6 of 29 ordinary pictures in a first small check. It has not been tested on ordinary photos from residents. See its [model card](ai-service/README.md#model-card-moshamukto_v1). AI suggestions on sample reports are fixed mock values.
 - **No risk scoring.** The dashboard shows raw counts per area and a work-priority rule only; area counts can reflect how many people report, not how many breeding sites exist.
 - **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
+- **Many buildings on the map have the same height,** because OpenStreetMap often has no height for them. Such buildings are drawn 5 m tall.
+- **Sample dates move.** The sample reports are shifted by whole days so that the newest one is always from yesterday; otherwise all of them would look overdue.
 - **Sample areas only.** Six synthetic areas in Dhaka; reports outside them show "Outside the sample areas".
-- **Map tiles** come from OpenStreetMap's public servers and need an internet connection; place names on the tiles come from OpenStreetMap data and are not translated by the app.
+- **Maps need an internet connection.** The 3D map comes from OpenFreeMap, a free public service without an uptime guarantee; if it does not answer, the flat map from OpenStreetMap's servers is shown. Place names come from OpenStreetMap data: the 3D map shows the English or Bangla name where one exists, and the flat maps show the names printed on the tiles.
 - **Bangla wording** has not yet been reviewed by a native speaker or tested with citizens.
 - **Testing.** The backend has an automated test suite; the AI service has its own tests, and the frontend has unit tests for response times and screening rules and scripted in-browser checks for the rest.
 
@@ -299,7 +302,8 @@ The Bangla text is an AI-assisted draft and has not yet been reviewed by a nativ
 | Service | Used for | Notes |
 |---|---|---|
 | **Our own YOLO11n model** | Photo screening of real reports | Trained by the team with Ultralytics 8.4.239 (AGPL-3.0) on the [VisText-Mosquito](https://data.mendeley.com/datasets/rtsfh7jh7p/3) dataset (CC BY 4.0). It runs on our own service; no photo is sent to an outside AI company. The "AI suggestion" boxes in the open admin demo show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
-| OpenStreetMap tile servers | Map background tiles | Public tiles, no API key, attribution shown on every map. |
+| [OpenFreeMap](https://openfreemap.org) | 3D map data and label fonts | Free public service, no API key, commercial use allowed, attribution shown on the map. |
+| OpenStreetMap tile servers | Background of the report form's map and the flat backup map | Public tiles, no API key, attribution shown on every map. |
 
 No other APIs, analytics, trackers or third-party scripts are used. The font (Anek Bangla) is bundled with the app from an npm package, so no font request leaves the site.
 
@@ -316,7 +320,8 @@ No other APIs, analytics, trackers or third-party scripts are used. The font (An
 | [Vite](https://vite.dev) and @vitejs/plugin-react | 8.4 / 6.3 | MIT | Development server and production build |
 | [Tailwind CSS](https://tailwindcss.com) and @tailwindcss/vite | 4.3 | MIT | Styling |
 | [React Router](https://reactrouter.com) | 7.18 | MIT | Page routing |
-| [Leaflet](https://leafletjs.com) | 1.9 | BSD-2-Clause | Interactive maps |
+| [MapLibre GL JS](https://maplibre.org) | 6.22 | BSD-3-Clause | 3D map |
+| [Leaflet](https://leafletjs.com) | 1.9 | BSD-2-Clause | Report form map and flat backup map |
 | [React Leaflet](https://react-leaflet.js.org) | 5.0 | Hippocratic License 2.1 | React components for Leaflet (an ethics-based licence, not OSI-approved; it does not change this project's MIT licence) |
 | [Recharts](https://recharts.org) | 3.11 | MIT | Dashboard charts |
 | [Lucide React](https://lucide.dev) | 1.86 | ISC | Icons |
@@ -361,6 +366,6 @@ Released under the **MIT License**. See [LICENSE](LICENSE).
 
 ## Acknowledgements
 
-- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Maps rendered with [Leaflet](https://leafletjs.com).
+- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, served by [OpenFreeMap](https://openfreemap.org) in the [OpenMapTiles](https://openmaptiles.org) format. Maps rendered with [MapLibre](https://maplibre.org) and [Leaflet](https://leafletjs.com).
 - Typeface: [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) (SIL Open Font License).
 - Public-health context draws on publications from the Directorate General of Health Services (DGHS), Bangladesh, and the World Health Organization. See the references in [docs/project-idea.md](docs/project-idea.md#17-references).
