@@ -4,12 +4,12 @@ import { useTranslation } from '../hooks/useTranslation.js'
 // Leaflet's built-in zoom buttons have English tooltips. This version takes
 // them from the translation files; the `key` re-creates the control when
 // the language changes, because Leaflet does not update them in place.
-export function TranslatedZoomControl() {
+export function TranslatedZoomControl({ position = 'topleft' }) {
   const { t, language } = useTranslation()
   return (
     <ZoomControl
       key={language}
-      position="topleft"
+      position={position}
       zoomInTitle={t('map.zoomIn')}
       zoomOutTitle={t('map.zoomOut')}
     />

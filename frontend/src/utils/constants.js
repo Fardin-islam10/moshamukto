@@ -48,6 +48,12 @@ export const STATUS_COLOURS = {
   resolved: '#15803d',
 }
 
+// The map shows the state of the 7-day clock, not the status (cleanUpClock.js).
+export const MAP_COLOURS = {
+  light: { waiting: '#e8700a', overdue: '#be123c', clean: '#0f8f80' },
+  dark: { waiting: '#ff9f45', overdue: '#fb4d6d', clean: '#2dd4bf' },
+}
+
 // Map centre for the synthetic sample data (Dhaka).
 export const MAP_CENTRE = [23.79, 90.39]
 export const MAP_ZOOM = 12
@@ -61,6 +67,3 @@ export const MAX_PHOTO_MB = 10
 
 // A box around Bangladesh, matching the API's limits.
 export const BANGLADESH_BOUNDS = { south: 20.3, north: 26.8, west: 87.9, east: 92.8 }
-
-// Confirmed by a reviewer, so shown on the public map (backend/app/domain.py).
-export const PUBLIC_STATUSES = ['verified', 'action_assigned', 'resolved']

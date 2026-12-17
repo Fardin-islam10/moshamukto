@@ -96,7 +96,48 @@ body {
   color: #5eead4;
 }
 
-/* Ripples around sites that still have water (MapPage). */
+/* ── 3D map (CityMap) ───────────────────────────────────────────────────── */
+.map-site {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.map-site.is-open::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--ripple);
+  border-radius: 50%;
+  animation: map-ripple 2.6s ease-out infinite;
+}
+.map-site[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--color-navy-950);
+  border-radius: 50%;
+}
+.dark .map-site[aria-pressed="true"]::before {
+  border-color: #ffffff;
+}
+.map-site:focus-visible {
+  outline: 3px solid var(--color-teal-500);
+  outline-offset: 4px;
+}
+.map-frame .maplibregl-map {
+  font: inherit;
+}
+/* Attribution stays readable in both themes. */
+.map-frame .maplibregl-ctrl-attrib {
+  font-size: 11px;
+  color: #0b1220;
+}
+.dark .map-frame .maplibregl-ctrl-group {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+/* Ripples around sites that still have water. */
 .map-ripple {
   transform-box: fill-box;
   transform-origin: center;
@@ -113,7 +154,8 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .map-ripple {
+  .map-ripple,
+  .map-site.is-open::after {
     animation: none;
     transform: scale(1.5);
     opacity: 0.7;
