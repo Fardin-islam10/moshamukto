@@ -201,11 +201,16 @@ def tracked(db: Connection, report: dict) -> TrackedReport:
 
 @router.get("/map")
 def public_map(db: Database) -> list[MapReport]:
-    """Verified reports only, with positions rounded to about 100 m."""
+    """Verified reports only, with positions rounded to about 100 m and dates to the day."""
     rows = db.execute(
         """
         select round(lat::numeric, 3)::float8 as lat, round(lng::numeric, 3)::float8 as lng,
-               site_type, area_id as area, status, is_sample
+               site_type, area_id as area, status, is_sample,
+               (created_at at time zone 'Asia/Dhaka')::date as reported_on,
+               case when status = 'resolved' then (
+                   select (max(changed_at) at time zone 'Asia/Dhaka')::date
+                   from status_history where report_id = reports.id and to_status = 'resolved'
+               ) end as cleaned_on
         from reports where status = any(%s) order by created_at desc limit 1000
         """,
         (list(PUBLIC_STATUSES),),

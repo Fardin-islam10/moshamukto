@@ -1,6 +1,6 @@
 """The shape of API requests and responses, in camelCase like the frontend."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -63,6 +63,9 @@ class MapReport(ApiModel):
     area: str | None
     status: str
     is_sample: bool
+    # The day only: an exact time could help someone guess who sent a report.
+    reported_on: date = Field(description="Day in Bangladesh")
+    cleaned_on: date | None = Field(description="Day of the latest clean-up, if the report is resolved")
 
 
 class StaffMember(ApiModel):

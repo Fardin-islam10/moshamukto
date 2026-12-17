@@ -101,9 +101,34 @@ def test_map_shows_only_verified_reports_with_rounded_positions(client, photo, d
             conn.execute("update reports set status = %s where reference = %s", (status, reference))
         shown[status] = client.get("/api/v1/map").json()
     assert [status for status, rows in shown.items() if rows] == ["verified", "action_assigned", "resolved"]
-    assert shown["verified"] == [
-        {"lat": 23.791, "lng": 90.395, "siteType": "tyre", "area": "mirpur", "status": "verified", "isSample": False}
-    ]
+    (row,) = shown["verified"]
+    assert len(row.pop("reportedOn")) == len("2026-12-18")  # the day only, never the time
+    assert row == {
+        "lat": 23.791,
+        "lng": 90.395,
+        "siteType": "tyre",
+        "area": "mirpur",
+        "status": "verified",
+        "isSample": False,
+        "cleanedOn": None,
+    }
+
+
+def test_map_dates_are_days_in_bangladesh(client, photo, database_url):
+    reference = send(client, photo).json()["reference"]
+    with psycopg.connect(database_url) as conn:
+        # 1 a.m. on 14 December in Dhaka is still 13 December in UTC.
+        (report_id,) = conn.execute(
+            "update reports set status = 'resolved', created_at = '2026-12-13T19:00Z' where reference = %s returning id",
+            (reference,),
+        ).fetchone()
+        for day in (16, 18):  # cleaned twice: the latest one counts
+            conn.execute(
+                "insert into status_history (report_id, to_status, changed_at) values (%s, 'resolved', %s)",
+                (report_id, f"2026-12-{day}T20:00Z"),
+            )
+    (row,) = client.get("/api/v1/map").json()
+    assert (row["reportedOn"], row["cleanedOn"]) == ("2026-12-14", "2026-12-19")
 
 
 def test_too_many_reports_are_refused(client, photo):
