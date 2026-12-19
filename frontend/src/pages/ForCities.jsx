@@ -42,7 +42,7 @@ const FEATURES = [
   { key: 'dashboard', Icon: LayoutDashboard },
   { key: 'citizenApp', Icon: Globe },
   { key: 'tracking', Icon: ClipboardList },
-  { key: 'ai', Icon: Sparkles, planned: true },
+  { key: 'ai', Icon: Sparkles },
   { key: 'roles', Icon: ShieldCheck },
   { key: 'briefs', Icon: Clock, planned: true },
 ]

@@ -772,7 +772,7 @@
       "items": {
         "actionCenter": {
           "title": "Action Center",
-          "text": "Review queue, verification and action tracking in one place."
+          "text": "Review reports, assign clean-ups and track them in one place. Sites with the least time left in their 7-day target come first, with a route for officers."
         },
         "map": {
           "title": "Intelligence map",
@@ -791,8 +791,8 @@
           "text": "Residents see when their report is verified and acted on."
         },
         "ai": {
-          "title": "AI photo triage",
-          "text": "Quality checks, duplicates and site-type suggestions that a reviewer confirms."
+          "title": "AI photo check",
+          "text": "Our own AI model checks each photo before the report is sent and accepts only potential breeding sites. A person reviews every report."
         },
         "roles": {
           "title": "Sign-in and roles",
@@ -852,7 +852,7 @@
           "includes": {
             "a": "Annual licence with updates and support",
             "b": "Roles for reviewers, officers and administrators",
-            "c": "AI photo triage and ward briefs (as released)"
+            "c": "AI photo check, and ward briefs once released"
           },
           "price": "Tk 15,000 per ward",
           "terms": "a year, plus Tk 2 lakh once for setup. A 75-ward city would pay Tk 11.25 lakh a year."
