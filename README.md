@@ -34,22 +34,23 @@ MoshaMukto is a community reporting and response tool for dengue prevention in B
 ## Table of contents
 
 1. [The problem](#the-problem)
-2. [Our solution](#our-solution)
-3. [Features: implemented vs. planned](#features-implemented-vs-planned)
-4. [Screenshots](#screenshots)
-5. [Bilingual by design (English and Bangla)](#bilingual-by-design-english-and-bangla)
-6. [Tech stack](#tech-stack)
-7. [Getting started](#getting-started)
-8. [Deployment](#deployment)
-9. [Repository structure](#repository-structure)
-10. [Known limitations](#known-limitations)
-11. [Roadmap](#roadmap)
-12. [Responsible AI and privacy](#responsible-ai-and-privacy)
-13. [AI tools and APIs disclosure](#ai-tools-and-apis-disclosure)
-14. [Team](#team)
-15. [Contributing](#contributing)
-16. [License](#license)
-17. [Acknowledgements](#acknowledgements)
+2. [UN Sustainable Development Goal](#un-sustainable-development-goal)
+3. [Our solution](#our-solution)
+4. [Features: implemented vs. planned](#features-implemented-vs-planned)
+5. [Screenshots](#screenshots)
+6. [Bilingual by design (English and Bangla)](#bilingual-by-design-english-and-bangla)
+7. [Tech stack](#tech-stack)
+8. [Getting started](#getting-started)
+9. [Deployment](#deployment)
+10. [Repository structure](#repository-structure)
+11. [Known limitations](#known-limitations)
+12. [Roadmap](#roadmap)
+13. [Responsible AI and privacy](#responsible-ai-and-privacy)
+14. [AI tools and APIs disclosure](#ai-tools-and-apis-disclosure)
+15. [Team](#team)
+16. [Contributing](#contributing)
+17. [License](#license)
+18. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -62,6 +63,17 @@ Dengue is a serious and recurring public-health problem in Bangladesh, and 2023 
 - **Small, scattered and often short-lived**, so periodic inspections can miss them.
 - **Visible to residents** long before they become visible to authorities.
 - **Not reported through any simple, structured channel** that leads to action and feedback.
+
+## UN Sustainable Development Goal
+
+MoshaMukto supports **SDG 3, Good Health and Well-being**:
+
+| Target | How the product helps | What it already measures |
+|---|---|---|
+| **[3.3](https://sdgs.un.org/goals/goal3)**: includes ending the epidemics of neglected tropical diseases, a group in which WHO includes dengue | Breeding places are found and cleared within a 7-day target, before eggs can become adult mosquitoes | Confirmed sites cleaned in time; time from report to clean-up |
+| **[3.d](https://sdgs.un.org/goals/goal3)**: stronger early warning and management of health risks | Reports from residents show where water is standing now, on a shared map | Reports per area; time from report to decision |
+
+These figures appear on the staff dashboard. They cover only our own test reports so far, so we make **no claim of measured health impact**.
 
 ## Our solution
 

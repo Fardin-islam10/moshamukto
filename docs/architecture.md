@@ -1,18 +1,17 @@
 # MoshaMukto — System Architecture
 
 **Team:** CODEVANCE
-**Document status:** Draft v0.4 (backend build decisions added)
-**Last updated:** 14 December 2026
+**Document status:** v1.0, updated for the final of Aethermind 2026
+**Last updated:** 19 December 2026
 
-> **Scope note.** This document describes both the **hackathon prototype** (frontend only, synthetic sample data) and the **target architecture** (full system). Every component is marked:
-> 🎯 **Prototype target (Day 2)** — being built for the hackathon frontend; changes to ✅ only once deployed ·
+> **Scope note.** This document describes the **system that is online** and the **target architecture** it grows into. Every component is marked:
 > ✅ **Prototype** — built and deployed ·
 > 🛠️ **Planned** — designed, not built ·
 > 🔬 **Research** — needs validation before being built.
 >
-> Feature IDs (F1–F16) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
+> Feature IDs (F1–F19) refer to the canonical list in the [README](../README.md#features-implemented-vs-planned).
 >
-> **Build status, 18 December 2026.** The frontend prototype is deployed. The backend is online and can receive, track, map and review reports; the report form, tracking page, public map and staff area use it. A separate AI service screens each new photo (F7). The open admin demo uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
+> **Build status, 19 December 2026.** The website, the API with its database, staff sign-in and the photo screening service are online. The report form, tracking page, public map and staff area use them. A separate AI service screens each new photo (F7). The open admin demo uses sample data. The rest of the target architecture is planned. [§4.2](#42-build-phase-decisions) lists where the build differs from the original target design.
 
 ---
 
@@ -27,7 +26,7 @@
 7. [Report Lifecycle](#7-report-lifecycle)
 8. [AI Pipeline](#8-ai-pipeline)
 9. [Area Attention Indicator (Research)](#9-area-attention-indicator-research)
-10. [API Design (Planned)](#10-api-design-planned)
+10. [API Design](#10-api-design)
 11. [Security and Privacy](#11-security-and-privacy)
 12. [Deployment](#12-deployment)
 13. [Folder Structure](#13-folder-structure)
@@ -64,29 +63,29 @@ flowchart LR
         App[Web Application]
     end
 
-    OSM[(OpenStreetMap tiles)]
+    OSM[(OpenFreeMap and<br/>OpenStreetMap)]
     Weather[(Public weather data)]
     DGHS[(DGHS public dengue reports)]
 
     Citizen -- submits reports --> App
-    Citizen -. "views status (planned, F14)" .-> App
+    Citizen -- "follows the report with a private code" --> App
     Reviewer -- verifies reports --> App
     Officer -- assigns & tracks actions --> App
-    Admin -. "manages users, audits (planned, F11)" .-> App
-    App -- map tiles --> OSM
+    Admin -- "all reviewer and officer steps" --> App
+    App -- map data --> OSM
     App -. "research, F15" .-> Weather
     App -. "research, F16" .-> DGHS
 ```
 
-Solid lines are prototype targets (Day 2); dashed lines are planned or research items. The prototype uses only OpenStreetMap tiles as an external service. In the prototype there are no real accounts: reviewer and officer views are reachable openly and labelled as a demo.
+Solid lines are online; dashed lines are research items. Staff sign in to work on real reports. A separate admin demo is open to everyone, uses sample data and is labelled as a demo.
 
 ---
 
 ## 3. Hackathon Prototype Architecture
 
-🎯 *Prototype target (Day 2) — covers F1–F5 and F12.*
+✅ *Built for Round 1 (2–5 December 2026). It lives on as the open admin demo and the guided tour.*
 
-The hackathon prototype is a **static single-page application (SPA)**. There is no server, database or authentication.
+The Round 1 prototype was a **static single-page application (SPA)** without a server, database or sign-in. Real reports now use the API described in [§4](#4-target-architecture); this section describes the part that still runs on sample data.
 
 ```mermaid
 flowchart TB
@@ -106,23 +105,23 @@ flowchart TB
     UI -- Leaflet --> Tiles
 ```
 
-| Aspect | Prototype behaviour |
+| Aspect | Behaviour of the open demo |
 |---|---|
 | Data | Synthetic sample reports and area data in JSON files, created by the team and labelled **"Sample data"** in the UI. No real reports, people or case data. |
-| New reports (F1) | Sent to the API since 13 December 2026. The guided demo still adds its sample report to `localStorage`. |
-| Photos | Previewed locally in the browser; not uploaded and not stored. |
-| Map (F2) | Leaflet + OpenStreetMap tiles; markers from sample data, labelled as observations, not cases. |
+| New reports (F1) | The guided demo adds its sample report to `localStorage`. Real reports have gone to the API since 13 December 2026. |
+| Photos | The demo keeps no photos. Photos of real reports are uploaded and stored privately. |
+| Map (F2) | The same 3D map as for real reports, filled with sample data; sites are labelled as observations, not cases. |
 | Dashboard (F3) | Summary charts computed from sample data with Recharts. |
 | AI suggestion | **Mock value** from sample data, labelled **"Demo — not a real model output"**. |
 | Verification / actions (F4, F5) | Status changes held in browser state, using the same status values as the target design ([§7](#7-report-lifecycle)). |
 | Authentication | None. The reviewer and officer views are openly accessible in the demo and labelled as such. |
 | Language (F12) | English / বাংলা switcher; all interface text from translation files; preference kept in `localStorage`. See [§3.1](#31-bilingual-interface-english-and-bangla). |
 
-**Why a service layer?** All components read data through `src/services/` functions (e.g. `getReports()`, `updateReportStatus()`). In the prototype these return sample data; later, only these functions change to call the FastAPI backend. This keeps the UI code unchanged when the backend arrives.
+**Why a service layer?** All components read data through `src/services/` functions (e.g. `getReports()`, `updateReportStatus()`). In the demo these return sample data; for real reports, `api.js` and `staffApi.js` call the FastAPI backend. The same screens serve both.
 
 ### 3.1 Bilingual interface (English and Bangla)
 
-🎯 *Prototype target (Day 2), F12. Decision: MoshaMukto provides a bilingual user experience in English and Bangla from its initial frontend prototype. The reasons are set out in [project-idea §5.1](project-idea.md#51-bilingual-by-design).*
+✅ *Built, F12. Decision: MoshaMukto provides a bilingual user experience in English and Bangla from its initial frontend prototype. The reasons are set out in [project-idea §5.1](project-idea.md#51-bilingual-by-design).*
 
 **Building blocks**
 
@@ -186,7 +185,7 @@ flowchart TB
 
 ## 4. Target Architecture
 
-🛠️ *Planned — not built.*
+*The diagram is the original long-term design. [§4.1](#41-components) shows which parts are online, and [§4.2](#42-build-phase-decisions) where we chose something simpler.*
 
 ```mermaid
 flowchart TB
@@ -226,12 +225,12 @@ flowchart TB
 
 | Component | Responsibility | Status |
 |---|---|---|
-| **React SPA** | Citizen reporting, map, reviewer queue, officer dashboard (F1–F5), in English and Bangla (F12). | 🎯 Prototype target (sample data) |
-| **REST API (FastAPI)** | Validation, JWT authentication, role-based access, CRUD for reports, reviews and actions, geospatial queries (F6, F11). | 🛠️ Planned |
-| **Background worker** | Runs image analysis and data sync jobs outside the request cycle so uploads stay fast. | 🛠️ Planned |
-| **PostgreSQL + PostGIS** | Relational data and spatial queries (reports within an area, nearby duplicates) (F6). | 🛠️ Planned |
-| **Object storage** | Raw and blurred report images (S3-compatible). Database stores only keys. | 🛠️ Planned |
-| **Image quality, duplicates and blurring** | Quality flags, duplicate flags, face and number-plate blurring (F8, F9). | 🛠️ Planned |
+| **React SPA** | Citizen reporting, map, reviewer queue, officer dashboard, in English and Bangla (F1–F5, F12, F14, F17–F19). | ✅ Deployed |
+| **REST API (FastAPI)** | Validation, checks of sign-in tokens, role-based access, reports, reviews, actions and joined reports (F6, F8, F11). | ✅ Deployed |
+| **Background worker** | Runs image analysis and data sync jobs outside the request cycle. Today the API does this with background tasks. | 🛠️ Planned |
+| **PostgreSQL** | Reports, history, actions, AI results and staff (F6). PostGIS for ward boundaries is planned. | ✅ Deployed |
+| **Object storage** | Report photos in a private Supabase bucket. The database stores only keys. Blurred copies are planned. | ✅ Deployed |
+| **Image quality and blurring** | Automatic quality and copy checks, face and number-plate blurring (part of F8, F9). | 🛠️ Planned |
 | **AI photo screening** | Flags photos that show a potential breeding site (F7). | ✅ Deployed |
 | **External data sync** | Weather data and DGHS statistics, stored per area per period (F15, F16). | 🔬 Research |
 
@@ -239,7 +238,7 @@ flowchart TB
 
 Made on 12 December 2026 for a ten-day build with free hosting. Where they differ from the target design in this document, these apply to the build.
 
-| Target design | What we are building | Why |
+| Target design | What we built | Why |
 |---|---|---|
 | PostGIS geometry columns | Plain `lat` / `lng` columns in PostgreSQL | Finding nearby reports at this scale needs only a distance formula. PostGIS can be added later for ward boundaries. |
 | Separate worker and AI service | The API screens photos in the background by calling a separate AI service | No queue to run; the AI can fail or be replaced without touching reports. |
@@ -252,7 +251,7 @@ Made on 12 December 2026 for a ten-day build with free hosting. Where they diffe
 | Only officers clean sites | A resident may clear the place and send a photo (`resident_clean_ups`); a reviewer's confirmation records *verified* and *resolved* together | Most small containers need no officer visit, and a person still decides. |
 | Automatic duplicate detection | Staff join nearby reports by hand (`reports.duplicate_of`) | Distance alone cannot tell two tyres from one. Tracking codes of joined reports show the main report's progress. |
 
-The schema that actually runs is [`backend/migrations/0001_initial.sql`](../backend/migrations/0001_initial.sql).
+The schema that actually runs is the set of numbered files in [`backend/migrations/`](../backend/migrations/).
 
 ---
 
@@ -260,22 +259,22 @@ The schema that actually runs is [`backend/migrations/0001_initial.sql`](../back
 
 | Layer | Technology | Why | Status |
 |---|---|---|---|
-| UI framework | **React** (with Vite) | Widely used, component-based, fast dev builds. | 🎯 Prototype target |
-| Styling | **Tailwind CSS** | Fast, consistent, responsive styling. | 🎯 Prototype target |
-| Routing | React Router | Separate pages for citizen and admin views. | 🎯 Prototype target |
-| Language state | **React Context API** + JSON translation files | Built into React; no extra i18n library needed for two languages ([D10](#14-key-design-decisions)). | 🎯 Prototype target |
-| Typeface | **Anek Bangla** (self-hosted via `@fontsource-variable`) | Open licence, good Bangla coverage, no third-party font requests. | 🎯 Prototype target |
-| Icons | **Lucide React** | Open-source, consistent icons; reduces the amount of text needed on small screens. | 🎯 Prototype target |
-| Maps | **Leaflet** + **OpenStreetMap** | Open-source, lightweight, no API key needed. | 🎯 Prototype target |
-| Charts | **Recharts** | Simple declarative React charts. | 🎯 Prototype target |
-| Prototype storage | Synthetic sample JSON + browser `localStorage` | No backend needed for the demo; nothing leaves the browser. | 🎯 Prototype target |
-| Hosting (frontend) | **Vercel** or **Netlify** | Free tier, Git-based deploys, SPA rewrite support. | 🎯 Prototype target |
+| UI framework | **React** (with Vite) | Widely used, component-based, fast dev builds. | ✅ Deployed |
+| Styling | **Tailwind CSS** | Fast, consistent, responsive styling. | ✅ Deployed |
+| Routing | React Router | Separate pages for citizen and admin views. | ✅ Deployed |
+| Language state | **React Context API** + JSON translation files | Built into React; no extra i18n library needed for two languages ([D10](#14-key-design-decisions)). | ✅ Deployed |
+| Typeface | **Anek Bangla** (self-hosted via `@fontsource-variable`) | Open licence, good Bangla coverage, no third-party font requests. | ✅ Deployed |
+| Icons | **Lucide React** | Open-source, consistent icons; reduces the amount of text needed on small screens. | ✅ Deployed |
+| Maps | **MapLibre GL JS** + **OpenFreeMap** (3D map); **Leaflet** + **OpenStreetMap** (report form, backup map) | Open-source, no API key needed. | ✅ Deployed |
+| Charts | **Recharts** | Simple declarative React charts. | ✅ Deployed |
+| Demo storage | Synthetic sample JSON + browser `localStorage` | The open demo needs no backend; nothing leaves the browser. | ✅ Deployed |
+| Hosting | **Vercel** (website), **Render** (API and AI service) | Free tiers, automatic deploys from Git. | ✅ Deployed |
 | Offline reporting | PWA with an offline report queue | Patchy connectivity on mobile networks. | 🛠️ Planned |
-| Backend | **Python + FastAPI** | Async, automatic OpenAPI docs, same language as AI code. | 🛠️ Planned |
-| Database | **PostgreSQL + PostGIS** | Mature open-source spatial database. | 🛠️ Planned |
-| Image storage | S3-compatible object storage | Keeps large files out of the database; supports retention rules. | 🛠️ Planned |
+| Backend | **Python + FastAPI** | Async, automatic OpenAPI docs, same language as AI code. | ✅ Deployed |
+| Database | **PostgreSQL** on Supabase | Mature open-source database; PostGIS can be added for ward boundaries. | ✅ Deployed |
+| Image storage | Private **Supabase Storage** bucket | Keeps large files out of the database. | ✅ Deployed |
 | AI | **YOLO11n (Ultralytics), ONNX Runtime** | Good results with a small model; light enough for a free server. OpenCV planned for F8. | ✅ Deployed |
-| Auth | JWT with role claims (library to be chosen) | Separate citizen / reviewer / officer / admin permissions. | 🛠️ Planned |
+| Auth | **Supabase Auth**; roles checked by the API | Separate reviewer / officer / admin permissions; residents need no account. | ✅ Deployed |
 | Packaging | Docker | Reproducible backend and worker deploys. | 🛠️ Planned |
 | CI | GitHub Actions | Lint, test and build on every push. | 🛠️ Planned |
 
@@ -283,7 +282,7 @@ The schema that actually runs is [`backend/migrations/0001_initial.sql`](../back
 
 ## 6. Data Model
 
-🛠️ *Planned schema. The prototype's sample JSON follows the same names where practical so it can be migrated (see the mapping table below).*
+*This is the long-term schema. The tables that run today (`areas`, `staff`, `reports`, `status_history`, `actions`, `ai_assessments`, `resident_clean_ups`) are defined in [`backend/migrations/`](../backend/migrations/); [§4.2](#42-build-phase-decisions) explains the differences.*
 
 ```mermaid
 erDiagram
@@ -426,9 +425,9 @@ stateDiagram-v2
 - **Verified** means a reviewer agrees the photo shows a *potential* breeding site. It does not mean larvae or mosquitoes were confirmed, and it is never a dengue case.
 - Only **reviewers** may move a report out of `UnderReview`; the AI cannot.
 - A report becomes `resolved` automatically when its action is marked `done` by an officer.
-- Every transition is recorded (who, when, why) in `AUDIT_LOG`. *(Planned)*
+- Every change of status is recorded (who, when, why) in the `status_history` table.
 
-**Citizen-facing labels** (F14, planned; the prototype shows them on sample data):
+**Citizen-facing labels** (F14):
 
 | Internal status | Label shown to the citizen |
 |---|---|
@@ -516,11 +515,11 @@ The goal is a simple, **explainable** indicator that helps officers decide where
 
 ---
 
-## 10. API Design (Planned)
+## 10. API Design
 
-🛠️ *Planned REST endpoints (FastAPI, F6). Indicative; may change.*
+The endpoints that run today are listed in the [live API documentation](https://moshamukto-api.onrender.com/docs). The table below is the original plan and differs in places.
 
-**Built so far (online since 13 December 2026):** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` `GET /api/v1/areas` and the staff endpoints under `/api/v1/staff`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m and with dates to the day.
+**Online since 13 December 2026:** `POST /api/v1/reports`, `POST /api/v1/track`, `GET /api/v1/map` `GET /api/v1/areas` and the staff endpoints under `/api/v1/staff`, described in [`backend/README.md`](../backend/README.md). Two details differ from the table below: residents check a report by sending its tracking code in the request body, so the code never appears in a web address, and the public map lists verified reports only, rounded to about 100 m and with dates to the day.
 
 | Method | Endpoint | Role | Purpose |
 |---|---|---|---|
@@ -544,20 +543,20 @@ Public endpoints return **aggregated or generalised** data only (ward level, or 
 
 ## 11. Security and Privacy
 
-| Area | Prototype (🎯) | Target (🛠️ planned) |
+| Area | Online today (✅) | Target (🛠️ planned) |
 |---|---|---|
-| Secrets | No secrets required. `.env` files are git-ignored; `.env.example` holds placeholders only. | Secrets in the hosting provider's secret store. |
-| Authentication | None (demo reviewer/officer views clearly labelled). | JWT with role claims; role-based access control (F11). |
-| Transport | HTTPS via Vercel/Netlify. | HTTPS everywhere. |
-| Location privacy | Synthetic coordinates only. | Public views show ward-level aggregates or locations rounded to about 100 m; exact points for authorised roles only. |
-| Image handling order | Images never leave the browser. | On upload: read GPS and time from EXIF → store them → **strip EXIF** → store the image. |
-| Image privacy | n/a | Faces and number plates blurred; **blurred image is the default** for reviewers. Raw image is admin-only and every view is logged. |
-| Retention | n/a | Raw images deleted after **30 days**; blurred images kept until the report is resolved **+ 90 days**. Proposed values, subject to legal review. |
-| Citizen control | n/a | Citizens can correct or delete their own reports (account or status token). |
-| Consent | Short notice beside the Submit button, with details on the About page. | Clear consent notice at submission: what is collected, who sees it, how long it is kept. |
-| Abuse prevention | n/a | Rate limiting, file type/size validation, duplicate detection. |
-| Auditability | n/a | `AUDIT_LOG` for status changes, raw-image views, deletions and corrections. |
-| Legal | n/a | Review against Bangladesh data-protection law and guidance before any pilot. |
+| Secrets | Kept in the hosting provider's settings. `.env` files are git-ignored; `.env.example` holds placeholders only. | Regular change of keys. |
+| Authentication | Staff sign in through Supabase Auth; the API checks every request against its own staff list and roles (F11). The open demo has no sign-in and uses sample data only. | Staff accounts managed inside the app. |
+| Transport | HTTPS for the website, the API and the AI service. | Unchanged. |
+| Location privacy | The public map shows locations rounded to about 100 m and only the day of a report; exact points for signed-in staff only. | Ward-level totals for open data. |
+| Image handling | Photos are redrawn when they arrive, which removes GPS and other hidden details, then stored in a private bucket. | Unchanged. |
+| Image privacy | Only signed-in staff can open photos; the form asks people to avoid faces. | Faces and number plates blurred; every view of an original logged. |
+| Retention | Photos and reports are kept until the team removes them. | Originals deleted after **30 days**; blurred photos kept until the report is resolved **+ 90 days**. Proposed values, subject to legal review. |
+| Citizen control | Reports are anonymous and followed with a private code. | Residents can correct or delete their own reports. |
+| Consent | Short notice beside the Submit button, with details on the About page. | Full notice: what is collected, who sees it, how long it is kept. |
+| Abuse prevention | Rate limits, checks of file type and size, photo screening, human review. | Automatic checks for copied photos. |
+| Auditability | Every change of status is recorded with the person and time. | Views, deletions and corrections recorded too. |
+| Legal | Not reviewed. | Review against Bangladesh data-protection law and guidance before any pilot. |
 
 ### 11.1 Threat model (initial)
 
@@ -572,23 +571,27 @@ Public endpoints return **aggregated or generalised** data only (ward level, or 
 
 ## 12. Deployment
 
-### 12.1 Prototype 🎯
+### 12.1 Online today ✅
 
 ```mermaid
 flowchart LR
     Dev[Developer] -- git push --> GH[GitHub repository]
-    GH -- auto build --> Host[Vercel / Netlify]
-    Host -- static files over HTTPS --> User[Browser]
+    GH -- auto build --> V[Vercel<br/>website]
+    GH -- auto build --> A[Render<br/>API]
+    GH -- auto build --> M[Render<br/>photo screening]
+    V --> User[Browser]
+    User --> A --> M
+    A --> S[(Supabase<br/>database, photos, sign-in)]
 ```
 
-- Build command: `npm run build` → static output in `dist/`.
-- SPA routing handled with a rewrite rule (all paths → `index.html`).
-- Status changes to ✅ only once the prototype is deployed and the live URL is added to the README.
+- The website is built with `npm run build`; `frontend/vercel.json` sends all paths to `index.html`.
+- `render.yaml` holds the settings of both Render services. The API applies new database migrations when it starts.
+- The free Render servers sleep after 15 idle minutes. Opening the report form, the tracking page or staff sign-in wakes them.
 
 ### 12.2 Target 🛠️
 
-- Frontend: Vercel / Netlify (unchanged), plus PWA offline queue.
-- Backend + worker: containerised (Docker) on a low-cost cloud host.
+- Frontend: Vercel (unchanged), plus PWA offline queue.
+- Backend + worker: containerised (Docker) on a low-cost cloud host that does not sleep.
 - Database: managed PostgreSQL with PostGIS extension, with automated daily **backups** and a tested restore.
 - Images: S3-compatible object storage with lifecycle rules for retention.
 - CI: GitHub Actions for linting, **unit tests** (services, API) and **end-to-end tests** (report → verify → act flow), and builds.
@@ -598,10 +601,10 @@ flowchart LR
 
 | Concern | Plan | Status |
 |---|---|---|
-| Internationalisation | English and Bangla UI strings in translation files, switchable at any time (F12; see [§3.1](#31-bilingual-interface-english-and-bangla)). Server messages and notifications become bilingual in Phase 1. | 🎯 Prototype target |
-| Accessibility | Keyboard navigation, sufficient colour contrast, labelled form fields; status never shown by colour alone. | 🎯 Prototype target (basics) |
+| Internationalisation | English and Bangla UI strings in translation files, switchable at any time (F12; see [§3.1](#31-bilingual-interface-english-and-bangla)). Server errors are shown in the chosen language. | ✅ Deployed |
+| Accessibility | Keyboard navigation, sufficient colour contrast, labelled form fields; status never shown by colour alone. | ✅ Basics in place |
 | Performance budget | Citizen pages usable on a low-end Android phone over a slow mobile connection; budget to be measured once the prototype exists. | 🛠️ Planned |
-| Image size | Client-side image compression before upload. | 🛠️ Planned |
+| Image size | Photos are shrunk on the device before upload. | ✅ Deployed |
 
 ---
 
@@ -617,6 +620,7 @@ moshamukto/
 │   │   └── ...             # Settings, database, limits, request and response shapes
 │   ├── migrations/         # Database schema, applied in order
 │   └── tests/
+├── ai-service/             # Photo screening service, model and training tools
 ├── docs/
 ├── frontend/
 │   ├── public/

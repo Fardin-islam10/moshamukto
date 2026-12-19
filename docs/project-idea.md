@@ -2,16 +2,14 @@
 
 **Team:** CODEVANCE
 **Tagline:** *Turning Community Intelligence into Dengue Prevention.*
-**Document status:** Draft v0.3 (bilingual English / Bangla decision added)
-**Last updated:** 3 December 2026
+**Document status:** v1.0, updated for the final of Aethermind 2026
+**Last updated:** 19 December 2026
 **Language:** UK English
 
 > **Reading this document.** Status markers are used throughout and match the [README](../README.md#features-implemented-vs-planned):
-> 🎯 **Prototype target (Day 2)**: being built for the hackathon frontend with sample data; changes to ✅ only once deployed ·
 > ✅ **Prototype**: built and deployed ·
 > 🛠️ **Planned**: designed, not built ·
 > 🔬 **Research**: needs validation before being built.
-> At the time of writing **nothing has been built yet**: no feature is ✅.
 
 ---
 
@@ -45,11 +43,11 @@
 
 Dengue is a recurring public-health threat in Bangladesh. The *Aedes* mosquitoes that spread it breed in small pockets of standing water, such as discarded containers, tyres, construction sites, rooftops and blocked drains. These sites are scattered across thousands of neighbourhoods and are hard for authorities to find in time.
 
-**MoshaMukto** is a web platform that lets citizens report possible mosquito breeding sites with a photo and location. Trained reviewers verify each report, and officers plan and track preventive action on a shared map and dashboard. The platform is **designed to later incorporate** AI-assisted image triage, weather data and historical dengue statistics; none of these is built yet.
+**MoshaMukto** is a web platform that lets citizens report possible mosquito breeding sites with a photo and location. A photo screening model trained by the team checks each photo, trained reviewers decide about each report, and officers plan and track preventive action on a shared map and dashboard. Weather data and historical dengue statistics are research items; neither is built.
 
-The platform's principle is simple: **AI assists; humans decide.** Any AI output is a suggestion that a trained person checks before any action is taken.
+The platform's principle is simple: **AI assists; humans decide.** The AI decides only whether a photo is accepted. A person reviews every accepted report before any action is taken.
 
-For this hackathon we are building a **frontend prototype** (🎯 Day 2 target) that demonstrates the citizen reporting flow, an interactive map, an admin dashboard, a verification workflow and action tracking, all running on clearly labelled synthetic sample data, with a **complete English and Bangla interface** (F12). The backend, AI model and data integrations are designed in this document and in [`architecture.md`](architecture.md), and are planned for after the hackathon.
+The [working prototype](https://moshamukto-fardin-2d35.vercel.app) is online: citizen reporting, photo screening, a 3D map, staff sign-in with three roles, verification, action tracking and proof of clean-up, all with a **complete English and Bangla interface** (F12). [Section 20](#20-what-we-built) lists what exists. There is no partnership with a city corporation yet, and no pilot has taken place.
 
 ---
 
@@ -79,30 +77,30 @@ For this hackathon we are building a **frontend prototype** (🎯 Day 2 target) 
 
 ## 3. Proposed Solution
 
-MoshaMukto connects seven building blocks into one workflow. Dashed lines are planned or research items.
+MoshaMukto connects seven building blocks into one workflow. Dashed lines are research items.
 
 ```mermaid
 flowchart LR
-    C[Citizen report] -.->|Planned F7-F9| AI[AI-assisted triage]
-    C --> V{Human verification}
-    AI -.-> V
-    V -->|Verified| A[Preventive action]
-    A --> M[Map and dashboard]
+    C[Citizen photo] --> AI[AI photo screening]
+    AI -->|Nothing recognised| C
+    AI -->|Potential site| V{Human verification}
+    V -->|Verified| A[Preventive action<br/>within 7 days]
+    A --> M[3D map and dashboard]
     V --> M
+    A -->|Photo of the clean place| FB[Resident answers:<br/>is it clean now?]
+    FB -->|No| A
     ENV[Weather and historical<br/>case context] -.->|Research F15-F16| M
-    A -.->|Planned F14| FB[Status feedback<br/>to citizen]
-    FB -.-> C
 ```
 
 | # | Building block | What it does | Status |
 |---|---|---|---|
-| 1 | **Citizen reporting** | A mobile-friendly form to submit a photo, location, site type and short note. | 🎯 F1 |
-| 2 | **AI-assisted image analysis** | A computer-vision model suggests whether a photo shows a **potential water-holding environment** (for example a container or tyre) and gives a confidence score. It cannot confirm that mosquitoes are breeding there. When it is not confident, it makes no suggestion. | 🛠️ F7 |
+| 1 | **Citizen reporting** | A mobile-friendly form to submit a photo, location, site type and short note. | ✅ F1 |
+| 2 | **AI photo screening** | Our own model looks for five kinds of object that can hold water and accepts only photos that show a **potential breeding site**. It cannot confirm that mosquitoes are breeding there. | ✅ F7 |
 | 3 | **Environmental data** | Rainfall, temperature and humidity as area context. | 🔬 F15 |
 | 4 | **Historical dengue statistics** | Publicly reported case data as area context (possibly only at district level). | 🔬 F16 |
-| 5 | **Geospatial visualisation** | Reports, verification status and action progress on an interactive map. | 🎯 F2 |
-| 6 | **Human verification** | Trained reviewers mark each report Verified, Rejected or Needs follow-up. | 🎯 F4 |
-| 7 | **Preventive action management** | Verified sites become actions that officers assign and track to Resolved. Telling the citizen the outcome is planned (F14). | 🎯 F5 · 🛠️ F14 |
+| 5 | **Geospatial visualisation** | Reports, verification status and waiting time on a 3D map. | ✅ F2, F17 |
+| 6 | **Human verification** | Trained reviewers mark each report Verified, Rejected or Needs follow-up. | ✅ F4 |
+| 7 | **Preventive action management** | Verified sites become actions that officers assign, finish with a photo and track to Resolved. The resident sees the result and can reopen it. | ✅ F5, F14 |
 
 ---
 
@@ -110,10 +108,10 @@ flowchart LR
 
 | User | Needs | How MoshaMukto helps | System role |
 |---|---|---|---|
-| **Citizens and community volunteers** | A quick, simple way to report; confirmation that the report mattered. | Low-effort reporting form; planned status check for their report (F14). | `citizen` (no account needed; anonymous status check via a per-report status token) |
-| **Field health workers / inspectors** | A prioritised list of locations to check. | Review queue and map; planned AI suggestion to help ordering. | `reviewer` |
+| **Citizens and community volunteers** | A quick, simple way to report; confirmation that the report mattered. | Low-effort reporting form; a private code to follow the report (F14); safe steps to clear a place themselves (F18). | `citizen` (no account needed; anonymous status check via a per-report status token) |
+| **Field health workers / inspectors** | A prioritised list of locations to check. | Action Center that lists the sites with the least time left first, and a route through the most urgent ones. | `reviewer` |
 | **City corporation / local government officers** | Area overview to allocate cleaning and larvicide work. | Dashboard with report counts, verification status and action progress. Officers record field updates. | `officer` |
-| **Platform administrators** | Manage users, settings and sensitive data access. | User and role management; logged access to raw images. | `admin` |
+| **Platform administrators** | Manage users, settings and sensitive data access. | Staff list with roles; photos open only for signed-in staff. | `admin` |
 | **Public-health analysts and researchers** | Structured, anonymised data. | Planned aggregated, privacy-preserving export. | *(no direct access; aggregated export only)* |
 
 > **Note:** No partnership with any government body or organisation currently exists. The stakeholders above are the intended users we are designing for. The four system roles (`citizen`, `reviewer`, `officer`, `admin`) are used consistently across all project documents.
@@ -122,24 +120,24 @@ flowchart LR
 
 ## 5. Core Features
 
-This is the **canonical feature list** shared with the [README](../README.md#features-implemented-vs-planned) and [architecture](architecture.md). Status legend: 🎯 Prototype target (Day 2) · ✅ Prototype (built and deployed) · 🛠️ Planned · 🔬 Research.
+This is the **canonical feature list** shared with the [README](../README.md#features-implemented-vs-planned) and [architecture](architecture.md). Status legend: ✅ Prototype (built and deployed) · 🛠️ Planned · 🔬 Research.
 
 | # | Feature | Description | Status |
 |---|---|---|---|
-| F1 | Citizen report form | Photo, location (map pin or device GPS), site type, note. Stored in the browser only in the prototype. | ✅ Prototype (deployed) |
+| F1 | Citizen report form | Photo, location (map pin or device GPS), site type, note. Stored in our database; no name or phone number is asked. | ✅ Prototype (deployed) |
 | F2 | Interactive map of reports | 3D map (MapLibre + OpenStreetMap data) showing how long each site has waited, with a flat backup map. | ✅ Prototype (deployed) |
 | F3 | Admin dashboard | Summary cards, Recharts charts, report table. | ✅ Prototype (deployed) |
-| F4 | Report verification workflow UI | Reviewer marks a report Verified / Rejected / Needs follow-up. State held in the browser. | ✅ Prototype (deployed) |
-| F5 | Action assignment and status tracking | Officer assigns an action and tracks it to Resolved (simplified). | ✅ Prototype (deployed) |
-| F6 | Backend API and persistent database | FastAPI + PostgreSQL/PostGIS. | 🛠️ Planned |
-| F7 | AI image classification (suggestion only) | Suggests a site type with confidence, or abstains. A first model checks photos of real reports and refuses those in which it recognises nothing ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
+| F4 | Report verification workflow | Reviewer marks a report Verified / Rejected / Needs follow-up. The server records each step. | ✅ Prototype (deployed) |
+| F5 | Action assignment and status tracking | An action is assigned to an officer, who finishes it with a photo taken after the work. | ✅ Prototype (deployed) |
+| F6 | Backend API and persistent database | FastAPI + PostgreSQL on Supabase. | ✅ Prototype (deployed) |
+| F7 | AI photo screening | A YOLO11n model trained by the team checks photos of real reports and refuses those in which it recognises nothing ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
 | F8 | Repeated reports of one place | Staff join nearby reports, so the work is done once and every resident follows it. Automatic blur and copy checks are planned. | ✅ Prototype (deployed) |
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
-| F11 | Authentication and role-based access | JWT with role claims. | 🛠️ Planned |
+| F11 | Authentication and role-based access | Staff sign-in through Supabase Auth; the API checks three roles: reviewer, officer and admin. | ✅ Prototype (deployed) |
 | F12 | Bilingual interface (English and Bangla) | English / বাংলা switcher; every user-facing label, message, status, map control and chart label available in both languages. See [§5.1](#51-bilingual-by-design). | ✅ Prototype (deployed) |
 | F13 | SMS / low-bandwidth reporting channel | For users without smartphones or reliable data. | 🔬 Research |
-| F14 | Report status feedback for citizens | Citizen checks status with a report ID. The prototype has a *Track your report* page that uses the ID alone; the planned system adds a private status token. | ✅ Prototype (deployed; token: 🛠️ Planned) |
+| F14 | Report status feedback for citizens | Citizen follows a report with a private code, sees the photo of the clean place and answers "Is it clean now?". | ✅ Prototype (deployed) |
 | F15 | Environmental (weather) data layer | Public weather API data per area. | 🔬 Research |
 | F16 | Historical dengue case data layer | Public DGHS data; granularity to be confirmed. | 🔬 Research |
 | F17 | 7-day clean-up clock | Every site has a target of 7 days from the report, shown to residents, staff and on the map. A target, not a prediction. | ✅ Prototype (deployed) |
@@ -157,7 +155,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 - **Trust.** A public-health tool in the user's own language is more likely to be trusted and used again.
 - **Working professionals.** Reviewers, officers and technical staff often use English terms at work, so they can choose English at any time.
 
-**What this means in the prototype (🎯 Day 2 target)**
+**What this means in the app**
 
 - An **English / বাংলা** switcher on every page; Bangla is the initial default; the choice is remembered in the browser (`localStorage`) and the whole interface changes immediately.
 - No hard-coded user-facing text in components: navigation, buttons, form labels, form validation, notifications, report statuses, map controls, chart labels and dashboard descriptions all come from translation files.
@@ -197,16 +195,18 @@ Implementation details are in [architecture §3.1](architecture.md#31-bilingual-
 
 ### 7.1 What the AI is for
 
-The AI component is a **triage assistant** (🛠️ planned). Its job is to help reviewers decide which reports to look at first, not to make decisions.
+The AI component **screens photos** before a report is sent (✅ F7). It keeps photos without a potential breeding site out of the review queue. It never verifies, rejects or closes a report.
 
-| AI task | Approach (planned) | Output | Feature |
+| AI task | Approach | Output | Feature |
 |---|---|---|---|
-| Image triage | Transfer learning on a pretrained CNN (e.g. MobileNet or ResNet in PyTorch), with OpenCV preprocessing. | Suggested class + confidence, or abstention. | F7 🛠️ |
-| Quality checks | Simple OpenCV heuristics (blur, darkness) and near-duplicate detection. | "Low quality photo" / "Possible duplicate" flags. | F8 🛠️ |
+| Photo screening | YOLO11n object detection, trained with Ultralytics and run with ONNX Runtime on our own service. | Accepted, with the object outlined, or refused. | F7 ✅ |
+| Quality checks | Simple OpenCV heuristics (blur, darkness) and near-duplicate detection. | "Low quality photo" / "Possible duplicate" flags. | Part of F8 🛠️ |
 | Privacy blurring | Pretrained face and number-plate detectors. | Blurred image for reviewers. | F9 🛠️ |
 | Area context | A transparent, rule-based weighted indicator first; statistical/ML models only after validation. | Explainable Area Attention Indicator. | F10 🔬 |
 
-### 7.2 Planned model design
+### 7.2 Planned design for a later model
+
+The plan for a second model, trained on photos from residents. The model that runs today is described in its [model card](../ai-service/README.md#model-card-moshamukto_v1).
 
 - **Classes.** The six site types (`container`, `tyre`, `construction`, `drain`, `rooftop`, `other`) plus two negative/uncertain classes: `not_a_breeding_site` and `unclear_image`. The model labels a photo as a *potential water-holding environment*, never as a confirmed breeding site.
 - **Confidence abstention.** Below a confidence threshold, set on validation data, the model makes no suggestion and the UI shows *"No suggestion — review manually"*.
@@ -226,9 +226,9 @@ The AI component is a **triage assistant** (🛠️ planned). Its job is to help
 
 ### 7.4 Current status — honest disclosure
 
-*Updated 15 December 2026.*
+*Updated 19 December 2026.*
 
-- **A first model has been trained**: YOLO11n object detection on the openly licensed VisText-Mosquito dataset, which includes photos taken in Bangladesh. Its results and limits are in the [model card](../ai-service/README.md#model-card-moshamukto_v1).
+- **A first model is trained and online**: YOLO11n object detection on the openly licensed VisText-Mosquito dataset, which includes photos taken in Bangladesh. Its results and limits are in the [model card](../ai-service/README.md#model-card-moshamukto_v1).
 - It flags a **potential** breeding site for human review. It recognises five kinds of object, not water or mosquitoes.
 - It has **not** been tested properly on ordinary photos with no breeding site, and a first small check showed false alarms.
 - In the open admin demo, any AI suggestion shown is still **mock output**, labelled *"Demo — not a real model output"*.
@@ -286,7 +286,9 @@ A pilot would also track AI-specific measures (override rate, abstention rate, m
 
 ## 11. Feasibility and Hackathon Scope
 
-### 11.1 Three-day plan
+> Sections 11.1–11.5 are the plan we wrote for **Round 1** (2–5 December 2026), when only a frontend was allowed. The backend, database, staff sign-in and photo screening were built in the build phase from 12 December. See [Section 20](#20-what-we-built) for the result.
+
+### 11.1 Three-day plan for Round 1
 
 | Day | Focus | Deliverables |
 |---|---|---|
@@ -294,7 +296,7 @@ A pilot would also track AI-specific measures (override rate, abstention rate, m
 | **Day 2** | Frontend prototype | F1–F5 on sample data with a complete English / Bangla interface (F12); deployment to Vercel or Netlify. See [§11.5](#115-day-2-build-order). |
 | **Day 3** | Testing and presentation | Testing, 3-minute demo video on YouTube, [What We Built](#20-what-we-built), submission checks. |
 
-### 11.2 In scope for the hackathon
+### 11.2 In scope for Round 1
 
 - React (Vite) + Tailwind CSS + React Router frontend prototype, with Lucide React icons.
 - Bilingual English / Bangla interface (F12) using the React Context API, JSON translation files and Anek Bangla.
@@ -305,7 +307,7 @@ A pilot would also track AI-specific measures (override rate, abstention rate, m
 - Mock AI output labelled *"Demo — not a real model output"*.
 - Public deployment and open-source repository.
 
-### 11.3 Out of scope for the hackathon
+### 11.3 Out of scope for Round 1
 
 - Live backend, database and authentication.
 - Trained AI model, image blurring or duplicate detection.
@@ -329,7 +331,7 @@ Work is done in priority order, so that if time runs out the most important part
 | 4 | **Complete bilingual pass (F12).** | No untranslated text remains; long Bangla labels checked on mobile and desktop. |
 | 5 | **Deployment.** | Live URL on Vercel or Netlify, linked from the README. |
 
-Visual polish and animations come last and are dropped if time is short. Nothing in the prototype claims a working backend or AI model.
+Visual polish and animations come last and are dropped if time is short.
 
 ---
 
@@ -339,9 +341,9 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 
 | Phase | Timeline (indicative) | Scope | Status |
 |---|---|---|---|
-| **0 — Hackathon prototype** | Now (3 days) | Docs; frontend prototype on sample data (F1–F5) with a complete **English and Bangla interface** (F12): bilingual citizen reporting, bilingual dashboard and map controls; demo video. | 🚧 In progress |
-| **1 — Working MVP** | Following ~2–3 months | Backend and database (F6), authentication and roles (F11), real submissions and image storage, citizen status (F14). Everything new stays bilingual, including server validation messages and notifications. | 🛠️ Planned |
-| **2 — AI assist** | Following ~3–6 months | Ethical image collection and labelling; quality and duplicate checks (F8), privacy blur (F9), image classification (F7) with a published model card. | 🛠️ Planned |
+| **0 — Round 1 prototype** | 2–5 December 2026 | Docs; frontend prototype on sample data (F1–F5) with a complete **English and Bangla interface** (F12): bilingual citizen reporting, bilingual dashboard and map controls; demo video. | ✅ Done |
+| **1 — Working MVP** | 12–18 December 2026 | Backend and database (F6), authentication and roles (F11), real submissions and image storage, citizen status (F14), 7-day clock (F17), fix it yourself (F18). | ✅ Online |
+| **2 — AI assist** | Started 16 December 2026 | Photo screening (F7) with a published model card and joined reports (F8) are online. Still planned: ethical collection of local photos, automatic quality checks and privacy blur (F9). | ✅ F7, F8 · 🛠️ F9 |
 | **3 — Supervised pilot** | Subject to partnerships | Small pilot in one ward with local health stakeholders, only if a partner is secured; measure the [pilot metrics](#10-expected-impact). | 🛠️ Planned |
 | **4 — Scale and research** | Subject to pilot results | Area Attention Indicator (F10), weather and historical layers (F15, F16), SMS (F13), aggregated open data export, further accessibility and localisation improvements (screen-reader testing, Bangla wording tested with citizens). | 🔬 Research |
 
@@ -393,13 +395,7 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 
 **Team CODEVANCE**
 
-| Name | Role |
-|---|---|
-| *[Team member 1]* | *[e.g. Team lead / frontend]* |
-| *[Team member 2]* | *[e.g. AI / data]* |
-| *[Team member 3]* | *[e.g. Design / documentation]* |
-
-*(To be completed by the team.)*
+Undergraduate students from Bangladesh, competing in Aethermind 2026 in category 2.2, Medical and Healthcare.
 
 ---
 
@@ -416,22 +412,21 @@ Feature IDs match [Section 5](#5-core-features). Timelines are indicative.
 
 ## 18. Hackathon Judging Criteria Mapping
 
-> **Placeholder criteria.** The headings below are generic. They will be replaced with the **official judging criteria** once the team confirms them.
+The headings are the official Demo Day criteria of Aethermind 2026 (rulebook, section 6.3).
 
-| Criterion (generic) | Where we address it |
-|---|---|
-| Innovation | [§9 Innovation](#9-innovation-and-differentiation): closed loop, human-in-the-loop AI. |
-| Impact | [§2 Problem](#2-problem-statement), [§10 Impact](#10-expected-impact) with measurable pilot metrics. |
-| Feasibility | [§11 Feasibility](#11-feasibility-and-hackathon-scope), [§12 Roadmap](#12-roadmap). |
-| Technical execution | Deployed bilingual prototype (F1–F5, F12), [architecture](architecture.md), service layer ready for a real API. |
-| Responsible AI and ethics | [§7 AI limits](#7-role-of-ai-and-its-limits), [§14 Ethics](#14-ethics-privacy-and-responsible-ai), [§13 Risks](#13-risks-and-mitigations). |
-| Presentation | [§19 Demo storyboard](#19-demo-storyboard-3-minutes), README, demo video. |
+| Criterion | Weight | Where to look |
+|---|---|---|
+| **Working product** | 35% | [Live prototype](https://moshamukto-fardin-2d35.vercel.app), with a [60-second tour](https://moshamukto-fardin-2d35.vercel.app/?tour=1) · [What we built](#20-what-we-built) · [feature list](../README.md#features-implemented-vs-planned) · [API](https://moshamukto-api.onrender.com/docs) |
+| **Business model, scalability and practicality** | 30% | [Business model](business-model.md) · [market evidence](market-evidence.md) · [risks](#13-risks-and-mitigations) |
+| **AI integration** | 15% | Our own trained model, not an outside AI API: [model card](../ai-service/README.md#model-card-moshamukto_v1) · [role and limits of the AI](#7-role-of-ai-and-its-limits) |
+| **Real problem and SDG impact** | 10% | [Problem](#2-problem-statement) · [SDG targets](../README.md#un-sustainable-development-goal) · [pilot metrics](#10-expected-impact) |
+| **Final presentation** | 10% | Demo Day, 21 December 2026 |
 
 ---
 
 ## 19. Demo Storyboard (3 minutes)
 
-Planned script for the YouTube demo. Every screen shows synthetic data and is labelled as such.
+The script of the **Round 1** video (5 December 2026), when the prototype still ran on sample data.
 
 | Time | Scene | What we show / say |
 |---|---|---|
@@ -447,15 +442,16 @@ Planned script for the YouTube demo. Every screen shows synthetic data and is la
 
 ## 20. What We Built
 
-> **To be completed on Day 3.** This section will list only what is actually deployed, with the live URL, demo video link, screenshots and known limitations. Features move from 🎯 to ✅ here only once they are live.
+Checked on 19 December 2026. The [README feature table](../README.md#features-implemented-vs-planned) describes each feature.
 
-| Item | Status |
+| Part | What is online |
 |---|---|
-| Live prototype URL | [moshamukto-fardin-2d35.vercel.app](https://moshamukto-fardin-2d35.vercel.app/) (public; checked 13 December 2026) |
-| Demo video URL | *To be added* |
-| Features delivered (F1–F5, F12) | Built, tested and publicly deployed on Vercel (5 December 2026), so ✅. See the [README feature table](../README.md#features-implemented-vs-planned). |
-| Added during testing | Dashboard table of raw report counts per area (explicitly not a risk score; F10 remains 🔬 research). |
-| Known limitations | Listed in the [README](../README.md#known-limitations): browser-only storage, photos not stored, mock AI values, no sign-in, no risk scoring, Bangla wording not yet reviewed by a native speaker. |
+| [Website](https://moshamukto-fardin-2d35.vercel.app) | Report form with photo check, private tracking page, 3D map with a 7-day clean-up clock, staff area, open admin demo on sample data; all in Bangla and English (F1–F5, F12, F14, F17, F18) |
+| [API](https://moshamukto-api.onrender.com/docs) | Reports, photos, reviews, clean-ups, joined reports and staff roles, on PostgreSQL (F6, F8, F11) |
+| [Photo screening](../ai-service/README.md) | Our YOLO11n model on its own service; the staff dashboard shows how often reviewers agree with it (F7, F19) |
+| Automated tests | 116 for the API, 27 for photo screening and 27 for the website; all passed on 19 December 2026 |
+| Not built | Face and number-plate blurring (F9), attention indicator (F10), SMS (F13), weather and case data (F15, F16) |
+| Known limitations | Listed in the [README](../README.md#known-limitations) |
 
 ---
 
