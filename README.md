@@ -272,9 +272,10 @@ moshamukto/
 ├── ai-service/                     # Photo screening (AGPL-3.0)
 │   ├── app/                        # FastAPI service around the model
 │   ├── models/                     # moshamukto_v2 (online) and v1, with the files the server runs
-│   ├── training/                   # Tools and notebook for training the next version
+│   ├── training/                   # Helpers shared by the training and test scripts
 │   ├── scripts/                    # Converts a trained model for the server
 │   └── tests/
+├── ai/                             # Training and testing the photo model, with the Colab notebooks
 ├── docs/
 │   ├── project-idea.md             # Project Idea Document
 │   ├── architecture.md             # Architecture and design decisions

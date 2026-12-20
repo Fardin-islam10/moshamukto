@@ -12,7 +12,7 @@ A separate place to train the next photo model. The app itself only uses the fin
 | 2 | `python get_labelled.py` | Downloads labelled real-life photos (Open Images, LVIS). Their lists must be in `data/lists/` |
 | 3 | `python prepare_full.py VISTEXT.zip` | Joins them with the photos of version 1 and packs `data/full.zip` |
 | 4 | `train_full.ipynb` | Trains in Google Colab on a free graphics card |
-| 5 | `python evaluate.py NEW_MODEL.pt --data data/full` | Compares the new model with version 1 and prints PASS or FAIL for each rule |
+| 5 | `python evaluate.py NEW_MODEL.pt` | Compares the new model with version 1 and prints PASS or FAIL for each rule |
 | 6 | `pack_test.py`, then [`test_model.ipynb`](test_model.ipynb) | Runs the same comparison in Google Colab, with tables and a chart |
 
 Both notebooks are saved with the results of the real runs of 21 December 2026.
@@ -21,7 +21,7 @@ The test photos are left out of `full.zip`, so the new model never learns from t
 
 ## First try: short training (20 December 2026)
 
-Four rounds on a laptop (`prepare.py` and `train.py`), with 816 old and 277 ordinary photos. **It failed, so version 1 stayed.**
+Four rounds on a laptop, with 816 old and 277 ordinary photos. **It failed, so version 1 stayed.**
 
 | At the app's 70% rule | Version 1 | Short model |
 |---|---|---|

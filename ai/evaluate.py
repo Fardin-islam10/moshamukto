@@ -1,9 +1,8 @@
 """Step 3. Compare a new model with version 1 at the app's 70% rule.
 
-    python evaluate.py NEW_MODEL.pt                    the short training (data/dataset)
-    python evaluate.py NEW_MODEL.pt --data data/full   the full training, with a sixth object
-    ... --extra FOLDER                                 more pictures with nothing to find
-    ... --five                                         switch the sixth object off
+    python evaluate.py NEW_MODEL.pt    uses the test photos of data/full
+    ... --extra FOLDER                 more pictures with nothing to find
+    ... --five                         switch the sixth object off
 
 The rules below were written before each training, so they cannot be bent to
 fit the result. One FAIL means that the older model stays.
@@ -66,7 +65,7 @@ def correct(group: Counter) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("model", type=Path)
-    parser.add_argument("--data", type=Path, default=HERE / "data" / "dataset")
+    parser.add_argument("--data", type=Path, default=HERE / "data" / "full")
     parser.add_argument("--extra", type=Path)
     parser.add_argument("--five", action="store_true")
     args = parser.parse_args()
