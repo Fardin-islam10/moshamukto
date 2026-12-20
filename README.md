@@ -279,6 +279,7 @@ moshamukto/
 ├── docs/
 │   ├── project-idea.md             # Project Idea Document
 │   ├── architecture.md             # Architecture and design decisions
+│   ├── test-report.md              # Results of the final check before Demo Day
 │   ├── business-model.md           # Costs, proposed prices and break-even
 │   ├── market-evidence.md          # Published evidence for the problem and alternatives
 │   ├── user-survey.md              # Quick user survey
