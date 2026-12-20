@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Camera, CheckCircle2, ImagePlus, Images, LoaderCircle, ScanSearch, Trash2, Upload } from 'lucide-react'
+import { AlertCircle, Camera, CheckCircle2, CircleHelp, ImagePlus, Images, LoaderCircle, ScanSearch, Trash2, Upload } from 'lucide-react'
 import FormStep from './FormStep.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
 import { MAX_PHOTO_MB } from '../utils/constants.js'
@@ -8,6 +8,7 @@ import { hasTouchScreen, shrinkPhoto } from '../utils/photo.js'
 const CHECK_LOOK = {
   checking: [LoaderCircle, 'text-slate-700 dark:text-slate-300'],
   accepted: [CheckCircle2, 'text-teal-700 dark:text-teal-400'],
+  unsure: [CircleHelp, 'text-amber-800 dark:text-amber-300'],
   rejected: [AlertCircle, 'text-coral-600 dark:text-coral-400'],
   not_screened: [CheckCircle2, 'text-teal-700 dark:text-teal-400'],
 }

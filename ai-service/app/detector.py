@@ -28,7 +28,7 @@ class Detection:
 
 
 class Detector:
-    def __init__(self, model_path: Path) -> None:
+    def __init__(self, model_path: Path, ignored: frozenset[str] = frozenset()) -> None:
         options = ort.SessionOptions()
         options.intra_op_num_threads = 1
         options.enable_cpu_mem_arena = False  # gives memory back after each photo
@@ -37,6 +37,7 @@ class Detector:
         # Ultralytics stores the class names inside the exported file.
         names = ast.literal_eval(self._session.get_modelmeta().custom_metadata_map["names"])
         self.class_names: dict[int, str] = {int(key): name for key, name in names.items()}
+        self._ignored = [key for key, name in self.class_names.items() if name in ignored]
         self.version = model_path.stem
 
     def detect(self, image: Image.Image, minimum_confidence: float) -> list[Detection]:
@@ -48,7 +49,7 @@ class Detector:
         scores = output[:, 4:]
         class_ids = scores.argmax(axis=1)
         confidences = scores.max(axis=1)
-        keep = confidences >= minimum_confidence
+        keep = (confidences >= minimum_confidence) & ~np.isin(class_ids, self._ignored)
         centres, sizes = output[keep, :2], output[keep, 2:4]
         class_ids, confidences = class_ids[keep], confidences[keep]
 

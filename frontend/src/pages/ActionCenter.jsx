@@ -13,7 +13,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { clockOf } from '../utils/cleanUpClock.js'
 import { routeLink, todaysRoute } from '../utils/places.js'
 import { PRIORITIES, priorityOf } from '../utils/priority.js'
-import { isSetAside, needsReview } from '../utils/screening.js'
+import { isSetAside, isUnsure, needsReview } from '../utils/screening.js'
 
 // Action Center — report management (F4, F5). Lists every report with its
 // status and work priority; selecting one opens review and action tools.
@@ -30,6 +30,8 @@ const ERRORS = {
 const TABS = [
   { key: 'all', match: () => true },
   { key: 'needs_review', match: needsReview },
+  // Real reports only: the AI was not sure, so a person decides first.
+  { key: 'ai_unsure', match: isUnsure, realOnly: true },
   // Real reports only: a resident cleared the place and waits for an answer.
   { key: 'resident_cleaned', match: (r) => Boolean(r.residentCleanUps?.some((c) => c.decision === null)), realOnly: true },
   // Real reports only: the photo screening found nothing, and nobody has looked yet.
@@ -133,6 +135,7 @@ export default function ActionCenter() {
         })}
       </div>
 
+      {tab === 'ai_unsure' && <p className="muted mb-4 max-w-3xl text-sm">{t('screening.unsureList')}</p>}
       {tab === 'not_flagged' && <p className="muted mb-4 max-w-3xl text-sm">{t('screening.setAside')}</p>}
 
       {/* Toolbar */}
@@ -217,7 +220,7 @@ export default function ActionCenter() {
                             <SiteTypeIcon type={r.siteType} className="h-4 w-4 shrink-0 text-slate-400" />
                             {t(`siteType.${r.siteType}`)}
                           </span>
-                          {needsReview(r) && <span className="mt-1.5 block"><ScreeningBadge report={r} /></span>}
+                          {(needsReview(r) || isUnsure(r)) && <span className="mt-1.5 block"><ScreeningBadge report={r} /></span>}
                         </td>
                         <td className="px-3 py-3">{areaName(r)}</td>
                         <td className="whitespace-nowrap px-3 py-3 text-slate-600 dark:text-slate-400">
@@ -255,7 +258,7 @@ export default function ActionCenter() {
                         <span className="flex flex-wrap gap-2 self-start">
                           <StatusBadge status={r.status} />
                           <ClockBadge report={r} />
-                          {needsReview(r) && <ScreeningBadge report={r} />}
+                          {(needsReview(r) || isUnsure(r)) && <ScreeningBadge report={r} />}
                         </span>
                       </button>
                     </li>

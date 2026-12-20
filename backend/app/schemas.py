@@ -22,7 +22,7 @@ class ReportCreated(ApiModel):
 
 
 class PhotoCheck(ApiModel):
-    result: Literal["accepted", "rejected", "not_screened"]
+    result: Literal["accepted", "unsure", "rejected", "not_screened"]
 
 
 class TrackRequest(ApiModel):

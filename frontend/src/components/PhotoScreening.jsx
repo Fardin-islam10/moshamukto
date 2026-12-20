@@ -1,9 +1,10 @@
 import { ScanSearch } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation.js'
-import { flaggedObjects, objectKey, percent, screeningOf } from '../utils/screening.js'
+import { objectKey, percent, screeningOf, shownObjects } from '../utils/screening.js'
 
 const BADGE = {
   flagged: 'bg-coral-600/10 text-coral-600 ring-coral-600/30 dark:bg-coral-400/15 dark:text-coral-400 dark:ring-coral-400/30',
+  unsure: 'bg-amber-500/10 text-amber-800 ring-amber-600/30 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30',
   not_flagged: 'bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:bg-slate-400/15 dark:text-slate-300 dark:ring-slate-400/30',
   not_screened: 'bg-amber-500/10 text-amber-800 ring-amber-600/30 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30',
 }
@@ -33,9 +34,9 @@ export default function PhotoScreening({ report }) {
         </h3>
         <ScreeningBadge report={report} />
       </div>
-      {result === 'flagged' && (
+      {['flagged', 'unsure'].includes(result) && (
         <ul className="mt-3 space-y-1">
-          {flaggedObjects(report.screening).map((d, i) => (
+          {shownObjects(report.screening).map((d, i) => (
             <li key={i} className="flex justify-between gap-3">
               <span>{t(objectKey(d.object))}</span>
               <span className="text-slate-600 dark:text-slate-400">{t('screening.confidence', { value: asPercent(d.confidence) })}</span>

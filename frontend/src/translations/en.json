@@ -153,6 +153,10 @@
           "title": "Photo accepted",
           "text": "The AI found something that can hold water: a potential breeding site."
         },
+        "unsure": {
+          "title": "A person will check your photo",
+          "text": "The AI is not sure that the photo shows something that can hold water. You can send your report, and a person will decide."
+        },
         "rejected": {
           "title": "Photo not accepted",
           "text": "The AI recognised nothing that can hold water. It knows tyres, bottles, flower pots, coconut shells and drain openings. Try a closer, clearer photo. This does not mean the place is safe."
@@ -284,15 +288,18 @@
     "title": "AI photo screening",
     "badge": {
       "flagged": "Potential breeding site",
+      "unsure": "AI not sure",
       "not_flagged": "Not flagged",
       "not_screened": "Not screened"
     },
     "confidence": "{value}% confidence",
     "text": {
       "flagged": "The AI recognised objects that can hold water ({value}% confidence or more). It cannot see mosquitoes and it makes mistakes, so please check the photo yourself.",
+      "unsure": "The AI saw something that may hold water, but it is less than {value}% sure. Please look at the photo and decide.",
       "not_flagged": "The AI recognised nothing with {value}% confidence or more. That does not mean the place is safe.",
       "not_screened": "The AI has not checked this photo. Please review it in the usual way."
     },
+    "unsureList": "The AI is not sure about these photos. Open each one, start a review, then verify or reject it.",
     "setAside": "These reports were accepted before the AI had checked them, and it then recognised nothing. It can miss real sites, so please look through this list regularly.",
     "objects": {
       "Bottle": "Bottle",
@@ -592,6 +599,7 @@
     "tabs": {
       "all": "All",
       "needs_review": "Needs review",
+      "ai_unsure": "AI not sure",
       "not_flagged": "Not flagged",
       "verified": "Verified",
       "action_assigned": "Action assigned",

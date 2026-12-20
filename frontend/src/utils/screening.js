@@ -8,23 +8,26 @@ const KNOWN_OBJECTS = ['Bottle', 'Coconut-Exocarp', 'Drain-Inlet', 'Tire', 'Vase
 
 export const objectKey = (name) => `screening.objects.${KNOWN_OBJECTS.includes(name) ? name : 'other'}`
 
-// 'flagged' | 'not_flagged' | 'not_screened', or null for sample data.
+// 'flagged' | 'unsure' | 'not_flagged' | 'not_screened', or null for sample data.
+// "Unsure" means that the model saw something, but below its threshold.
 export function screeningOf(report) {
   if (report.screening === undefined) return null
   if (report.screening === null) return 'not_screened'
-  return report.screening.flagged ? 'flagged' : 'not_flagged'
+  if (report.screening.flagged) return 'flagged'
+  return report.screening.detections.length ? 'unsure' : 'not_flagged'
 }
 
-// Nobody has opened it, and the model saw nothing above the threshold. Once a
-// person starts a review, it moves to the normal queue.
+// Nobody has opened these yet, and the model was not sure or saw nothing. Once a
+// person starts a review, they move to the normal queue.
+export const isUnsure = (report) => report.status === 'submitted' && screeningOf(report) === 'unsure'
 export const isSetAside = (report) => report.status === 'submitted' && screeningOf(report) === 'not_flagged'
 
 // "Not screened" reports stay in the queue: without an AI answer, people decide.
-export const needsReview = (report) => REVIEW_STATUSES.includes(report.status) && !isSetAside(report)
+export const needsReview = (report) => REVIEW_STATUSES.includes(report.status) && !isSetAside(report) && !isUnsure(report)
 
-// The objects that caused the flag, most confident first.
-export const flaggedObjects = ({ detections, threshold }) =>
-  detections.filter((d) => d.confidence >= threshold - 1e-6).sort((a, b) => b.confidence - a.confidence)
+// The objects that caused the flag or the doubt, most confident first.
+export const shownObjects = ({ flagged, detections, threshold }) =>
+  detections.filter((d) => !flagged || d.confidence >= threshold - 1e-6).sort((a, b) => b.confidence - a.confidence)
 
 // How often reviewers confirmed what the AI flagged, among reports they have
 // decided. This is checked by people on real photos, unlike the model's test score.

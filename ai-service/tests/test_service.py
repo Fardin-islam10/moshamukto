@@ -44,12 +44,12 @@ def stand_in(client, *confidences):
 def test_flags_an_open_drain_like_the_original_model(client):
     body = send(client, DRAIN).json()
     assert body["qualifies"] is True
-    assert body["modelVersion"] == "moshamukto_v1"
+    assert body["modelVersion"] == "moshamukto_v2"
     best = body["detections"][0]
     assert best["class"] == "Drain-Inlet"
     # What Ultralytics itself returns for this photo with the .pt file.
-    assert best["confidence"] == pytest.approx(0.824, abs=0.02)
-    assert list(best["box"].values()) == pytest.approx([127, 150, 329, 357], abs=4)
+    assert best["confidence"] == pytest.approx(0.822, abs=0.02)
+    assert list(best["box"].values()) == pytest.approx([127, 122, 343, 363], abs=4)
 
 
 def test_plain_photo_is_not_flagged(client):
@@ -57,12 +57,22 @@ def test_plain_photo_is_not_flagged(client):
     assert (body["qualifies"], body["detections"]) == (False, [])
 
 
-@pytest.mark.parametrize(("confidence", "expected"), [(0.6999, False), (0.70, True), (0.95, True)])
+@pytest.mark.parametrize(("confidence", "expected"), [(0.4999, False), (0.50, True), (0.95, True)])
 def test_threshold_is_included(confidence, expected):
     with start() as client:
         stand_in(client, confidence, 0.3)
         body = send(client, DRAIN).json()
-    assert (body["qualifies"], body["threshold"]) == (expected, 0.70)
+    assert (body["qualifies"], body["threshold"]) == (expected, 0.50)
+
+
+@pytest.mark.parametrize(("confidences", "unsure"), [((0.4999,), True), ((0.25,), True), ((), False), ((0.8, 0.3), False)])
+def test_weaker_detections_make_the_answer_unsure(confidences, unsure):
+    with start() as client:
+        stand_in(client, *confidences)
+        body = send(client, DRAIN).json()
+    assert body["unsure"] is unsure
+    assert not (body["unsure"] and body["qualifies"])
+    assert ("not sure" in body["message"]) is unsure
 
 
 def test_threshold_can_be_changed(monkeypatch):
@@ -70,6 +80,15 @@ def test_threshold_can_be_changed(monkeypatch):
     with start() as client:
         stand_in(client, 0.85)
         assert send(client, DRAIN).json()["qualifies"] is False
+
+
+def test_an_object_the_model_does_not_know_well_is_left_out(client):
+    detector = client.app.state.detector
+    assert "Water-Container" in detector.class_names.values()  # the model was taught it, but failed our test
+    assert client.app.state.settings.ignored_objects == {"Water-Container"}
+    with start(ignored_objects=frozenset({"Drain-Inlet"})) as other:
+        body = send(other, DRAIN).json()
+    assert "Drain-Inlet" not in {found["class"] for found in body["detections"]}
 
 
 def test_never_claims_that_breeding_is_confirmed(client):
@@ -81,7 +100,7 @@ def test_never_claims_that_breeding_is_confirmed(client):
 def test_model_is_loaded_once(monkeypatch):
     loads = []
     real = Detector.__init__
-    monkeypatch.setattr(Detector, "__init__", lambda self, path: (loads.append(path), real(self, path))[1])
+    monkeypatch.setattr(Detector, "__init__", lambda self, *args: (loads.append(args), real(self, *args))[1])
     with start() as client:
         for _ in range(3):
             assert send(client, DRAIN).status_code == 200

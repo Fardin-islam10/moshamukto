@@ -1,6 +1,6 @@
 import PrivatePhoto from './PrivatePhoto.jsx'
 import { useTranslation } from '../hooks/useTranslation.js'
-import { flaggedObjects, objectKey } from '../utils/screening.js'
+import { objectKey, shownObjects } from '../utils/screening.js'
 
 // The photo a resident sent, with what the AI recognised drawn on it.
 export default function ReportPhoto({ report, load }) {
@@ -8,8 +8,8 @@ export default function ReportPhoto({ report, load }) {
   return (
     <PrivatePhoto photoId={report.key} load={() => load(report)} alt={t('staff.photoAlt', { id: report.id })}>
       {/* Where the model saw something. The same objects are listed as text below the photo. */}
-      {report.screening?.flagged &&
-        flaggedObjects(report.screening).map(({ object, box: [left, top, right, bottom] }, i) => (
+      {report.screening &&
+        shownObjects(report.screening).map(({ object, box: [left, top, right, bottom] }, i) => (
           <span
             key={i}
             aria-hidden="true"

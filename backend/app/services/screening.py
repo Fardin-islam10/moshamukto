@@ -2,6 +2,7 @@
 breeding site.
 
 A photo in which the AI recognises nothing is refused before anything is saved.
+If it is not sure, the report is saved for a person to decide.
 If the AI service is missing, asleep, slow or broken, the report is saved anyway
 and stays "not screened", so people still see it.
 """
@@ -54,6 +55,7 @@ class Screening(BaseModel):
     """The answer of the AI service. Anything else is treated as a failure."""
 
     qualifies: bool
+    unsure: bool = False  # saw something, but below the threshold: a person decides
     threshold: Fraction
     model_version: str = Field(alias="modelVersion", max_length=100)
     image_width: int = Field(alias="imageWidth", gt=0)

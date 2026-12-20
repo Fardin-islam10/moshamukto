@@ -27,6 +27,7 @@ MESSAGES = {
     True: "Potential breeding site. A person must review it.",
     False: "Nothing was flagged. This does not mean that the place is safe.",
 }
+UNSURE_MESSAGE = "The AI is not sure. A person must look at the photo."
 
 
 class ApiModel(BaseModel):
@@ -49,6 +50,7 @@ class DetectedObject(ApiModel):
 
 class Prediction(ApiModel):
     qualifies: bool = Field(description="True when any detection reaches the threshold")
+    unsure: bool = Field(description="True when there are only weaker detections, so a person should look")
     message: str
     threshold: float
     model_version: str
@@ -77,7 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Loaded once here. If the file is missing or damaged the service refuses to start.
-        app.state.detector = Detector(settings.model_path)
+        app.state.detector = Detector(settings.model_path, settings.ignored_objects)
         if not (settings.api_key and settings.api_key.get_secret_value()):
             logger.warning("API_KEY is not set, so anyone who can reach this service can use it")
         yield
@@ -117,9 +119,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except PhotoError as error:
             raise HTTPException(413 if str(error) == "photo_too_large" else 422, str(error)) from error
         qualifies = any(item.confidence >= settings.confidence_threshold for item in found)
+        unsure = bool(found) and not qualifies
         return Prediction(
             qualifies=qualifies,
-            message=MESSAGES[qualifies],
+            unsure=unsure,
+            message=UNSURE_MESSAGE if unsure else MESSAGES[qualifies],
             threshold=settings.confidence_threshold,
             model_version=detector.version,
             image_width=photo.width,

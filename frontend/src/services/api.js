@@ -45,7 +45,7 @@ export function wakeForReport() {
 }
 
 // Asks the AI about a photo before the report is sent. Nothing is saved.
-// Returns 'accepted', 'rejected' or 'not_screened'. A failed check never blocks
+// Returns 'accepted', 'unsure', 'rejected' or 'not_screened'. A failed check never blocks
 // the resident: the server checks the photo again when the report is sent.
 export async function checkPhoto(photo) {
   const form = new FormData()

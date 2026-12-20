@@ -22,6 +22,7 @@ ANSWER = {
     "detections": [TYRE],
 }
 NOTHING = ANSWER | {"qualifies": False, "detections": [TYRE | {"confidence": 0.5}]}
+UNSURE = NOTHING | {"unsure": True}
 
 
 def use_service(client, handler, key="secret"):
@@ -74,14 +75,25 @@ def test_photo_below_the_threshold_is_refused_and_nothing_is_saved(client, photo
     assert client.app.state.storage.photos == {}
 
 
+def test_unsure_photo_is_saved_for_a_person_to_decide(client, photo, staff, database_url):  # noqa: F811
+    use_service(client, lambda request: httpx.Response(200, json=UNSURE))
+    assert send(client, photo).status_code == 201
+    (report,) = reports(client, staff)
+    assert (report["status"], report["screening"]["flagged"]) == ("submitted", False)
+    assert [found["confidence"] for found in report["screening"]["detections"]] == [0.5]  # what the AI was unsure about
+    assert query(database_url, "select predicted_label, abstained from ai_assessments") == [(None, True)]
+    assert client.get("/api/v1/map").json() == []  # not public until a person verifies it
+
+
 @pytest.mark.parametrize(
     ("handler", "result"),
     [
         (lambda request: httpx.Response(200, json=ANSWER), "accepted"),
+        (lambda request: httpx.Response(200, json=UNSURE), "unsure"),
         (lambda request: httpx.Response(200, json=NOTHING), "rejected"),
         (lambda request: httpx.Response(503), "not_screened"),
     ],
-    ids=["accepted", "rejected", "not screened"],
+    ids=["accepted", "unsure", "rejected", "not screened"],
 )
 def test_photo_check_answers_early_and_saves_nothing(client, photo, database_url, handler, result):
     use_service(client, handler)

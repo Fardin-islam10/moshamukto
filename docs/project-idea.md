@@ -130,7 +130,7 @@ This is the **canonical feature list** shared with the [README](../README.md#fea
 | F4 | Report verification workflow | Reviewer marks a report Verified / Rejected / Needs follow-up. The server records each step. | ✅ Prototype (deployed) |
 | F5 | Action assignment and status tracking | An action is assigned to an officer, who finishes it with a photo taken after the work. | ✅ Prototype (deployed) |
 | F6 | Backend API and persistent database | FastAPI + PostgreSQL on Supabase. | ✅ Prototype (deployed) |
-| F7 | AI photo screening | A YOLO11n model trained by the team checks photos of real reports and refuses those in which it recognises nothing ([model card](../ai-service/README.md#model-card-moshamukto_v1)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
+| F7 | AI photo screening | A YOLO11n model trained by the team checks photos of real reports and refuses those in which it recognises nothing ([model card](../ai-service/README.md#model-card-moshamukto_v2)); the open demo uses mock output, labelled *"Demo — not a real model output"*. | ✅ Prototype (deployed) |
 | F8 | Repeated reports of one place | Staff join nearby reports, so the work is done once and every resident follows it. Automatic blur and copy checks are planned. | ✅ Prototype (deployed) |
 | F9 | Automatic face and number-plate blurring | Applied before any reviewer sees an image. | 🛠️ Planned |
 | F10 | Area Attention Indicator (explainable, rule-based) | Shows why an area may need attention; not a forecast. | 🔬 Research |
@@ -206,7 +206,7 @@ The AI component **screens photos** before a report is sent (✅ F7). It keeps p
 
 ### 7.2 Planned design for a later model
 
-The plan for a second model, trained on photos from residents. The model that runs today is described in its [model card](../ai-service/README.md#model-card-moshamukto_v1).
+The plan for a later model, trained on photos from residents. The model that runs today is described in its [model card](../ai-service/README.md#model-card-moshamukto_v2).
 
 - **Classes.** The six site types (`container`, `tyre`, `construction`, `drain`, `rooftop`, `other`) plus two negative/uncertain classes: `not_a_breeding_site` and `unclear_image`. The model labels a photo as a *potential water-holding environment*, never as a confirmed breeding site.
 - **Confidence abstention.** Below a confidence threshold, set on validation data, the model makes no suggestion and the UI shows *"No suggestion — review manually"*.
@@ -228,7 +228,7 @@ The plan for a second model, trained on photos from residents. The model that ru
 
 *Updated 19 December 2026.*
 
-- **A first model is trained and online**: YOLO11n object detection on the openly licensed VisText-Mosquito dataset, which includes photos taken in Bangladesh. Its results and limits are in the [model card](../ai-service/README.md#model-card-moshamukto_v1).
+- **Our second model is trained and online**: YOLO11n object detection on the openly licensed VisText-Mosquito dataset, which includes photos taken in Bangladesh, and on open photo sets from other countries. Its results and limits are in the [model card](../ai-service/README.md#model-card-moshamukto_v2).
 - It flags a **potential** breeding site for human review. It recognises five kinds of object, not water or mosquitoes.
 - It has **not** been tested properly on ordinary photos with no breeding site, and a first small check showed false alarms.
 - In the open admin demo, any AI suggestion shown is still **mock output**, labelled *"Demo — not a real model output"*.
@@ -418,7 +418,7 @@ The headings are the official Demo Day criteria of Aethermind 2026 (rulebook, se
 |---|---|---|
 | **Working product** | 35% | [Live prototype](https://moshamukto-fardin-2d35.vercel.app), with a [60-second tour](https://moshamukto-fardin-2d35.vercel.app/?tour=1) · [What we built](#20-what-we-built) · [feature list](../README.md#features-implemented-vs-planned) · [API](https://moshamukto-api.onrender.com/docs) |
 | **Business model, scalability and practicality** | 30% | [Business model](business-model.md) · [market evidence](market-evidence.md) · [risks](#13-risks-and-mitigations) |
-| **AI integration** | 15% | Our own trained model, not an outside AI API: [model card](../ai-service/README.md#model-card-moshamukto_v1) · [role and limits of the AI](#7-role-of-ai-and-its-limits) |
+| **AI integration** | 15% | Our own trained model, not an outside AI API: [model card](../ai-service/README.md#model-card-moshamukto_v2) · [role and limits of the AI](#7-role-of-ai-and-its-limits) |
 | **Real problem and SDG impact** | 10% | [Problem](#2-problem-statement) · [SDG targets](../README.md#un-sustainable-development-goal) · [pilot metrics](#10-expected-impact) |
 | **Final presentation** | 10% | Demo Day, 21 December 2026 |
 

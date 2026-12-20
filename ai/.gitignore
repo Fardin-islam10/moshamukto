@@ -1,0 +1,6 @@
+# Photos, training results and trial models stay on this computer
+data/
+runs/
+*.pt
+*.onnx
+__pycache__/

@@ -445,7 +445,7 @@ stateDiagram-v2
 
 | Decision | Reason |
 |---|---|
-| A photo with nothing at 70% or more is refused, and nothing is saved | Keeps unrelated photos out of the review queue. The cost: the model knows five kinds of object, so some real sites are refused. The resident is told what it can recognise and can try another photo. |
+| A photo with nothing at 25% or more is refused, and nothing is saved. From 25% to 50% a person decides | Keeps most unrelated photos out, and does not refuse a photo when the AI is in doubt. In our test, 12 of 352 photos of the five objects and 11 of 213 ordinary photos fell in between. The cost: the model knows five kinds of object, so some real sites are refused. The resident is told what it can recognise and can try another photo. |
 | The server checks again when the report is sent | The check in the form only gives an early answer and could be skipped. |
 | Without an answer in time (60 s in the form, 20 s when sending), the report is accepted | A slow or broken AI service can never lose a report. |
 | Only the API calls the service, with a shared key | The website stays simple, and strangers cannot use up the free server. |

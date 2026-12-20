@@ -46,7 +46,7 @@ def check_photo(request: Request, photo: Annotated[UploadFile, File()]) -> Photo
     screening = request.app.state.screener.try_screen(read_photo(photo), CHECK_SECONDS)
     if screening is None:
         return PhotoCheck(result="not_screened")
-    return PhotoCheck(result="accepted" if screening.qualifies else "rejected")
+    return PhotoCheck(result="accepted" if screening.qualifies else "unsure" if screening.unsure else "rejected")
 
 
 @router.post("/reports", status_code=201)
@@ -64,7 +64,8 @@ def create_report(
     """Save a new report and return its private tracking code.
 
     The photo is screened here too, whatever the form did, and refused when the
-    AI recognises nothing in it. Without an AI answer the report is saved anyway.
+    AI recognises nothing in it. When the AI is not sure, or gives no answer, the
+    report is saved and a person decides.
     """
     request.app.state.report_limiter.check(visitor_address(request))
 
@@ -75,7 +76,7 @@ def create_report(
     cleaned = read_photo(photo)
     screener: PhotoScreener = request.app.state.screener
     screening = screener.try_screen(cleaned, SEND_SECONDS)
-    if screening and not screening.qualifies:
+    if screening and not (screening.qualifies or screening.unsure):
         raise HTTPException(422, "photo_not_recognised")
 
     storage: PhotoStorage = request.app.state.storage

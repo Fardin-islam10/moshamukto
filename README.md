@@ -85,7 +85,7 @@ MoshaMukto closes the loop between **community observation** and **official acti
 4. **Confirm.** The resident sees the officer's photo and answers "Is it clean now?". "No" opens the report again.
 5. **See.** A 3D map and a dashboard show which sites are still waiting and for how long.
 
-An **AI photo screening** step checks each photo before the report is sent. It looks for five kinds of object that can hold water and accepts only photos that show a **potential breeding site**; otherwise the resident is asked for another photo and nothing is saved. It cannot confirm mosquito breeding. *(Planned, not built:)* photo quality checks, and blurring of faces and number plates.
+An **AI photo screening** step checks each photo before the report is sent. It looks for five kinds of object that can hold water and accepts photos that show a **potential breeding site**. If it is not sure, a person decides; if it recognises nothing, the resident is asked for another photo and nothing is saved. It cannot confirm mosquito breeding. *(Planned, not built:)* photo quality checks, and blurring of faces and number plates.
 
 ```mermaid
 flowchart TD
@@ -123,7 +123,7 @@ This is the **canonical feature list**; the same IDs are used in all project doc
 | F4 | Report verification workflow | ✅ Deployed | In the **Action Center**: Start review → Verify / Reject / Needs follow-up, with a private note. The server refuses skipped steps and records who made each change. Real reports need a staff sign-in; the open demo uses sample data. |
 | F5 | Action assignment and tracking | ✅ Deployed | In the **Action Center**: assign an action type to an officer → In progress → Done, which resolves the report; progress bar and history per report. For real reports, an officer gets a link to directions, a **route through the most urgent confirmed sites** (up to four, in Google Maps), and **can finish only with a photo taken after the work**. |
 | F6 | Backend API and persistent database | ✅ Deployed | [`backend/`](backend/README.md): reports with photos, private tracking codes, the public map, reviews, actions and the staff dashboard use the API. |
-| F7 | AI photo screening | ✅ Deployed | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 70% confidence or more the photo is accepted and the report goes to the review queue as a potential breeding site, with the object outlined on the photo. Below that the photo is refused and the resident can try another. If the service is down, the report is accepted as "not screened". The open demo still shows mock values. |
+| F7 | AI photo screening | ✅ Deployed | [`ai-service/`](ai-service/README.md): a YOLO11n model trained by the team finds bottles, coconut shells, drain openings, tyres and pots. At 50% confidence or more the photo is accepted and the report goes to the review queue as a potential breeding site, with the object outlined on the photo. Between 25% and 50% the AI is not sure: the report is saved in the "AI not sure" list and a person decides. Below that the photo is refused and the resident can try another. If the service is down, the report is accepted as "not screened". The open demo still shows mock values. |
 | F8 | Repeated reports of one place | ✅ Deployed | Staff see other reports within 50 m and can join them. The work is then done once, every resident follows it with their own code, and the map shows one site with the number of reports. A place that was cleaned before is pointed out. A person decides; nothing is joined automatically. Automatic checks for blurred or copied photos are 🛠️ planned. |
 | F9 | Automatic face and number-plate blurring | 🛠️ Planned | — |
 | F10 | Area Attention Indicator (explainable, rule-based) | 🔬 Research | — (only raw counts are shown) |
@@ -271,7 +271,7 @@ moshamukto/
 │   └── tests/
 ├── ai-service/                     # Photo screening (AGPL-3.0)
 │   ├── app/                        # FastAPI service around the model
-│   ├── models/                     # moshamukto_v1: trained model and the version that runs online
+│   ├── models/                     # moshamukto_v2 (online) and v1, with the files the server runs
 │   ├── training/                   # Tools and notebook for training the next version
 │   ├── scripts/                    # Converts a trained model for the server
 │   └── tests/
@@ -297,7 +297,7 @@ More detail: [backend/README.md](backend/README.md) and [ai-service/README.md](a
 - **Photos are not blurred yet.** Hidden details such as GPS are removed and photos are private, but faces are not blurred. The form asks people to avoid them.
 - **No automatic deletion.** Reports and photos are kept until the team removes them.
 - **The free servers sleep** after 15 idle minutes, so the first request can take about a minute. If the AI service does not answer while the resident waits, the report is accepted without a check and the AI is tried once more in the background. If it then recognises nothing, staff find the report under "Not flagged".
-- **The AI makes mistakes and misses things.** It knows five kinds of object, not water itself, so **real sites are refused** when they show only a bucket, a drum, a rooftop puddle or a construction pit. It also accepted 6 of 29 ordinary pictures in a first small check. It has not been tested on ordinary photos from residents. See its [model card](ai-service/README.md#model-card-moshamukto_v1). AI suggestions on sample reports are fixed mock values.
+- **The AI makes mistakes and misses things.** It knows five kinds of object, not water itself, so **real sites are refused** when they show only a bucket, a drum, a rooftop puddle or a construction pit. It also accepted 14 of 213 ordinary photos in our test. On 13 of our own photos it accepted only 4, and it often gives the wrong name. See its [model card](ai-service/README.md#model-card-moshamukto_v2). AI suggestions on sample reports are fixed mock values.
 - **No risk scoring.** The dashboard shows raw counts per area and a work-priority rule only; area counts can reflect how many people report, not how many breeding sites exist.
 - **No map clustering.** With a few dozen sample points it is not needed; it would be added if real data volumes required it.
 - **Many buildings on the map have the same height,** because OpenStreetMap often has no height for them. Such buildings are drawn 5 m tall.
@@ -322,7 +322,7 @@ Full roadmap, risks and sustainability plan: [docs/project-idea.md](docs/project
 ## Responsible AI and privacy
 
 - **Human-in-the-loop.** The AI decides only whether a photo is accepted, and the resident is told at once and can try another. Every accepted report is verified, rejected and acted on by a person.
-- **No overclaiming.** The app says "potential breeding site", never "confirmed". The [model card](ai-service/README.md#model-card-moshamukto_v1) gives the data source, results and known limits, including false alarms.
+- **No overclaiming.** The app says "potential breeding site", never "confirmed". The [model card](ai-service/README.md#model-card-moshamukto_v2) gives the data source, results and known limits, including false alarms.
 - **Location privacy.** The map rounds locations to about 100 m; exact coordinates appear only to signed-in staff. The map shows the day of a report, never the time.
 - **Image privacy.** Photos are private and only signed-in staff can open them; the resident who reported a site can also see the officer's photo of it. Hidden details such as GPS are removed. *Planned:* blurred faces and number plates, and deletion after a fixed time.
 - **Observations are not cases.** Reports describe *possible breeding environments*. They are not dengue cases or a measure of incidence, and the map and dashboard say so.
@@ -343,7 +343,7 @@ The Bangla text is an AI-assisted draft and has not yet been reviewed by a nativ
 
 | Service | Used for | Notes |
 |---|---|---|
-| **Our own YOLO11n model** | Photo screening of real reports | Trained by the team with Ultralytics 8.4.239 (AGPL-3.0) on the [VisText-Mosquito](https://data.mendeley.com/datasets/rtsfh7jh7p/3) dataset (CC BY 4.0). It runs on our own service; no photo is sent to an outside AI company. The "AI suggestion" boxes in the open admin demo show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
+| **Our own YOLO11n model** | Photo screening of real reports | Trained by the team with Ultralytics 8.4.239 (AGPL-3.0) on the [VisText-Mosquito](https://data.mendeley.com/datasets/rtsfh7jh7p/3) dataset (CC BY 4.0), and on photos from Open Images, LVIS and COCO ([sources and licences](ai/README.md#photos-and-licences)). It runs on our own service; no photo is sent to an outside AI company. The "AI suggestion" boxes in the open admin demo show **fixed mock values** stored in the sample data, labelled *"Demo — not a real model output"*. |
 | [OpenFreeMap](https://openfreemap.org) | 3D map data and label fonts | Free public service, no API key, commercial use allowed, attribution shown on the map. |
 | OpenStreetMap tile servers | Background of the report form's map and the flat backup map | Public tiles, no API key, attribution shown on every map. |
 
