@@ -13,6 +13,9 @@ A separate place to train the next photo model. The app itself only uses the fin
 | 3 | `python prepare_full.py VISTEXT.zip` | Joins them with the photos of version 1 and packs `data/full.zip` |
 | 4 | `train_full.ipynb` | Trains in Google Colab on a free graphics card |
 | 5 | `python evaluate.py NEW_MODEL.pt --data data/full` | Compares the new model with version 1 and prints PASS or FAIL for each rule |
+| 6 | `pack_test.py`, then [`test_model.ipynb`](test_model.ipynb) | Runs the same comparison in Google Colab, with tables and a chart |
+
+Both notebooks are saved with the results of the real runs of 21 December 2026.
 
 The test photos are left out of `full.zip`, so the new model never learns from them. The rules in `evaluate.py` were written before each training.
 
